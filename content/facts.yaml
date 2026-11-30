@@ -168,6 +168,22 @@
   approved_by: "Jesús De Dios Sánchez"
   approved_at: "2026-10-28"
   required_for_launch: false
+- id: social_proof.portfolio_antena3
+  value: "Antena 3"
+  status: approved
+  source: "Documento «Proyectos Directo Producciones» (PDF de la empresa, 2026-11-27) y confirmación directa de Jesús De Dios Sánchez en esta conversación, 2026-11-30"
+  evidence: "Jesús entrega el PDF con los textos de los proyectos y pide ponerlos en la web («el texto que tenemos que poner con el documento pdf»). El proyecto «Servicios ENG para las televisiones» nombra a Antena 3 como cliente. Declaración del propietario; no acredita permiso independiente de marca."
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-11-30"
+  required_for_launch: false
+- id: social_proof.portfolio_7tv
+  value: "7TV"
+  status: approved
+  source: "Documento «Proyectos Directo Producciones» (PDF de la empresa, 2026-11-27) y confirmación directa de Jesús De Dios Sánchez en esta conversación, 2026-11-30"
+  evidence: "Jesús entrega el PDF con los textos de los proyectos y pide ponerlos en la web. El proyecto «Silla de Enea» indica que se emite también en 7TV Sevilla y 7TV Aljarafe. Declaración del propietario; no acredita permiso independiente de marca."
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-11-30"
+  required_for_launch: false
 - id: service.production_scope_review
   value: "Preproducción y guion; vídeo corporativo, de producto, testimonial y formativo; spots, videoclips y contenido para redes; grabación de eventos y resúmenes; realización multicámara, streaming, unidad móvil, señal para pantallas LED/IMAG y eventos híbridos; edición y postproducción; fotografía sin dron, timelapse, operadores de cámara y personal audiovisual; alquiler de material con o sin operador. Excluidos cablecam/LINECAM y operadores profesionales de drones."
   status: approved

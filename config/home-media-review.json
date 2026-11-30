@@ -22,24 +22,44 @@
   ],
   "workVideos": [
     {
-      "src": "/assets/m4/coberturas/work-rugby.mp4",
-      "poster": "/assets/m4/coberturas/work-rugby.webp"
+      "src": "/assets/m4/coberturas/work-pregon-semana-santa.mp4",
+      "poster": "/assets/m4/coberturas/work-pregon-semana-santa.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-abc-galisur.mp4",
-      "poster": "/assets/m4/coberturas/work-abc-galisur.webp"
+      "src": "/assets/m4/coberturas/work-senal-semana-santa.mp4",
+      "poster": "/assets/m4/coberturas/work-senal-semana-santa.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-voley.mp4",
-      "poster": "/assets/m4/coberturas/work-voley.webp"
+      "src": "/assets/m4/coberturas/work-catedral.mp4",
+      "poster": "/assets/m4/coberturas/work-catedral.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-lasexta.mp4",
-      "poster": "/assets/m4/coberturas/work-lasexta.webp"
+      "src": "/assets/m4/coberturas/work-eng.mp4",
+      "poster": "/assets/m4/coberturas/work-eng.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-motocross.mp4",
-      "poster": "/assets/m4/coberturas/work-motocross.webp"
+      "src": "/assets/m4/coberturas/work-canal-sur.mp4",
+      "poster": "/assets/m4/coberturas/work-canal-sur.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-abc.mp4",
+      "poster": "/assets/m4/coberturas/work-abc.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-betis-tv.mp4",
+      "poster": "/assets/m4/coberturas/work-betis-tv.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-teledeporte.mp4",
+      "poster": "/assets/m4/coberturas/work-teledeporte.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-maestranza.mp4",
+      "poster": "/assets/m4/coberturas/work-maestranza.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-silla-de-enea.mp4",
+      "poster": "/assets/m4/coberturas/work-silla-de-enea.webp"
     }
   ],
   "clientsVideo": {
