@@ -6356,7 +6356,7 @@
           "type": "string",
           "required": true,
           "validation": {
-            "maxLength": 60
+            "maxLength": 90
           }
         },
         {
@@ -6374,7 +6374,7 @@
           "type": "text",
           "required": true,
           "validation": {
-            "maxLength": 220
+            "maxLength": 300
           }
         },
         {

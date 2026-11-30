@@ -318,9 +318,9 @@ export const lists: ListDef[] = [
     ] },
   { slug: 'projects', label: 'Proyectos', labelSingular: 'Proyecto', icon: 'film', sortOrder: 81, routes: ['/', '/portfolio/'], titleField: 'name',
     fields: [
-      { slug: 'name', label: 'Título', type: 'string', required: true, max: 60 },
+      { slug: 'name', label: 'Título', type: 'string', required: true, max: 90 },
       { slug: 'context', label: 'Contexto', type: 'string', required: true, max: 70 },
-      { slug: 'description', label: 'Descripción', type: 'text', required: true, max: 220 },
+      { slug: 'description', label: 'Descripción', type: 'text', required: true, max: 300 },
       { slug: 'client', label: 'Cliente (nombre visible junto al logotipo)', type: 'string', max: 60 },
       { slug: 'category', label: 'Categoría', type: 'select', options: projectCategories },
       { slug: 'year', label: 'Año del trabajo (opcional)', type: 'integer' },

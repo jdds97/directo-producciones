@@ -1318,7 +1318,7 @@
         "data": {
           "name": "Pregón de la Semana Santa de Sevilla",
           "context": "Consejo de Hermandades · Teatro de la Maestranza",
-          "description": "Realización televisiva del Pregón de la Semana Santa de Sevilla en el Teatro de la Maestranza. Señal a cinco cámaras para el Consejo de Hermandades y Cofradías y las televisiones autonómicas y locales.",
+          "description": "Realización televisiva del Pregón de la Semana Santa de Sevilla en el Teatro de la Maestranza. Señal realizada a cinco cámaras para el Consejo de Hermandades y Cofradías de Sevilla y las televisiones autonómicas y locales.",
           "video_key": "pregon-semana-santa",
           "category": "directo",
           "sort": 10,
@@ -1337,7 +1337,7 @@
         "data": {
           "name": "Señal pull de la Semana Santa de Sevilla",
           "context": "Consejo de Hermandades · Carrera Oficial",
-          "description": "Realización y producción de la señal pull de la Semana Santa de Sevilla para el Consejo de Hermandades y Cofradías. Tres puntos multicámara en directo en la Carrera Oficial, con servicio a las televisiones.",
+          "description": "Realización y producción de la señal pull de la Semana Santa de Sevilla para el Consejo de Hermandades y Cofradías. Tres puntos en directo multicámaras de la Carrera Oficial dándole servicio a las diferentes televisiones.",
           "video_key": "senal-semana-santa",
           "category": "directo",
           "sort": 20,
@@ -1356,7 +1356,7 @@
         "data": {
           "name": "Catedral de Sevilla",
           "context": "Realización y emisión desde el control",
-          "description": "Realización y producción de los actos y emisiones de la Catedral de Sevilla con más de veinte cámaras PTZ gestionadas desde el control. La señal se sirve también a televisiones y medios de comunicación.",
+          "description": "Realización y producción de los diferentes eventos y emisiones de la Catedral de Sevilla a través de los más de veinte puntos de cámara PTZ que gestionamos desde el control. Servicio, también, a las televisiones y medios de comunicación de la señal.",
           "video_key": "catedral",
           "category": "directo",
           "sort": 30,
@@ -1394,7 +1394,7 @@
         "data": {
           "name": "Canal Sur + y un abanico de retransmisiones",
           "context": "Canal Sur + · Streaming multicámara",
-          "description": "Canal Sur +, la plataforma de streaming de la televisión pública andaluza, cuenta con nosotros para sus eventos multicámara: el Festival de Cine, encuentros taurinos, Canal Fiesta Radio o la Gala de Lances de Futuro.",
+          "description": "Canal Sur +, la plataforma en streaming de la televisión pública andaluza, apuesta por Directo Producciones para la emisión de sus eventos multicámaras como el Festival de Cine, los encuentros taurinos, los encuentros musicales de Canal Fiesta Radio o la Gala de Lances de Futuro.",
           "video_key": "canal-sur",
           "category": "directo",
           "sort": 50,
@@ -1411,9 +1411,9 @@
         "slug": "proyecto-abc",
         "status": "draft",
         "data": {
-          "name": "ABC y El Acento, eventos en streaming",
+          "name": "ABC y el Acento, eventos en streaming para el medio de comunicación líder en Sevilla",
           "context": "ABC de Sevilla",
-          "description": "ABC de Sevilla cuenta con Directo Producciones para la emisión en streaming de todos sus eventos.",
+          "description": "ABC de Sevilla es el medio de comunicación líder en la provincia y apuesta por Directo Producciones para la emisión de todos sus eventos.",
           "video_key": "abc",
           "category": "directo",
           "sort": 60,
@@ -1432,7 +1432,7 @@
         "data": {
           "name": "Betis TV, la televisión del Real Betis Balompié",
           "context": "Real Betis Balompié",
-          "description": "Servicio ENG y retransmisiones deportivas para la televisión local del Real Betis Balompié.",
+          "description": "Servicio ENG y retransmisiones deportivas para la televisión local del Real Betis Balompié",
           "video_key": "betis-tv",
           "category": "deporte",
           "sort": 70,
@@ -1470,7 +1470,7 @@
         "data": {
           "name": "Comunicación de La Maestranza de Toros",
           "context": "Lances de Futuro",
-          "description": "Servicio de comunicación integral para Lances de Futuro, empresa que gestiona la Real Maestranza de Caballería de Sevilla.",
+          "description": "Servicio de comunicación integral para Lances de Futuro, empresa que gestiona la Real Maestranza de Caballería de Sevilla",
           "video_key": "maestranza",
           "category": "comunicacion",
           "sort": 90,
