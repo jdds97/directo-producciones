@@ -276,7 +276,7 @@ export const fixedKeys: FixedDef[] = [
 // ── Listas editables (una entrada por elemento) ─────────────────────────────────────────────
 export interface ListField { slug: string; label: string; type: 'string' | 'text' | 'boolean' | 'integer' | 'select' | 'image' | 'file'; required?: boolean; max?: number; pattern?: string; options?: string[]; /** Valor inicial de las entradas nuevas. */ media?: MediaRole }
 export interface ListDef { slug: string; label: string; labelSingular: string; icon: string; sortOrder: number; routes: string[]; titleField: string; fields: ListField[] }
-export const videoKeys = ['rugby', 'abc-galisur', 'voley', 'lasexta', 'motocross'];
+export const videoKeys = ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'teledeporte', 'maestranza', 'silla-de-enea'];
 export const projectOrientations = ['vertical', 'horizontal'];
 export const projectLayouts = ['grande', 'pila'];
 export const projectCategories = ['directo', 'grabacion', 'deporte', 'comunicacion', 'otro'];
