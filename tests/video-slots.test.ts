@@ -56,8 +56,8 @@ test('VideoObject solo con datos reales', () => {
 test('getProjects (semilla local): el orden de Portfolio y el de Inicio se conservan y el respaldo es el vídeo del sitio', async () => {
   const { getProjects, pageVideo } = await import('../src/lib/site-content.ts');
   const portfolio = await getProjects(), home = await getProjects('home');
-  assert.deepEqual(portfolio.map(p => p.key), ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron']);
-  assert.deepEqual(home.map(p => p.key), ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron']);
+  assert.deepEqual(portfolio.map(p => p.key), ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'copa-del-rey', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron']);
+  assert.deepEqual(home.map(p => p.key), ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'copa-del-rey', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron']);
   assert.ok(portfolio.every(p => p.videoSrc.startsWith('/assets/m4/coberturas/work-')));
   const hero = await pageVideo('page_home', 'hero_video', 'hero_video_movil');
   assert.equal(hero.origin, 'library');

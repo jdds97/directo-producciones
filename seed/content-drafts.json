@@ -1446,6 +1446,25 @@
       },
       {
         "id": "projects:8",
+        "slug": "proyecto-copa-del-rey",
+        "status": "draft",
+        "data": {
+          "name": "Copa del Rey en el Estadio de la Cartuja",
+          "context": "Final de la Copa del Rey · Estadio de la Cartuja",
+          "description": "Técnico de Vmix para la pantalla del Estadio de la Cartuja durante la final de la Copa del Rey de fútbol",
+          "video_key": "copa-del-rey",
+          "category": "deporte",
+          "sort": 80,
+          "show_home": true,
+          "home_sort": 80,
+          "poster_ref": "coberturas/work-copa-del-rey",
+          "visible": true,
+          "rights_ok": false,
+          "rights_source": ""
+        }
+      },
+      {
+        "id": "projects:9",
         "slug": "proyecto-teledeporte",
         "status": "draft",
         "data": {
@@ -1454,9 +1473,9 @@
           "description": "Servicio de retransmisión de partidos de voleibol y fútbol sala en Teledeporte, de TVE. Tanto de la máxima categoría de voleibol femenino como de la de fútbol sala.",
           "video_key": "teledeporte",
           "category": "deporte",
-          "sort": 80,
+          "sort": 90,
           "show_home": true,
-          "home_sort": 80,
+          "home_sort": 90,
           "poster_ref": "coberturas/work-teledeporte",
           "visible": true,
           "rights_ok": false,
@@ -1464,7 +1483,7 @@
         }
       },
       {
-        "id": "projects:9",
+        "id": "projects:10",
         "slug": "proyecto-maestranza",
         "status": "draft",
         "data": {
@@ -1473,9 +1492,9 @@
           "description": "Servicio de comunicación integral para Lances de Futuro, empresa que gestiona la Real Maestranza de Caballería de Sevilla",
           "video_key": "maestranza",
           "category": "comunicacion",
-          "sort": 90,
+          "sort": 100,
           "show_home": true,
-          "home_sort": 90,
+          "home_sort": 100,
           "poster_ref": "coberturas/work-maestranza",
           "visible": true,
           "rights_ok": false,
@@ -1483,7 +1502,7 @@
         }
       },
       {
-        "id": "projects:10",
+        "id": "projects:11",
         "slug": "proyecto-silla-de-enea",
         "status": "draft",
         "data": {
@@ -1492,9 +1511,9 @@
           "description": "Videopodcast de Silla de Enea presentado por José Manuel Peña con personalidades de toda índole. Emitido también en 7TV Sevilla y 7TV Aljarafe.",
           "video_key": "silla-de-enea",
           "category": "grabacion",
-          "sort": 100,
+          "sort": 110,
           "show_home": true,
-          "home_sort": 100,
+          "home_sort": 110,
           "poster_ref": "coberturas/work-silla-de-enea",
           "visible": true,
           "rights_ok": false,
@@ -1502,7 +1521,7 @@
         }
       },
       {
-        "id": "projects:11",
+        "id": "projects:12",
         "slug": "proyecto-dron",
         "status": "draft",
         "data": {
@@ -1511,9 +1530,9 @@
           "description": "Servicio de grabación aérea con dron para la cobertura audiovisual aportando planos aéreos y recursos visuales de alto impacto. Todo ello con todos la gestión de todos los permisos y autorizaciones pertinentes para su ejecución.",
           "video_key": "dron",
           "category": "grabacion",
-          "sort": 110,
+          "sort": 120,
           "show_home": true,
-          "home_sort": 110,
+          "home_sort": 120,
           "poster_ref": "coberturas/work-dron",
           "visible": true,
           "rights_ok": false,
