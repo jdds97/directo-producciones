@@ -1283,9 +1283,10 @@
         "data": {
           "name": "Gonzalo Sánchez",
           "role": "Marketing",
-          "photo_state": "pendiente",
+          "photo_state": "con_foto",
+          "photo_ref": "equipo/perfiles/gonzalo-sanchez",
+          "photo_alt": "Gonzalo Sánchez",
           "show_home": false,
-          "note": "Foto pendiente: no se inventa ni se sustituye.",
           "sort": 80,
           "visible": true,
           "rights_ok": false,
