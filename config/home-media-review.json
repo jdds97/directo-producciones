@@ -22,24 +22,52 @@
   ],
   "workVideos": [
     {
-      "src": "/assets/m4/coberturas/work-rugby.mp4",
-      "poster": "/assets/m4/coberturas/work-rugby.webp"
+      "src": "/assets/m4/coberturas/work-pregon-semana-santa-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-pregon-semana-santa.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-abc-galisur.mp4",
-      "poster": "/assets/m4/coberturas/work-abc-galisur.webp"
+      "src": "/assets/m4/coberturas/work-senal-semana-santa-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-senal-semana-santa.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-voley.mp4",
-      "poster": "/assets/m4/coberturas/work-voley.webp"
+      "src": "/assets/m4/coberturas/work-catedral-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-catedral.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-lasexta.mp4",
-      "poster": "/assets/m4/coberturas/work-lasexta.webp"
+      "src": "/assets/m4/coberturas/work-eng-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-eng.webp"
     },
     {
-      "src": "/assets/m4/coberturas/work-motocross.mp4",
-      "poster": "/assets/m4/coberturas/work-motocross.webp"
+      "src": "/assets/m4/coberturas/work-canal-sur-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-canal-sur.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-abc-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-abc.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-betis-tv-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-betis-tv.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-copa-del-rey.mp4",
+      "poster": "/assets/m4/coberturas/work-copa-del-rey.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-teledeporte-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-teledeporte.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-maestranza-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-maestranza.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-silla-de-enea-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-silla-de-enea.webp"
+    },
+    {
+      "src": "/assets/m4/coberturas/work-dron-hd.mp4",
+      "poster": "/assets/m4/coberturas/work-dron-hd.webp"
     }
   ],
   "clientsVideo": {
@@ -48,9 +76,9 @@
     "mobileSrc": "/assets/m4/coberturas/hero-review-mobile.mp4"
   },
   "portfolioHero": {
-    "src": "/assets/m4/coberturas/portfolio-reel.mp4",
-    "poster": "/assets/m4/coberturas/portfolio-reel.webp",
-    "mobileSrc": "/assets/m4/coberturas/portfolio-reel-mobile.mp4",
-    "mobilePoster": "/assets/m4/coberturas/portfolio-reel-mobile.webp"
+    "src": "/assets/m4/coberturas/portfolio-reel-2026.mp4",
+    "poster": "/assets/m4/coberturas/portfolio-reel-2026.webp",
+    "mobileSrc": "/assets/m4/coberturas/portfolio-reel-2026-mobile.mp4",
+    "mobilePoster": "/assets/m4/coberturas/portfolio-reel-2026-mobile.webp"
   }
 }
