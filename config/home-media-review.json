@@ -2,9 +2,9 @@
   "purpose": "Revisión local de Inicio réplica Shuttershot y trabajos reales",
   "publicationAuthorized": false,
   "hero": {
-    "src": "/assets/m4/coberturas/entrada-desktop.mp4",
-    "poster": "/assets/m4/coberturas/entrada-poster.webp",
-    "mobileSrc": "/assets/m4/coberturas/entrada-mobile.mp4"
+    "src": "/assets/m4/coberturas/entrada-hd-desktop.mp4",
+    "poster": "/assets/m4/coberturas/entrada-hd-poster.webp",
+    "mobileSrc": "/assets/m4/coberturas/entrada-hd-mobile.mp4"
   },
   "inlineVideos": [
     {
@@ -43,9 +43,9 @@
     }
   ],
   "clientsVideo": {
-    "src": "/assets/m4/coberturas/entrada-desktop.mp4",
-    "poster": "/assets/m4/coberturas/entrada-poster.webp",
-    "mobileSrc": "/assets/m4/coberturas/entrada-mobile.mp4"
+    "src": "/assets/m4/coberturas/entrada-hd-desktop.mp4",
+    "poster": "/assets/m4/coberturas/entrada-hd-poster.webp",
+    "mobileSrc": "/assets/m4/coberturas/entrada-hd-mobile.mp4"
   },
   "portfolioHero": {
     "src": "/assets/m4/coberturas/portfolio-reel.mp4",
