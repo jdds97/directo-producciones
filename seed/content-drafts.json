@@ -370,14 +370,14 @@
         "status": "draft",
         "data": {
           "title": "Portfolio",
-          "hero_eyebrow": "Selección audiovisual",
+          "hero_eyebrow": "Proyectos recientes",
           "hero_titulo": "Proyectos.",
-          "hero_entradilla": "Fragmentos de directos, rodajes y conexiones de televisión, con su contexto.",
+          "hero_entradilla": "Semana Santa de Sevilla, Canal Sur +, ABC de Sevilla, Betis TV o la final de la Copa del Rey: directos, señales para televisión y coberturas que hemos producido.",
           "vacio_texto": "Próximamente, nuevos trabajos.",
-          "hero_poster_ref": "coberturas/portfolio-reel",
+          "hero_poster_ref": "coberturas/portfolio-reel-2026",
           "hero_poster_alt": "",
           "hero_poster_decor": true,
-          "hero_poster_movil_ref": "coberturas/portfolio-reel-mobile",
+          "hero_poster_movil_ref": "coberturas/portfolio-reel-2026-mobile",
           "hero_poster_movil_alt": "",
           "hero_poster_movil_decor": true,
           "media_rights_source": ""
@@ -1533,7 +1533,7 @@
           "sort": 120,
           "show_home": true,
           "home_sort": 120,
-          "poster_ref": "coberturas/work-dron",
+          "poster_ref": "coberturas/work-dron-hd",
           "visible": true,
           "rights_ok": false,
           "rights_source": ""
