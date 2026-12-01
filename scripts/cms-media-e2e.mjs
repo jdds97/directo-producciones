@@ -373,7 +373,7 @@ await step('vídeo · el editor sube un MP4 válido, lo publica en Inicio y el W
   // En uso no se borra; al quitarlo, Inicio vuelve al vídeo del sitio y el medio ya se puede borrar.
   const inUse = await api('editor', 'DELETE', `/_emdash/api/media/${item.id}`); ok(inUse.status >= 400, `borrado en uso permitido (${inUse.status})`);
   await put('editor', 'page_home', home.id, { hero_video: null, media_rights_source: before.rights }); await publish('editor', 'page_home', home.id);
-  const after = await until('/', h => !h.includes(key)); ok(!after.includes(key) && /data-home-video-src="\/assets\/m4\/coberturas\/hero-review-desktop/.test(after), 'tras quitar el vídeo Inicio no vuelve al del sitio');
+  const after = await until('/', h => !h.includes(key)); ok(!after.includes(key) && /data-home-video-src="\/assets\/m4\/coberturas\/entrada-hd-desktop/.test(after), 'tras quitar el vídeo Inicio no vuelve al del sitio');
   const del = await api('admin', 'DELETE', `/_emdash/api/media/${item.id}`); ok(del.status < 300, `borrado ${del.status} ${reason(del)}`);
   return `${size} B; 206/416/304/HEAD correctos; en uso 409-like (${inUse.status}); al quitarlo vuelve al vídeo del sitio`;
 });

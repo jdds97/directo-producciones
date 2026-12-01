@@ -8,7 +8,7 @@ import { contractErrors } from '../src/cms/contract-check.ts';
 import { videoObject } from '../src/lib/seo.ts';
 
 const names = { file: 'v', ref: 'v_ref' };
-const slot = { ref: 'coberturas/hero-review-desktop' };
+const slot = { ref: 'coberturas/entrada-desktop' };
 const prod = { local: false, where: 'prueba' };
 const mp4 = (extra: object = {}) => ({ id: 'x', src: `${MEDIA_ROUTE}01ABC.mp4`, mimeType: 'video/mp4', meta: { storageKey: '01ABC.mp4' }, ...extra });
 
@@ -16,7 +16,7 @@ test('un MP4 subido prevalece sobre el vídeo del sitio', () => {
   assert.deepEqual(resolveVideo({ v: mp4() }, names, slot, prod), { src: `${MEDIA_ROUTE}01ABC.mp4`, origin: 'upload' });
 });
 test('sin vídeo propio se usa el elegido o el de la ranura', () => {
-  assert.equal(resolveVideo({}, names, slot, prod).src, videoRegistry['coberturas/hero-review-desktop'].src);
+  assert.equal(resolveVideo({}, names, slot, prod).src, videoRegistry['coberturas/entrada-desktop'].src);
   assert.equal(resolveVideo({ v_ref: 'coberturas/work-abc' }, names, slot, prod).origin, 'library');
   assert.equal(resolveVideo({ v_ref: 'coberturas/work-abc' }, names, slot, prod).src, videoRegistry['coberturas/work-abc'].src);
 });
@@ -80,7 +80,7 @@ test('política editorial: vídeo no válido, sin derechos, sin póster o con en
   const project = { name: 'P', context: 'c', description: 'd', rights_ok: true, rights_source: 'x' };
   assert.match(run('projects', project), /falta el vídeo/);
   assert.match(run('projects', { ...project, video: own }), /imagen de espera/);
-  assert.doesNotMatch(run('projects', { ...project, video: own, poster_ref: 'coberturas/hero-review-poster' }), /vídeo|espera/);
+  assert.doesNotMatch(run('projects', { ...project, video: own, poster_ref: 'coberturas/entrada-poster' }), /vídeo|espera/);
   assert.match(run('projects', { ...project, video_key: 'coberturas/work-abc', link: '/no-existe/' }), /enlace/);
 });
 test('política: la ranura de vídeo por defecto de Inicio se admite y una clave ajena se rechaza', async () => {
