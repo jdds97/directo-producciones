@@ -172,8 +172,8 @@ export const collections: CollectionDef[] = [
       ]),
     ] },
   { slug: 'page_portfolio', label: 'Portfolio', labelSingular: 'Página Portfolio', block: 'Portfolio', kind: 'page', icon: 'film', sortOrder: 80, routes: ['/portfolio/'], images: [
-      sl('Portada', 'hero_poster', 'Imagen de espera del vídeo de portada', 'coberturas/portfolio-reel', '', PHOTO, { decor: true }),
-      sl('Portada', 'hero_poster_movil', 'Imagen de espera del vídeo (móvil)', 'coberturas/portfolio-reel-mobile', '', PHOTO, { decor: true }),
+      sl('Portada', 'hero_poster', 'Imagen de espera del vídeo de portada', 'coberturas/portfolio-reel-2026', '', PHOTO, { decor: true }),
+      sl('Portada', 'hero_poster_movil', 'Imagen de espera del vídeo (móvil)', 'coberturas/portfolio-reel-2026-mobile', '', PHOTO, { decor: true }),
     ],
     fields: [
       ...sec('Portada', 'hero', ['t001 eyebrow Etiqueta', 't002 titulo Titular', 't003 entradilla Entradilla']),
