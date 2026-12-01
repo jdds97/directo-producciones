@@ -51,15 +51,15 @@ const sl = (section: string, slug: string, label: string, ref: string, alt: stri
 
 export const collections: CollectionDef[] = [
   { slug: 'page_home', label: 'Inicio', labelSingular: 'Página Inicio', block: 'Home', kind: 'page', icon: 'house', sortOrder: 10, routes: ['/'], images: [
-      sl('Portada', 'hero_poster', 'Imagen de espera del vídeo de portada', 'coberturas/hero-review-poster', '', PHOTO, { decor: true }),
+      sl('Portada', 'hero_poster', 'Imagen de espera del vídeo de portada', 'coberturas/entrada-poster', '', PHOTO, { decor: true }),
       sl('Servicio 1', 'serv_1_foto', 'Foto', 'servicios/streaming-realizacion', 'Dos operadores trabajando en una mesa de realización de un evento'),
       sl('Servicio 2', 'serv_2_foto', 'Foto', 'servicios/directos-1', 'Dos cámaras de vídeo sobre trípodes frente a una pista deportiva cubierta'),
       sl('Servicio 3', 'serv_3_foto', 'Foto', 'servicios/programas-entrevista', 'Set de entrevista con dos participantes, micrófonos y dos cámaras'),
       sl('Servicio 4', 'serv_4_foto', 'Foto', 'servicios/directos-8', 'Grabación de una entrevista a un futbolista junto al campo, con cámara y micrófono'),
     ],
     videos: [
-      vs('Portada', 'hero_video', 'Vídeo de portada (escritorio)', 'coberturas/hero-review-desktop'),
-      vs('Portada', 'hero_video_movil', 'Vídeo de portada (móvil, opcional: vacío = el de escritorio)', 'coberturas/hero-review-mobile'),
+      vs('Portada', 'hero_video', 'Vídeo de portada (escritorio)', 'coberturas/entrada-desktop'),
+      vs('Portada', 'hero_video_movil', 'Vídeo de portada (móvil, opcional: vacío = el de escritorio)', 'coberturas/entrada-mobile'),
     ],
     fields: [
       { key: '', slug: "hero_eyebrow", label: "Portada · Etiqueta", section: "Portada", default: "Streaming · Comunicación · Marketing" },
@@ -186,11 +186,11 @@ export const collections: CollectionDef[] = [
   { slug: 'page_404', label: 'Error 404', labelSingular: 'Página 404', block: '404', kind: 'page', icon: 'warning', sortOrder: 95, routes: ['/404'],
     fields: sec('Contenido', 'err', ['t001 eyebrow Etiqueta', 't002 codigo Código', 't003 titulo_a Titular, línea 1', 't004 titulo_b Titular, línea 2', 't005 texto Texto', 't006 boton_inicio Botón a Inicio', 't007 boton_contacto Botón a Contacto']) },
   { slug: 'site_blocks', label: 'Bloques compartidos', labelSingular: 'Bloques compartidos', block: '*', kind: 'shared', icon: 'layers', sortOrder: 100, routes: ['/', '/servicios/', '/clientes/', '/streaming/', '/comunicacion-marketing/', '/quienes-somos/'], images: [
-      sl('Banda de clientes', 'banda_poster', 'Imagen de espera del vídeo de fondo', 'coberturas/hero-review-poster', '', PHOTO, { decor: true }),
+      sl('Banda de clientes', 'banda_poster', 'Imagen de espera del vídeo de fondo', 'coberturas/entrada-poster', '', PHOTO, { decor: true }),
     ],
     videos: [
-      vs('Banda de clientes', 'banda_video', 'Vídeo de fondo (escritorio)', 'coberturas/hero-review-desktop'),
-      vs('Banda de clientes', 'banda_video_movil', 'Vídeo de fondo (móvil, opcional: vacío = el de escritorio)', 'coberturas/hero-review-mobile'),
+      vs('Banda de clientes', 'banda_video', 'Vídeo de fondo (escritorio)', 'coberturas/entrada-desktop'),
+      vs('Banda de clientes', 'banda_video_movil', 'Vídeo de fondo (móvil, opcional: vacío = el de escritorio)', 'coberturas/entrada-mobile'),
     ],
     fields: [
       ...sec('Cierre general', 'cta_general', CTA, 'ProjectCTA'),
