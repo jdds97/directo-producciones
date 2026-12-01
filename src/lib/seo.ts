@@ -26,7 +26,7 @@ export const PAGES: Record<string, PageMeta> = {
   '/comunicacion-marketing/': { title: 'Comunicación y marketing', crumb: 'Comunicación y marketing', sitemap: true,
     description: 'Páginas web, redes sociales, campañas, eventos y notas de prensa: comunicación adaptada a los objetivos de tu empresa.' },
   '/portfolio/': { title: 'Portfolio', crumb: 'Portfolio', sitemap: true,
-    description: 'Fragmentos de directos, rodajes y conexiones de televisión de Directo Producciones, con su contexto.' },
+    description: 'Semana Santa de Sevilla, Canal Sur +, ABC de Sevilla, Betis TV o la final de la Copa del Rey: proyectos de Directo Producciones en directo y para televisión.' },
   '/clientes/': { title: 'Clientes', crumb: 'Clientes', sitemap: true,
     description: 'Instituciones, empresas y marcas que forman parte de la trayectoria de Directo Producciones.' },
   '/contacto/': { title: 'Contacto', crumb: 'Contacto', sitemap: true,

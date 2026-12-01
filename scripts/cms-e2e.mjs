@@ -147,7 +147,7 @@ await step('listas · logotipo sin derechos no se publica', async () => {
   const r = await publishStatus('editor', 'clients', items[0].id);
   ok(r.status >= 400, `status ${r.status}`); return reason(r);
 });
-await step('listas · con derechos y evidencia el editor publica los 16 clientes y los 5 proyectos', async () => {
+await step('listas · con derechos y evidencia el editor publica los 16 clientes y los proyectos', async () => {
   for (const col of ['clients', 'projects']) {
     const items = (await api('admin', 'GET', `/_emdash/api/content/${col}?limit=100`)).json.data.items;
     for (const it of items) {

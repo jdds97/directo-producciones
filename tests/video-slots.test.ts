@@ -8,7 +8,7 @@ import { contractErrors } from '../src/cms/contract-check.ts';
 import { videoObject } from '../src/lib/seo.ts';
 
 const names = { file: 'v', ref: 'v_ref' };
-const slot = { ref: 'coberturas/hero-review-desktop' };
+const slot = { ref: 'coberturas/entrada-desktop' };
 const prod = { local: false, where: 'prueba' };
 const mp4 = (extra: object = {}) => ({ id: 'x', src: `${MEDIA_ROUTE}01ABC.mp4`, mimeType: 'video/mp4', meta: { storageKey: '01ABC.mp4' }, ...extra });
 
@@ -16,9 +16,9 @@ test('un MP4 subido prevalece sobre el vídeo del sitio', () => {
   assert.deepEqual(resolveVideo({ v: mp4() }, names, slot, prod), { src: `${MEDIA_ROUTE}01ABC.mp4`, origin: 'upload' });
 });
 test('sin vídeo propio se usa el elegido o el de la ranura', () => {
-  assert.equal(resolveVideo({}, names, slot, prod).src, videoRegistry['coberturas/hero-review-desktop'].src);
-  assert.equal(resolveVideo({ v_ref: 'coberturas/work-rugby' }, names, slot, prod).origin, 'library');
-  assert.equal(resolveVideo({ v_ref: 'coberturas/work-rugby' }, names, slot, prod).src, videoRegistry['coberturas/work-rugby'].src);
+  assert.equal(resolveVideo({}, names, slot, prod).src, videoRegistry['coberturas/entrada-desktop'].src);
+  assert.equal(resolveVideo({ v_ref: 'coberturas/work-abc' }, names, slot, prod).origin, 'library');
+  assert.equal(resolveVideo({ v_ref: 'coberturas/work-abc' }, names, slot, prod).src, videoRegistry['coberturas/work-abc'].src);
 });
 test('proveedor externo, tipo o extensión no válidos no se sirven como vídeo propio', () => {
   for (const bad of [mp4({ provider: 's3' }), mp4({ mimeType: 'video/webm' }), mp4({ meta: { storageKey: '01ABC.mov' }, src: '' }), { src: 'https://x.test/a.mp4' }]) {
@@ -56,8 +56,8 @@ test('VideoObject solo con datos reales', () => {
 test('getProjects (semilla local): el orden de Portfolio y el de Inicio se conservan y el respaldo es el vídeo del sitio', async () => {
   const { getProjects, pageVideo } = await import('../src/lib/site-content.ts');
   const portfolio = await getProjects(), home = await getProjects('home');
-  assert.deepEqual(portfolio.map(p => p.key), ['rugby', 'abc-galisur', 'lasexta', 'voley', 'motocross']);
-  assert.deepEqual(home.map(p => p.key), ['rugby', 'abc-galisur', 'voley', 'lasexta', 'motocross']);
+  assert.deepEqual(portfolio.map(p => p.key), ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'copa-del-rey', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron']);
+  assert.deepEqual(home.map(p => p.key), ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'copa-del-rey', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron']);
   assert.ok(portfolio.every(p => p.videoSrc.startsWith('/assets/m4/coberturas/work-')));
   const hero = await pageVideo('page_home', 'hero_video', 'hero_video_movil');
   assert.equal(hero.origin, 'library');
@@ -80,8 +80,8 @@ test('política editorial: vídeo no válido, sin derechos, sin póster o con en
   const project = { name: 'P', context: 'c', description: 'd', rights_ok: true, rights_source: 'x' };
   assert.match(run('projects', project), /falta el vídeo/);
   assert.match(run('projects', { ...project, video: own }), /imagen de espera/);
-  assert.doesNotMatch(run('projects', { ...project, video: own, poster_ref: 'coberturas/hero-review-poster' }), /vídeo|espera/);
-  assert.match(run('projects', { ...project, video_key: 'coberturas/work-rugby', link: '/no-existe/' }), /enlace/);
+  assert.doesNotMatch(run('projects', { ...project, video: own, poster_ref: 'coberturas/entrada-poster' }), /vídeo|espera/);
+  assert.match(run('projects', { ...project, video_key: 'coberturas/work-abc', link: '/no-existe/' }), /enlace/);
 });
 test('política: la ranura de vídeo por defecto de Inicio se admite y una clave ajena se rechaza', async () => {
   const { mediaReasons } = await import('../src/lib/editorial-policy.ts');

@@ -18,6 +18,8 @@
     ["logos/canal-sur.jpg", [["sm", 480]], 80],
     ["logos/hermandad_macarena.png", [["sm", 480]], 80],
     ["servicios/directos-11.webp", [["800", 800]], 76],
-    ["equipo/juan-camara.jpeg", [["800", 800], ["900", 900]], 76]
+    ["equipo/juan-camara.jpeg", [["800", 800], ["900", 900]], 76],
+    ["equipo/perfiles/david-berdugo.png", [["280", 280], ["560", 560], ["840", 840]], 78],
+    ["equipo/perfiles/gonzalo-sanchez.png", [["280", 280], ["560", 560], ["840", 840]], 78]
   ]
 }
