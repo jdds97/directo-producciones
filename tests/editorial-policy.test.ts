@@ -4,7 +4,7 @@ import { evaluatePublish, mediaDenied, mediaBytesDenied, ROLE, type PolicyInput,
 import drafts from '../seed/content-drafts.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { approvedFact, publicContact } from '../src/lib/facts.ts';
-import { reviewMarkerText, unguardedReviewMarker } from '../src/lib/content-policy.ts';
+import { reviewMarkerText, unguardedReviewMarker, contentErrors } from '../src/lib/content-policy.ts';
 
 const editor = { id: 'u-editor', role: ROLE.editor };
 const admin = { id: 'u-admin', role: ROLE.admin };
@@ -197,5 +197,14 @@ test('legales: un aviso de revisión bloquea la publicación aunque apruebe un a
   for (const col of ['legal_cookies', 'legal_privacidad', 'legal_aviso']) {
     const d = evaluatePublish(base({ collection: col, data: seedMain(col), actor: admin, local: false }));
     assert.deepEqual(d.reasons, [], col); assert.equal(d.klass, 'B', col);
+  }
+});
+
+test('contentErrors: «todo» en español es texto legítimo; TODO/PENDING en mayúsculas y las frases prohibidas siguen bloqueando', () => {
+  const blocked = 'Texto prohibido o marcador provisional.';
+  assert.deepEqual(contentErrors('Todo ello con la gestión de los permisos.', []), []);
+  assert.deepEqual(contentErrors('Cubrimos todo el evento.', []), []);
+  for (const bad of ['TODO: texto', 'Estado PENDING', 'Lorem ipsum', 'Directo sin cortes', 'Garantizamos el resultado', 'mejor precio', '100 %']) {
+    assert.ok(contentErrors(bad, []).includes(blocked), bad);
   }
 });
