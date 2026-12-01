@@ -1196,9 +1196,10 @@
         "data": {
           "name": "David Berdugo",
           "role": "Operador de cámara",
-          "photo_state": "pendiente",
+          "photo_state": "con_foto",
+          "photo_ref": "equipo/perfiles/david-berdugo",
+          "photo_alt": "David Berdugo",
           "show_home": false,
-          "note": "Foto pendiente: no se inventa ni se sustituye.",
           "sort": 30,
           "visible": true,
           "rights_ok": false,

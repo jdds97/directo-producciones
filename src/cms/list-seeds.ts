@@ -65,7 +65,7 @@ const P = 'equipo/perfiles/';
 export const teamSeeds = [
   { slug: 'sergio-maya', name: 'Sergio Maya', role: 'Director', photo_state: 'con_foto', photo_ref: `${P}sergio-maya`, photo_alt: 'Sergio Maya', photo_alt_home: 'Sergio Maya, director de Directo Producciones', show_home: true, home_sort: 10, sort: 10 },
   { slug: 'antonio-de-los-reyes', name: 'Antonio de los Reyes', role: 'Editor y realizador', photo_state: 'con_foto', photo_ref: `${P}antonio-de-los-reyes`, photo_alt: 'Antonio de los Reyes', show_home: false, sort: 20 },
-  { slug: 'david-berdugo', name: 'David Berdugo', role: 'Operador de cámara', photo_state: 'pendiente', show_home: false, note: 'Foto pendiente: no se inventa ni se sustituye.', sort: 30 },
+  { slug: 'david-berdugo', name: 'David Berdugo', role: 'Operador de cámara', photo_state: 'con_foto', photo_ref: `${P}david-berdugo`, photo_alt: 'David Berdugo', show_home: false, sort: 30 },
   { slug: 'lucia-sanchez', name: 'Lucía Sánchez', role: 'Operadora de cámara', photo_state: 'con_foto', photo_ref: `${P}lucia-sanchez-maquillaje`, photo_alt: 'Lucía Sánchez', show_home: false, sort: 40 },
   { slug: 'curro', name: 'Curro de Dios', role: 'Jefe técnico', photo_state: 'con_foto', photo_ref: `${P}curro`, photo_alt: 'Curro de Dios', photo_alt_home: 'Curro de Dios, jefe técnico de Directo Producciones', show_home: true, home_sort: 20, sort: 50 },
   { slug: 'juan-gomez', name: 'Juan Gómez', role: 'Operador de cámara', photo_state: 'con_foto', photo_ref: `${P}juan-camara`, photo_alt: 'Juan Gómez', show_home: false, sort: 60 },
