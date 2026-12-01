@@ -15,7 +15,10 @@ interface Approver { nombre: string; ambito: string }
 const registry = registryData as { facts?: Fact[]; approvers?: { approvers: Approver[] } };
 export const facts = registry.facts ?? [];
 export const approvers = registry.approvers?.approvers ?? [];
-export const forbiddenText = /\b(?:TODO|PENDING|lorem|example\.com)\b|\+34-600-000-000|sin cortes|100\s*%|líderes|mejor precio|garantizamos/i;
+// «TODO»/«PENDING» solo cuentan en mayúsculas: la palabra española «todo» es texto legítimo (como en editorial-policy).
+const placeholderText = /\b(?:TODO|PENDING)\b/;
+const bannedPhraseText = /\b(?:lorem|example\.com)\b|\+34-600-000-000|sin cortes|100\s*%|líderes|mejor precio|garantizamos/i;
+export const forbiddenText = { test: (text: string): boolean => placeholderText.test(text) || bannedPhraseText.test(text) };
 function validApprovalDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const timestamp = Date.parse(`${value}T00:00:00.000Z`);

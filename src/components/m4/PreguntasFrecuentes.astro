@@ -10,7 +10,7 @@ const copy = await pageCopy("PreguntasFrecuentes");
 // data-fact-id ata cada respuesta a su hecho aprobado (el guard lo comprueba). C4 remite al botón global de WhatsApp: sin ese hecho, el botón no se pinta y la pregunta tampoco.
 const whatsapp = approvedFact("contact.whatsapp_secondary_phone");
 const groups = [
-  { id: "streaming-produccion", fact: "service.production_scope_review", title: "t005", qa: [["t006", "t007"], ["t008", "t009"], ["t010", "t011"], ["t012", "t013"]], link: { href: pageHref("produccion"), label: "t014" } },
+  { id: "streaming-produccion", fact: "service.production_scope", title: "t005", qa: [["t006", "t007"], ["t008", "t009"], ["t010", "t011"], ["t012", "t013"]], link: { href: pageHref("produccion"), label: "t014" } },
   { id: "comunicacion-marketing", fact: "service.communication", title: "t015", qa: [["t016", "t017", "service.digital_marketing"]], link: { href: pageHref("comunicacion"), label: "t018" } },
   { id: "contratacion-contacto", title: "t019", qa: [["t020", "t021"], ["t022", "t023"], ["t024", "t025"], ...(whatsapp ? [["t026", "t027", whatsapp.id]] : [])], link: { href: pageHref("quienes-somos"), label: "t028" } },
 ];

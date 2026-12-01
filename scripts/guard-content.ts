@@ -1,38 +1,41 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { experimental_readRawConfig } from 'wrangler';
+import { experimental_readRawConfig, unstable_readConfig } from 'wrangler';
 import { createHash } from 'node:crypto';
 import { parse } from 'yaml';
 import { m4PortfolioProjects } from '../src/lib/m4-portfolio-projects';
-import { collections as contractCollections, lists as contractLists } from '../src/cms/contract';
+import { collections as contractCollections, lists as contractLists, PORTFOLIO_MAX } from '../src/cms/contract';
 import { mediaRegistry, videoRegistry } from '../src/lib/media-registry';
+import type { WorkerConfig } from '../src/config/env-policy';
 if (existsSync('.env')) process.loadEnvFile('.env');
 // Dynamic imports required so process.loadEnvFile('.env') executes before flags module reads process.env.
-const { APP_ENV, CANONICAL_ORIGIN } = await import('../src/config/flags');
+const { APP_ENV, CANONICAL_ORIGIN, LEADS_ENABLED, ANALYTICS_ENABLED } = await import('../src/config/flags');
 const { facts, isApproved, approvedFact, validateFacts, forbiddenText } = await import('../src/lib/facts');
 const { contentErrors, reviewMarkerText, unguardedReviewMarker } = await import('../src/lib/content-policy');
 
 function listFiles(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? listFiles(join(dir, e.name)) : [join(dir, e.name)]) : [];
 }
-const errors = validateFacts();
+const { closedDeployBlockers, isClosedDeploy, launchBlockers, previewBlockers, previewProtectionBlockers } = await import('../src/config/env-policy');
+const launchState = JSON.parse(readFileSync('config/launch.json', 'utf8'));
+// D-62 · modo cerrado (config/launch.json closedDeploy=true con activated=false, solo por PR del propietario): producción compila sin los
+// bloqueos del corte (hito y hechos «Necesario para lanzamiento»), pero falla si la fase cerrada no es segura (closedDeployBlockers).
+const closedDeploy = APP_ENV === 'production' && isClosedDeploy(launchState);
+const errors = validateFacts().filter((e) => !(closedDeploy && e.startsWith('Necesario para lanzamiento')));
+const workerCfg = (env: 'preview' | 'production') => unstable_readConfig({ config: 'wrangler.jsonc', env }, { hideWarnings: true }) as WorkerConfig;
 // Fuera de local el cierre depende de los controles reales (no de una condición local permanente): hito de lanzamiento en producción,
 // almacenamiento de medios resuelto en preview. Los controles de medios D-36/M2 de más abajo siguen aplicando en cualquier entorno.
-{
-  const { launchBlockers, previewBlockers } = await import('../src/config/env-policy');
-  const launchState = JSON.parse(readFileSync('config/launch.json', 'utf8'));
-  if (APP_ENV === 'production') errors.push(...launchBlockers(launchState));
-  if (APP_ENV === 'preview') errors.push(...previewBlockers(launchState));
-}
-// Revisión privada: local, o preview con protección real en wrangler (Access + compuerta delante de TODO). Aplica los mismos controles de
-// medios D-36/M2 (manifiesto, hash, procedencia, alt) que local; NO es una aprobación de derechos ni de publicación pública. Producción no entra.
-let reviewEnv = APP_ENV === 'local';
+const closedErrors = closedDeploy ? await closedDeployBlockers(launchState, workerCfg('production'), workerCfg('preview'), { LEADS_ENABLED, ANALYTICS_ENABLED }) : [];
+if (APP_ENV === 'production') errors.push(...(closedDeploy ? closedErrors : launchBlockers(launchState)));
+if (APP_ENV === 'preview') errors.push(...previewBlockers(launchState));
+// Revisión privada: local, preview con protección real en wrangler (Access + compuerta delante de TODO) o producción en modo cerrado seguro
+// (público en 503; /_astro y /assets solo con el JWT de Access). Aplica los mismos controles de medios D-36/M2 (manifiesto, hash, procedencia,
+// alt) que local; NO es una aprobación de derechos ni de publicación pública (en producción cerrada, confirmado por el propietario el
+// 19-11-2026, D-64). Producción con el lanzamiento activado no entra.
+let reviewEnv = APP_ENV === 'local' || (closedDeploy && closedErrors.length === 0);
 if (APP_ENV === 'preview') {
-  const { previewProtectionBlockers } = await import('../src/config/env-policy');
-  const { unstable_readConfig } = await import('wrangler');
-  const previewCfg = unstable_readConfig({ config: 'wrangler.jsonc', env: 'preview' }, { hideWarnings: true }) as { vars?: Record<string, unknown>; assets?: { run_worker_first?: unknown } };
-  const protection = previewProtectionBlockers(previewCfg);
+  const protection = previewProtectionBlockers(workerCfg('preview'));
   errors.push(...protection);
   reviewEnv = protection.length === 0;
 }
@@ -71,7 +74,19 @@ if (sendBindings.some((b) => b.name !== 'CONTACT_EMAIL' || !/^[^"@\s]+@avisos\.d
   errors.push('wrangler.jsonc: cada binding send_email debe llamarse CONTACT_EMAIL, enviar solo desde una dirección de avisos.directoproducciones.com y solo al destinatario aprobado (contact.form_recipient_email).');
 }
 if (!/"ratelimits"/.test(wrangler)) errors.push('wrangler.jsonc: falta el binding de límite de frecuencia del formulario (ratelimits).');
-if (/"(?:\w*(?:KEY|SECRET|TOKEN|PASSWORD)\w*)"\s*:\s*"/i.test(wrangler.replace(/"\$schema"[^\n]*/, ''))) errors.push('wrangler.jsonc: no declarar secretos en vars; se fijan como secretos del Worker.');
+// TURNSTILE_SITEKEY es pública (va en el HTML); TURNSTILE_SECRET nunca en vars.
+if (/"(?:\w*(?:KEY|SECRET|TOKEN|PASSWORD)\w*)"\s*:\s*"/i.test(wrangler.replace(/"\$schema"[^\n]*/, '').replace(/"TURNSTILE_SITEKEY"\s*:/g, ''))) errors.push('wrangler.jsonc: no declarar secretos en vars; se fijan como secretos del Worker.');
+// Turnstile del formulario: con sitekey hay que declarar los hostnames del propio despliegue; producción lo exige y solo con el dominio real.
+for (const [name, c] of Object.entries({ local: rawConfig, ...(rawConfig.env ?? {}) })) {
+  const vars = ((c as { vars?: Record<string, unknown> }).vars ?? {}) as Record<string, unknown>;
+  const sitekey = String(vars.TURNSTILE_SITEKEY ?? '').trim();
+  const hosts = String(vars.TURNSTILE_HOSTNAMES ?? '').split(',').map((h) => h.trim()).filter(Boolean);
+  if (sitekey && !/^0x[\w-]{10,}$/.test(sitekey)) errors.push(`wrangler.jsonc (${name}): TURNSTILE_SITEKEY no tiene forma de sitekey de Turnstile.`);
+  if (sitekey && !hosts.length) errors.push(`wrangler.jsonc (${name}): con TURNSTILE_SITEKEY hay que declarar TURNSTILE_HOSTNAMES.`);
+  if (name === 'production' && (!sitekey || hosts.join(',') !== 'directoproducciones.com')) {
+    errors.push('wrangler.jsonc (production): Turnstile obligatorio, con TURNSTILE_HOSTNAMES exactamente «directoproducciones.com» (sin localhost ni workers.dev).');
+  }
+}
 for (const file of [...listFiles('src/scripts'), ...listFiles('src/components'), ...listFiles('src/pages').filter(f => !f.endsWith('api/contacto.ts'))]) {
   if (/RESEND_API_KEY|api\.resend\.com|\bre_[A-Za-z0-9]{16,}/.test(readFileSync(file, 'utf8'))) errors.push(`${file}: el transporte y la clave de correo solo viven en código de servidor.`);
 }
@@ -115,7 +130,6 @@ const routesRequiringLocalGate = new Set([
 const localImages: Record<string, string> = {
   ...(reviewEnv ? m4Assets : {}),
   '/assets/logo.jpg': '05a81cfb1c107d94c3e888888e49fcb65d27d4f13643c75b65680ebd161a38c7',
-  '/assets/portada-facebook.jpg': '83f283cc053e555a5ac961a09c58a68f1c6fa589512f5b083b53a620cb90f794',
 };
 // Medios autorizados exclusivamente para revisión local de Inicio y Portfolio
 const homeMediaReviewPath = 'config/home-media-review.json';
@@ -140,10 +154,11 @@ const workVideoPosters = new Map<string, string>();
 for (const media of homeMediaReview?.workVideos ?? []) {
   workVideoPosters.set(media.src, media.poster);
 }
-// Cinco muestras actuales o la selección de doce solicitada por el propietario.
+// La selección del propietario: entre una y PORTFOLIO_MAX piezas, todas registradas en workVideos.
 // Cada vídeo sigue necesitando registro explícito, portada y hash local.
 const portfolioProjectCount: number = m4PortfolioProjects.length;
-let portfolioMediaIsAuthorized = [5, 12].includes(portfolioProjectCount) &&
+const portfolioCountOk = portfolioProjectCount >= 1 && portfolioProjectCount <= PORTFOLIO_MAX;
+let portfolioMediaIsAuthorized = portfolioCountOk &&
   homeMediaReview?.workVideos?.length === portfolioProjectCount &&
   workVideoPosters.size === portfolioProjectCount;
 const portfolioVideoSources = new Set<string>();
@@ -161,11 +176,12 @@ const portfolioTextItems: string[] = [];
 for (const project of m4PortfolioProjects) {
   portfolioTextItems.push(project.title, project.context, project.description);
 }
-if (![5, 12].includes(portfolioProjectCount) || portfolioTextItems.length !== portfolioProjectCount * 3) {
-  errors.push('src/lib/m4-portfolio-projects.ts: se esperan las cinco muestras actuales o la selección de doce, cada una con título, contexto y descripción.');
+if (!portfolioCountOk || portfolioTextItems.length !== portfolioProjectCount * 3) {
+  errors.push(`src/lib/m4-portfolio-projects.ts: se esperan entre 1 y ${PORTFOLIO_MAX} proyectos, cada uno con título, contexto y descripción.`);
 }
 for (const text of portfolioTextItems) {
-  for (const error of contentErrors(text, [])) {
+  // Marcas con cifra citadas en los textos del PDF de proyectos (hechos aprobados el 2026-11-30).
+  for (const error of contentErrors(text, ['social_proof.portfolio_antena3', 'social_proof.portfolio_7tv'])) {
     errors.push(`src/lib/m4-portfolio-projects.ts: ${error}`);
   }
 }
