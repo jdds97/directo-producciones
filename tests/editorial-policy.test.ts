@@ -208,3 +208,10 @@ test('contentErrors: «todo» en español es texto legítimo; TODO/PENDING en ma
     assert.ok(contentErrors(bad, []).includes(blocked), bad);
   }
 });
+
+test('contentErrors: IMAG solo pasa referenciando el alcance de producción aprobado (service.production_scope)', () => {
+  const outOfScope = 'Servicio o garantía fuera del catálogo local autorizado.';
+  assert.ok(!contentErrors('Señal para pantallas IMAG', ['service.production_scope']).includes(outOfScope));
+  assert.ok(contentErrors('Señal para pantallas IMAG', []).includes(outOfScope));
+  assert.ok(contentErrors('Señal para pantallas IMAG', ['service.production_scope_review']).includes(outOfScope));
+});
