@@ -129,4 +129,17 @@ export const m4PortfolioProjects = [
     homeKind: 'stacked',
     homeSize: 'w350',
   },
+  {
+    key: 'dron',
+    title: 'Servicios de Dron',
+    context: 'Grabación aérea · Permisos y autorizaciones',
+    description: 'Servicio de grabación aérea con dron para la cobertura audiovisual aportando planos aéreos y recursos visuales de alto impacto. Todo ello con todos la gestión de todos los permisos y autorizaciones pertinentes para su ejecución.',
+    videoSrc: '/assets/m4/coberturas/work-dron.mp4',
+    poster: '/assets/m4/coberturas/work-dron.webp',
+    width: 720,
+    height: 960,
+    portfolioCategories: ['grabacion'],
+    homeKind: 'stacked',
+    homeSize: 'w350',
+  },
 ] as const;
