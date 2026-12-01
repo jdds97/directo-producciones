@@ -245,7 +245,7 @@ const COLORS = [[20, 160, 60], [30, 60, 200], [220, 150, 0], [150, 30, 170], [0,
 let colorIdx = 0;
 // Clase B (cifras/años en el texto de la página): la publica el administrador registrado; el resto, el editor.
 const whoPublishes = { page_quienes: 'admin', page_produccion: 'admin' };
-const slotDefault = { page_home: 'servicios/streaming-realizacion', page_quienes: 'equipo/equipo-10-sin-botella', page_produccion: 'servicios/directos-7', page_comunicacion: 'servicios/directos-11', page_portfolio: 'coberturas/portfolio-reel' };
+const slotDefault = { page_home: 'servicios/streaming-realizacion', page_quienes: 'equipo/equipo-10-sin-botella', page_produccion: 'servicios/directos-7', page_comunicacion: 'servicios/directos-11', page_portfolio: 'coberturas/portfolio-reel-2026' };
 for (const [col, { route, slots }] of Object.entries(slotsByPage)) {
   await step(`fotos · ${col}: cada ranura (${slots.length}) cambia por foto subida y por foto del sitio, y vuelve al original`, async () => {
     const it = await entry(col); const who = whoPublishes[col] ?? 'editor';
@@ -373,7 +373,7 @@ await step('vídeo · el editor sube un MP4 válido, lo publica en Inicio y el W
   // En uso no se borra; al quitarlo, Inicio vuelve al vídeo del sitio y el medio ya se puede borrar.
   const inUse = await api('editor', 'DELETE', `/_emdash/api/media/${item.id}`); ok(inUse.status >= 400, `borrado en uso permitido (${inUse.status})`);
   await put('editor', 'page_home', home.id, { hero_video: null, media_rights_source: before.rights }); await publish('editor', 'page_home', home.id);
-  const after = await until('/', h => !h.includes(key)); ok(!after.includes(key) && /data-home-video-src="\/assets\/m4\/coberturas\/hero-review-desktop/.test(after), 'tras quitar el vídeo Inicio no vuelve al del sitio');
+  const after = await until('/', h => !h.includes(key)); ok(!after.includes(key) && /data-home-video-src="\/assets\/m4\/coberturas\/entrada-hd-desktop/.test(after), 'tras quitar el vídeo Inicio no vuelve al del sitio');
   const del = await api('admin', 'DELETE', `/_emdash/api/media/${item.id}`); ok(del.status < 300, `borrado ${del.status} ${reason(del)}`);
   return `${size} B; 206/416/304/HEAD correctos; en uso 409-like (${inUse.status}); al quitarlo vuelve al vídeo del sitio`;
 });

@@ -168,13 +168,37 @@
   approved_by: "Jesús De Dios Sánchez"
   approved_at: "2026-10-28"
   required_for_launch: false
+- id: social_proof.portfolio_antena3
+  value: "Antena 3"
+  status: approved
+  source: "Documento «Proyectos Directo Producciones» (PDF de la empresa, 2026-11-27) y confirmación directa de Jesús De Dios Sánchez en esta conversación, 2026-11-30"
+  evidence: "Jesús entrega el PDF con los textos de los proyectos y pide ponerlos en la web («el texto que tenemos que poner con el documento pdf»). El proyecto «Servicios ENG para las televisiones» nombra a Antena 3 como cliente. Declaración del propietario; no acredita permiso independiente de marca."
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-11-30"
+  required_for_launch: false
+- id: social_proof.portfolio_7tv
+  value: "7TV"
+  status: approved
+  source: "Documento «Proyectos Directo Producciones» (PDF de la empresa, 2026-11-27) y confirmación directa de Jesús De Dios Sánchez en esta conversación, 2026-11-30"
+  evidence: "Jesús entrega el PDF con los textos de los proyectos y pide ponerlos en la web. El proyecto «Silla de Enea» indica que se emite también en 7TV Sevilla y 7TV Aljarafe. Declaración del propietario; no acredita permiso independiente de marca."
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-11-30"
+  required_for_launch: false
 - id: service.production_scope_review
   value: "Preproducción y guion; vídeo corporativo, de producto, testimonial y formativo; spots, videoclips y contenido para redes; grabación de eventos y resúmenes; realización multicámara, streaming, unidad móvil, señal para pantallas LED/IMAG y eventos híbridos; edición y postproducción; fotografía sin dron, timelapse, operadores de cámara y personal audiovisual; alquiler de material con o sin operador. Excluidos cablecam/LINECAM y operadores profesionales de drones."
+  status: pending
+  source: "Retirado por instrucción directa del propietario, 2026-12-01: lo sustituye service.production_scope, que incluye la grabación aérea con dron; se conserva el dato para trazabilidad. Origen: Confirmación directa de Jesús De Dios Sánchez sobre el alcance de producción, 2026-10-15; instrucción de incluir los servicios vigentes y tipos de eventos en la web, 2026-10-29"
+  evidence: null
+  approved_by: null
+  approved_at: null
+  required_for_launch: false
+- id: service.production_scope
+  value: "Preproducción y guion; vídeo corporativo, de producto, testimonial y formativo; spots, videoclips y contenido para redes; grabación de eventos y resúmenes; realización multicámara, streaming, unidad móvil, señal para pantallas LED/IMAG y eventos híbridos; edición y postproducción; fotografía sin dron, timelapse, grabación aérea con dron, operadores de cámara y personal audiovisual; alquiler de material con o sin operador. Excluido cablecam/LINECAM."
   status: approved
-  source: "Confirmación directa de Jesús De Dios Sánchez sobre el alcance de producción, 2026-10-15; instrucción de incluir los servicios vigentes y tipos de eventos en la web, 2026-10-29"
-  evidence: "El propietario confirmó que se ofrecen las categorías enumeradas salvo cablecam/LINECAM y operadores profesionales de drones, y el 2026-10-29 pidió incluir todos los servicios de producción y tipos de eventos vigentes. Esta aprobación cubre el catálogo de oferta; no acredita trabajos individuales, clientes, resultados, parámetros técnicos, plazos ni garantías. No se trasladan marcas/modelos, resoluciones, redundancia, recintos, geografía o certificaciones del inventario de referencia."
+  source: "Confirmación directa de Jesús De Dios Sánchez en la conversación de BB, 2026-12-01; deriva de service.production_scope_review (Confirmación directa de Jesús De Dios Sánchez sobre el alcance de producción, 2026-10-15; instrucción de incluir los servicios vigentes y tipos de eventos en la web, 2026-10-29)"
+  evidence: "Ante el texto exacto del alcance con «fotografía sin dron, timelapse, grabación aérea con dron» y «Excluido cablecam/LINECAM.», presentado junto a la alternativa con fotografía con dron, el propietario elige «1.» (sin fotografía con dron) el 2026-12-01, tras decidir el 2026-11-30 que se ofrecen servicios de dron (proyecto 12 del PDF de proyectos). Esta aprobación cubre el catálogo de oferta; no acredita trabajos individuales, clientes, resultados, parámetros técnicos, plazos ni garantías."
   approved_by: "Jesús De Dios Sánchez"
-  approved_at: "2026-10-29"
+  approved_at: "2026-12-01"
   required_for_launch: true
 - id: entity.company_relationship
   value: "La web corporativa identifica Directo Producciones como una empresa perteneciente a Nueva Información Local S.L."
