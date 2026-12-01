@@ -49,7 +49,7 @@ export const mediaRegistry: Record<string, MediaEntry> = {
   'coberturas/blog-macarena': { g: 'cobertura', src: '/assets/m4/coberturas/blog-macarena.webp', w: 644, h: 367 },
   'coberturas/evento-deportivo': { g: 'cobertura', src: '/assets/m4/coberturas/evento-deportivo.jpg', w: 960, h: 540 },
   'coberturas/hero-eng': { g: 'cobertura', src: '/assets/m4/coberturas/hero-eng.webp', w: 540, h: 960 },
-  'coberturas/entrada-poster': { g: 'cobertura', src: '/assets/m4/coberturas/entrada-poster.webp', w: 960, h: 540 },
+  'coberturas/entrada-poster': { g: 'cobertura', src: '/assets/m4/coberturas/entrada-hd-poster.webp', w: 1920, h: 1080 },
   'coberturas/home-inline-01': { g: 'cobertura', src: '/assets/m4/coberturas/home-inline-01.webp', w: 384, h: 216 },
   'coberturas/home-inline-02': { g: 'cobertura', src: '/assets/m4/coberturas/home-inline-02.webp', w: 384, h: 216 },
   'coberturas/home-inline-03': { g: 'cobertura', src: '/assets/m4/coberturas/home-inline-03.webp', w: 384, h: 216 },
@@ -157,8 +157,8 @@ export const mediaKeys = (...groups: MediaGroup[]): string[] =>
 // Vídeos del sitio ya autorizados (mismos ficheros y hashes del manifiesto config/m4-assets.json). Son el respaldo de las
 // ranuras de vídeo editables: mientras el cliente no sube el suyo, la web sigue mostrando este material.
 export const videoRegistry: Record<string, { src: string }> = {
-  'coberturas/entrada-desktop': { src: '/assets/m4/coberturas/entrada-desktop.mp4' },
-  'coberturas/entrada-mobile': { src: '/assets/m4/coberturas/entrada-mobile.mp4' },
+  'coberturas/entrada-desktop': { src: '/assets/m4/coberturas/entrada-hd-desktop.mp4' },
+  'coberturas/entrada-mobile': { src: '/assets/m4/coberturas/entrada-hd-mobile.mp4' },
   'coberturas/portfolio-reel-2026': { src: '/assets/m4/coberturas/portfolio-reel-2026.mp4' },
   'coberturas/portfolio-reel-2026-mobile': { src: '/assets/m4/coberturas/portfolio-reel-2026-mobile.mp4' },
   'coberturas/work-abc': { src: '/assets/m4/coberturas/work-abc.mp4' },
