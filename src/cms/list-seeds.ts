@@ -51,7 +51,7 @@ export const bandSeeds = [
 ] as const;
 
 // «sort» es el orden de Portfolio (el que tenía la página antes de leerlo del CMS); «home_sort», el de «Trabajos recientes» de Inicio.
-const portfolioOrder = ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'teledeporte', 'maestranza', 'silla-de-enea'];
+const portfolioOrder = ['pregon-semana-santa', 'senal-semana-santa', 'catedral', 'eng', 'canal-sur', 'abc', 'betis-tv', 'teledeporte', 'maestranza', 'silla-de-enea', 'dron'];
 export const projectSeeds = m4PortfolioProjects.map((p, i) => ({
   name: p.title, context: p.context, description: p.description, video_key: p.key, category: p.portfolioCategories[0],
   sort: (portfolioOrder.indexOf(p.key) + 1) * 10, show_home: true, home_sort: (i + 1) * 10,

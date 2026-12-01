@@ -1500,6 +1500,25 @@
           "rights_ok": false,
           "rights_source": ""
         }
+      },
+      {
+        "id": "projects:11",
+        "slug": "proyecto-dron",
+        "status": "draft",
+        "data": {
+          "name": "Servicios de Dron",
+          "context": "Grabación aérea · Permisos y autorizaciones",
+          "description": "Servicio de grabación aérea con dron para la cobertura audiovisual aportando planos aéreos y recursos visuales de alto impacto. Todo ello con todos la gestión de todos los permisos y autorizaciones pertinentes para su ejecución.",
+          "video_key": "dron",
+          "category": "grabacion",
+          "sort": 110,
+          "show_home": true,
+          "home_sort": 110,
+          "poster_ref": "coberturas/work-dron",
+          "visible": true,
+          "rights_ok": false,
+          "rights_source": ""
+        }
       }
     ]
   }
