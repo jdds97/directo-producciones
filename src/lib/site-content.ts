@@ -161,7 +161,7 @@ export async function getProjects(context: 'portfolio' | 'home' = 'portfolio'): 
     const sized = own || row.orientation;
     const [width, height] = !sized && media ? [media.width, media.height] : orientation === 'horizontal' ? [960, 540] : [720, 1280];
     const layout = row.home_layout === 'grande' ? ['cover', 'w618'] : row.home_layout === 'pila' ? ['stacked', 'w350'] : !own && media ? [media.homeKind, media.homeSize] : orientation === 'horizontal' ? ['cover', 'w618'] : ['stacked', 'w350'];
-    const defaultPoster = media ? `coberturas/${media.poster.split('/').pop()!.replace(/\.webp$/, '')}` : 'coberturas/hero-review-poster';
+    const defaultPoster = media ? `coberturas/${media.poster.split('/').pop()!.replace(/\.webp$/, '')}` : 'coberturas/entrada-poster';
     if (!media && !row.poster_ref && !row.poster) console.warn(`[site-content] ${where}: vídeo propio sin imagen de espera; se usa la de portada del sitio`);
     const posterImage = listImage(row, 'poster', `${where}.poster`, '', defaultPoster);
     const client = typeof row.client === 'string' ? row.client.trim() : '';
