@@ -49,7 +49,7 @@ Los títulos de página comparten los tokens de escala y margen de `site.css`; e
 
 ## Uso local
 
-Se requiere Node 22.22.2 y npm. Las dependencias conservan las versiones del lockfile.
+Se requiere Node 22.23.5 y npm. Las dependencias conservan las versiones del lockfile.
 
 ```sh
 npm ci

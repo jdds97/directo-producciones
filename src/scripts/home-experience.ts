@@ -1375,6 +1375,13 @@ export function initHomeExperience(root: HTMLElement): HomeExperienceController 
         (!inGallery || !galleryUserPaused);
       if (!shouldPlay || !inView || document.hidden || videoGroup.unavailableVideos.has(video) || (!mediaReady && videoGroup.userIntent === null)) {
         video.pause();
+        // Fuera de pantalla, soltar la descarga: un vídeo en pausa conserva su conexión y, con varias tarjetas
+        // (en HTTP/1.1, 6 por host), las siguientes y la navegación a otra página esperan turno. Al volver se reasigna.
+        if ((!inView || document.hidden) && assignedSource) {
+          video.removeAttribute('src');
+          video.load();
+          assignedSource = '';
+        }
         setGroupControlState(videoGroup);
         return;
       }
