@@ -15,8 +15,8 @@ export function contentErrors(text: string, references: string[]): string[] {
   let unreferenced = text;
   for (const value of approvedValues) unreferenced = unreferenced.replaceAll(value, '');
   if (/\d|[%€$£]/u.test(unreferenced)) errors.push('Cifra, año, porcentaje o precio sin referencia literal aprobada.');
-  const productionScope = approvedFact('service.production_scope_review');
-  const imagIsInApprovedScope = references.includes('service.production_scope_review') &&
+  const productionScope = approvedFact('service.production_scope');
+  const imagIsInApprovedScope = references.includes('service.production_scope') &&
     Boolean(productionScope?.value && /\bIMAG\b/i.test(productionScope.value));
   if (/bonding|starlink|congresos|traducción/i.test(text) ||
       (/\bIMAG\b/i.test(text) && !imagIsInApprovedScope)) {

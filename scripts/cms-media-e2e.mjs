@@ -245,7 +245,7 @@ const COLORS = [[20, 160, 60], [30, 60, 200], [220, 150, 0], [150, 30, 170], [0,
 let colorIdx = 0;
 // Clase B (cifras/años en el texto de la página): la publica el administrador registrado; el resto, el editor.
 const whoPublishes = { page_quienes: 'admin', page_produccion: 'admin' };
-const slotDefault = { page_home: 'servicios/streaming-realizacion', page_quienes: 'equipo/equipo-10-sin-botella', page_produccion: 'servicios/directos-7', page_comunicacion: 'servicios/directos-11', page_portfolio: 'coberturas/portfolio-reel' };
+const slotDefault = { page_home: 'servicios/streaming-realizacion', page_quienes: 'equipo/equipo-10-sin-botella', page_produccion: 'servicios/directos-7', page_comunicacion: 'servicios/directos-11', page_portfolio: 'coberturas/portfolio-reel-2026' };
 for (const [col, { route, slots }] of Object.entries(slotsByPage)) {
   await step(`fotos · ${col}: cada ranura (${slots.length}) cambia por foto subida y por foto del sitio, y vuelve al original`, async () => {
     const it = await entry(col); const who = whoPublishes[col] ?? 'editor';

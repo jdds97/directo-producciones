@@ -453,6 +453,17 @@ export function initPortfolioExperience(root: HTMLElement, reduced: MediaQueryLi
     }
   }
 
+  // Un vídeo en pausa conserva abierta su petición de descarga. En HTTP/1.1 el navegador solo abre 6 conexiones por host,
+  // así que tras varias vistas previas las siguientes tarjetas no arrancaban y la navegación a otra página esperaba turno.
+  // Al terminar una vista previa se descarga el recurso (vuelve al póster); con preload="none" no se vuelve a pedir hasta reproducir.
+  function releaseVideoConnection(video: HTMLVideoElement): void {
+    const source = video.getAttribute('src');
+    if (!source || video.networkState === HTMLMediaElement.NETWORK_EMPTY || (video.readyState === HTMLMediaElement.HAVE_NOTHING && video.networkState !== HTMLMediaElement.NETWORK_LOADING)) return;
+    video.removeAttribute('src');
+    video.load();
+    video.setAttribute('src', source);
+  }
+
   function resetPreviewFrame(video: HTMLVideoElement): void {
     if (video.readyState === 0 || !Number.isFinite(video.duration) || video.duration <= 0) return;
     try {
@@ -526,7 +537,7 @@ export function initPortfolioExperience(root: HTMLElement, reduced: MediaQueryLi
       || activePreview?.project === project
       || project.video.paused) return;
     project.video.pause();
-    resetPreviewFrame(project.video);
+    releaseVideoConnection(project.video);
   }
 
   function releasePreview(attempt: PreviewAttempt, pauseVideo: boolean, returnToStart = pauseVideo): void {
@@ -536,7 +547,10 @@ export function initPortfolioExperience(root: HTMLElement, reduced: MediaQueryLi
     attempt.project.article.classList.remove('is-previewing');
     if (pauseVideo && !attempt.project.video.paused) attempt.project.video.pause();
     attempt.project.video.muted = attempt.previousMuted;
-    if (returnToStart && attempt.project.video.paused) resetPreviewFrame(attempt.project.video);
+    if (returnToStart && attempt.project.video.paused) {
+      if (attempt.project.manualOwned) resetPreviewFrame(attempt.project.video);
+      else releaseVideoConnection(attempt.project.video);
+    }
     updatePlayButton(attempt.project);
   }
 
@@ -818,6 +832,17 @@ export function initPortfolioExperience(root: HTMLElement, reduced: MediaQueryLi
   }, { signal });
   window.addEventListener('blur', stopPreview, { signal });
   window.addEventListener('pagehide', onPageHide, { signal });
+  // Al salir hacia otra página, cortar las descargas de las tarjetas para que la navegación no espere a una conexión libre.
+  document.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!link || link.target === '_blank' || link.origin !== location.origin || link.pathname === location.pathname) return;
+    stopPreview();
+    for (const project of projects) {
+      if (project.manualOwned && !project.video.paused) continue;
+      project.video.pause();
+      releaseVideoConnection(project.video);
+    }
+  }, { capture: true, signal });
   window.addEventListener('resize', onViewportResize, { signal });
 
   if (motionSupported && typeof MutationObserver !== 'undefined') {
