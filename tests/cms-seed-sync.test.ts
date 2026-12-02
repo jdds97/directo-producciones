@@ -46,10 +46,10 @@ class MigrationD1Dialect extends D1Dialect {
     return { getSchemas: async () => [], getTables, getMetadata: async () => ({ tables: await getTables() }) };
   }
 }
-async function open() {
-  mkdirSync(PERSIST, { recursive: true });
-  writeFileSync(`${PERSIST}/wrangler.json`, JSON.stringify({ name: 'seed-sync-test', compatibility_date: '2025-01-01', d1_databases: [{ binding: 'DB', database_name: d1.database_name, database_id: d1.database_id }] }));
-  const proxy = await getPlatformProxy<{ DB: ConstructorParameters<typeof D1Dialect>[0]['database'] }>({ configPath: `${PERSIST}/wrangler.json`, persist: { path: `${PERSIST}/v3` } });
+async function open(persist = PERSIST) {
+  mkdirSync(persist, { recursive: true });
+  writeFileSync(`${persist}/wrangler.json`, JSON.stringify({ name: 'seed-sync-test', compatibility_date: '2025-01-01', d1_databases: [{ binding: 'DB', database_name: d1.database_name, database_id: d1.database_id }] }));
+  const proxy = await getPlatformProxy<{ DB: ConstructorParameters<typeof D1Dialect>[0]['database'] }>({ configPath: `${persist}/wrangler.json`, persist: { path: `${persist}/v3` } });
   const db = new Kysely<any>({ dialect: new MigrationD1Dialect({ database: proxy.env.DB }) });
   return { db, close: async () => { await db.destroy(); await proxy.dispose(); } };
 }
@@ -71,7 +71,8 @@ async function snapshot() {
 }
 // Solo las líneas de la sincronización (la lista de retenidas por la política es larga).
 const show = (out: string) => out.split('\n').filter(line => /→|se salta|^existentes|^hecho/.test(line)).join('\n');
-const sync = (...flags: string[]) => execFileSync('npx', ['tsx', 'scripts/cms-seed-remote.ts', '--env', 'local', '--confirm-d1', d1.database_id, '--persist-to', PERSIST, '--update-unedited', '--publish', ...flags], { encoding: 'utf8' });
+const run = (persist: string, ...flags: string[]) => execFileSync('npx', ['tsx', 'scripts/cms-seed-remote.ts', '--env', 'local', '--confirm-d1', d1.database_id, '--persist-to', persist, ...flags], { encoding: 'utf8' });
+const sync = (...flags: string[]) => run(PERSIST, '--update-unedited', '--publish', ...flags);
 
 test('--update-unedited: pone al día lo no editado, salta lo editado en el panel, dry-run sin escrituras e idempotente', { timeout: 600_000, skip: !process.env.SEED_SYNC_E2E && 'ensayo lento: SEED_SYNC_E2E=1 APP_ENV=local npx tsx --test tests/cms-seed-sync.test.ts' }, async t => {
   assert.ok(A && E && H && U, 'faltan entradas de ensayo en la semilla');
@@ -119,4 +120,70 @@ test('--update-unedited: pone al día lo no editado, salta lo editado en el pane
   t.diagnostic(show(again));
   assert.match(again, /existentes: 0 con cambios, 0 de ellas publicadas; 2 saltadas/);
   assert.deepEqual(await snapshot(), after, 'la segunda pasada no escribe');
+});
+
+// Siembra en borrador: sin revisión base, la primera edición del panel deja una sola revisión (ya con el texto nuevo) y el original no se puede restaurar.
+// La revisión base no lleva autor (como las que crea applySeed al publicar), así que --update-unedited no la cuenta como edición.
+test('siembra en borrador: cada entrada nace con una revisión base sin autor, restaurable tras la primera edición y que no cuenta como editada', { timeout: 600_000, skip: !process.env.SEED_SYNC_E2E && 'ensayo lento: SEED_SYNC_E2E=1 APP_ENV=local npx tsx --test tests/cms-seed-sync.test.ts' }, async t => {
+  const P2 = `${PERSIST}-base`;
+  t.after(() => rmSync(P2, { recursive: true, force: true }));
+  const first = (c: string) => ({ collection: c, slug: drafts.content[c][0].slug, field: textField(drafts.content[c][0].data), seed: drafts.content[c][0].data[textField(drafts.content[c][0].data)] as string });
+  const E2 = first(E), X = first(A);
+  const total = Object.values(drafts.content).reduce((n, list) => n + list.length, 0);
+  const revisionsOf = async (db: Kysely<any>, collection: string, slug: string) => {
+    const row = (await sql<{ id: string; draft: string | null }>`select id, draft_revision_id as draft from ${sql.ref(`ec_${collection}`)} where slug = ${slug}`.execute(db)).rows[0];
+    const revs = (await sql<{ id: string; author_id: string | null; data: string }>`select id, author_id, data from revisions where collection = ${collection} and entry_id = ${row.id} order by id`.execute(db)).rows;
+    return { ...row, revs: revs.map(r => ({ ...r, data: JSON.parse(r.data) as Record<string, unknown> })) };
+  };
+  { const { db, close } = await open(P2); try { await runMigrations(db); } finally { await close(); } }
+
+  run(P2); // siembra nueva: todo en borrador
+  let { db, close } = await open(P2);
+  try {
+    let checked = 0;
+    for (const [collection, entries] of Object.entries(drafts.content)) for (const entry of entries) {
+      const r = await revisionsOf(db, collection, entry.slug), f = textField(entry.data);
+      assert.equal(r.revs.length, 1, `${collection}/${entry.slug}: una revisión base`);
+      assert.equal(r.revs[0].author_id, null, `${collection}/${entry.slug}: sin autor`);
+      assert.equal(r.draft, r.revs[0].id, `${collection}/${entry.slug}: es el borrador actual`);
+      assert.equal(r.revs[0].data[f], entry.data[f], `${collection}/${entry.slug}: lleva el texto de la semilla`);
+      checked++;
+    }
+    assert.equal(checked, total);
+  } finally { await close(); }
+
+  const n = async () => { const o = await open(P2); try { return Number((await sql<{ n: number }>`select count(*) as n from revisions`.execute(o.db)).rows[0].n); } finally { await o.close(); } };
+  assert.equal(await n(), total);
+  run(P2);
+  assert.equal(await n(), total, 'la segunda pasada no crea revisiones');
+
+  // Primera edición en el panel: revisión con autor como borrador; la base sigue ahí con el texto original.
+  ({ db, close } = await open(P2));
+  try {
+    const repo = new ContentRepository(db), revisions = new RevisionRepository(db);
+    const e = (await repo.findBySlug(E2.collection, E2.slug))!;
+    const saved = await revisions.create({ collection: E2.collection, entryId: e.id, data: { ...e.data, [E2.field]: PANEL }, authorId: 'editor-sintetico' });
+    await repo.setDraftRevision(E2.collection, e.id, saved.id);
+    const r = await revisionsOf(db, E2.collection, E2.slug);
+    assert.equal(r.revs.length, 2);
+    assert.ok(r.revs.some(x => x.author_id === null && x.data[E2.field] === E2.seed), 'la revisión original sigue disponible para restaurar');
+    // Entrada sin editar con la semilla antigua (como si la fuente hubiese cambiado después).
+    const old = `${X.seed} · versión antigua`, base = (await revisionsOf(db, X.collection, X.slug)).revs[0];
+    await sql`update ${sql.ref(`ec_${X.collection}`)} set ${sql.ref(X.field)} = ${old} where slug = ${X.slug}`.execute(db);
+    await sql`update revisions set data = ${JSON.stringify({ ...base.data, [X.field]: old })} where id = ${base.id}`.execute(db);
+  } finally { await close(); }
+
+  const dry = run(P2, '--update-unedited', '--dry-run');
+  t.diagnostic(show(dry));
+  assert.equal([...dry.matchAll(/se salta/g)].length, 1, 'solo la editada en el panel se salta: una revisión sin autor no es una edición');
+  assert.match(dry, new RegExp(`${E2.collection}/${E2.slug}: se salta, editada \\(revisión guardada desde el panel\\)`));
+  assert.match(dry, new RegExp(`${X.collection}/${X.slug}: ${X.field} → borrador pendiente`));
+  assert.match(dry, /existentes \(--dry-run: nada escrito\): 1 con cambios, 0 de ellas publicadas; 1 saltadas/);
+  run(P2, '--update-unedited');
+  ({ db, close } = await open(P2));
+  try {
+    const r = await revisionsOf(db, X.collection, X.slug);
+    assert.equal(r.revs.length, 1, 'la revisión base se sustituye por la nueva, sin acumular');
+    assert.deepEqual([r.revs[0].author_id, r.revs[0].data[X.field], r.draft], [null, X.seed, r.revs[0].id]);
+  } finally { await close(); }
 });
