@@ -41,6 +41,8 @@
     "secret-scan": "node scripts/secret-scan.mjs",
     "prelaunch:readiness": "npm run prepare:registry",
     "launch:readiness": "tsx scripts/launch-readiness.ts",
+    "precontent:gate": "npm run prepare:registry",
+    "content:gate": "tsx scripts/content-gate.ts",
     "smoke": "node scripts/smoke.mjs",
     "preurlmap:check": "npm run prepare:registry",
     "urlmap:check": "tsx scripts/url-map.ts",
