@@ -89,7 +89,22 @@ Para estructurar entradas: usa `h2` para las secciones (aparecen en el índice l
 EmDash 1.1.0 no permite un tema propio. Se usan la marca nativa (`admin.logo`, `siteName`, favicon) y una portada propia mediante la API de plugins: página «Inicio del equipo» y widget «Estado del contenido» (Block Kit, solo lectura). No se ha bifurcado el núcleo. La portada es visible para editor/administrador y devuelve 401 sin sesión.
 
 ### Sin fallback silencioso
-La capa `src/lib/site-content.ts` lee contenido publicado. Si falta una entrada, en `APP_ENV=local` usa el borrador semilla y avisa en el log; en cualquier otro entorno lanza un error (no se sirve el JSON de borrador). **Antes de activar producción hay que sembrar las 72 entradas en borrador (`scripts/cms-seed-remote.ts`, abajo) y publicarlas desde el panel.**
+La capa `src/lib/site-content.ts` lee contenido publicado. Si falta una entrada, en `APP_ENV=local` usa el borrador semilla y avisa en el log; en cualquier otro entorno lanza un error (no se sirve el JSON de borrador). **Antes de activar producción hay que sembrar las 72 entradas en borrador (`scripts/cms-seed-remote.ts`, abajo) y publicarlas desde el panel.** La puerta `npm run content:gate` (abajo) comprueba por lectura de la D1 que se hizo.
+
+### Puerta de contenido (`content:gate`)
+Lo publicado en la D1 puede romper la web fuera de local: una ruta sin versión publicada o con un campo obligatorio vacío lanza un error (`site-content.ts`), una clave de medio que ya no está en `src/lib/media-registry.ts` da 500 (así fue el de Quiénes somos del 01-12) y un `{{fact:…}}` sin aprobación también. `npm run launch:readiness` solo lee archivos locales y no ve nada de esto. La puerta lo lee **de la D1** (solo `SELECT`, nunca escribe; conexión como `cms-seed-remote`):
+
+```sh
+npm run content:gate -- --env <preview|production> --confirm-d1 <database_id de DB en wrangler.jsonc>
+npm run content:gate -- --env local --confirm-d1 <id local> --persist-to .wrangler/<copia>   # ensayo
+```
+Sale con 0 si pasa; con 1 y la lista de problemas si: (a) alguna página, texto legal, bloque compartido o lista obligatoria (equipo, clientes, banda; proyectos puede estar vacío) no tiene entrada publicada; (b) a lo publicado le falta un campo obligatorio del contrato; (c) lo publicado cita una foto, un vídeo o una pieza del portfolio que no existe en el registro; (d) cita un `{{fact:…}}` sin aprobación válida; (e) la captura de uso de medios no está activa (sin ella la guarda de borrado cuenta 0 usos). Con 2: uso incorrecto o D1 sin migraciones. No sustituye a la revisión editorial: no mira que el texto sea cierto ni que las fotos subidas existan en R2.
+
+**Cuándo se ejecuta (siempre con la sesión de wrangler del propietario; es solo lectura):**
+1. **Antes de cada despliegue a producción**, también el cerrado: un cambio de código puede citar una clave de medio o un campo nuevo que lo publicado aún no tiene. Hasta que se publiquen las 72 entradas, el despliegue cerrado fallará en (a) y es lo esperado: el resultado se usa para saber qué falta, no como bloqueo del cerrado.
+2. **Antes de activar el lanzamiento** (`config/launch.json`), tras publicar todo desde el panel: debe salir 0. Sin eso, una página sin publicar da 500 y el despliegue de activación hace rollback del Worker (la D1 no se revierte).
+3. Tras restaurar una copia de la D1, o después de cambiar el registro de medios o el contrato.
+`launch:readiness` lo recuerda al final de cada ejecución, pero no lo ejecuta ni se conecta a remoto. Pruebas: `tests/media-registry-refs.test.ts` (toda referencia de la semilla y del contrato existe en el registro; corre en `npm run test:cms` y en CI) y `tests/content-gate.test.ts` (lógica pura; el ensayo con una D1 local nueva, ~3 min, solo con `CONTENT_GATE_E2E=1 APP_ENV=local npx tsx --test tests/content-gate.test.ts`).
 
 ### Migración, caché, copia y WordPress
 - `npm run cms:migrate -- --persist-to .wrangler/<fase-*>` crea los borradores a partir de la semilla y es idempotente (segunda ejecución: 0 creados). `scripts/cms-provision.sh fase-<x> <puerto>` monta una persistencia nueva con usuarios sintéticos.
@@ -169,7 +184,7 @@ El resto de la web no debe importarse como si fueran entradas del blog. Inicio, 
   5. Aprobadores reales en `config/editorial-review.json` (`publishers`) mediante PR y redespliegue: sin ellos nadie publica clase B (legales, textos con afirmaciones y todas las entradas reales del blog), ni siquiera el administrador.
   6. Publicar desde el panel las 72 entradas (páginas, listas y legales con su texto aprobado) y el blog, una vez cargado (hoy no hay vía: ver «Pendientes»). Las páginas no se ven en producción hasta activar: las comprueba el smoke del despliegue de activación, y una página sin contenido publicado da 500 y provoca el rollback del Worker (la D1 no se revierte).
   7. Primera copia con `cms:backup -- export --env production` (sin tráfico, la indisponibilidad de la exportación no afecta a nadie) y anotar el punto de Time Travel de las dos D1.
-  8. Activar el lanzamiento (`config/launch.json`).
+  8. `npm run content:gate -- --env production --confirm-d1 <id>` debe salir 0 (ver «Puerta de contenido») y, después, activar el lanzamiento (`config/launch.json`).
 - **Recuperación de acceso:** sin correo integrado, la recuperación depende de tener dos administradores con dos passkeys cada uno. El procedimiento de emergencia sobre D1 está descrito en «Recuperación de acceso al panel» (sin ensayar).
 - **Pendiente de decidir:** mantener Access delante de las passkeys también tras el corte (comportamiento actual: cada editor necesita su correo en la política) o dejarlo solo para el arranque y bloquear el asistente después.
 
