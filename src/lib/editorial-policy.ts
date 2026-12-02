@@ -64,7 +64,8 @@ const claimPatterns: [RegExp, string][] = [
   [/\b\d[\d.,]*\s*(?:años|clientes|empresas|eventos|retransmisiones|proyectos|marcas|seguidores|espectadores|visitas|horas|cámaras|millones)\b/iu, 'cifra de actividad o alcance'],
   [/\b(?:1[89]|20)\d{2}\b/u, 'año'],
   [/bonding|starlink|congresos|traducción|\bIMAG\b/iu, 'servicio fuera del catálogo aprobado'],
-  [/\b(?:líder|número uno|el mejor|única?|pioneros?|referente|premiad[oa])\b/iu, 'superlativo'],
+  // \b de JavaScript solo conoce ASCII (falla ante «ú»): el límite de palabra es Unicode.
+  [/(?<![\p{L}\p{N}_])(?:líder|número uno|el mejor|únic[ao]s?|pioneros?|referente|premiad[oa])(?![\p{L}\p{N}_])/iu, 'superlativo'],
 ];
 // Marcadores y frases prohibidas. Distinto de facts.forbiddenText: «TODO»/«PENDING» solo cuentan en mayúsculas
 // (la palabra española «todo» es texto legítimo) y el resto de frases se comparan sin distinguir mayúsculas.
@@ -147,7 +148,8 @@ export function evaluatePublish(input: PolicyInput): PolicyDecision {
 
   let text: string;
   try { text = collectText(collection, data); } catch (error) { deny((error as Error).message); text = ''; }
-  if (placeholderRe.test(text) || bannedPhraseRe.test(text)) deny('Texto prohibido o marcador provisional.');
+  const forbidden = placeholderRe.exec(text)?.[0] ?? bannedPhraseRe.exec(text)?.[0];
+  if (forbidden) deny(`Texto prohibido o marcador provisional: «${forbidden}». Reescribe esa parte.`);
   if (/\[[^\]]{2,}\]/.test(text)) deny('Marcador entre corchetes sin sustituir.');
   // Textos legales: un aviso de revisión o de texto por redactar no se publica nunca, ni con aprobación. También en local: la revisión
   // local lee el borrador semilla sin publicarlo (site-content), así que la barrera no le quita nada a <ReviewNote>.
@@ -179,7 +181,11 @@ export function evaluatePublish(input: PolicyInput): PolicyDecision {
     if (!new RegExp(EMAIL_PATTERN).test(email)) deny('Correo del perfil no válido.');
     else if (!facts.some(f => /^contact\./.test(f.id) && f.value === email && approvedFact(f.id))) claims.push('dato de contacto propio (correo)');
   }
-  if (collection === 'posts' && (data.featured_image && (typeof data.image_alt !== 'string' || !data.image_alt.trim()))) deny('La imagen destacada necesita texto alternativo.');
+  if (collection === 'posts' && data.featured_image) {
+    // Solo un medio subido (misma lógica que las fotos de las páginas): una URL externa («From URL») o un SVG la bloquea la CSP y saldría rota.
+    if (!uploadKey(data.featured_image)) deny('La imagen destacada debe ser una foto subida a la biblioteca de medios del panel (no una URL externa ni un SVG): usa «Subir» en el selector de imagen.');
+    if (typeof data.image_alt !== 'string' || !data.image_alt.trim()) deny('La imagen destacada necesita texto alternativo.');
+  }
 
   const synthetic = collection === 'posts' && input.local && (data.synthetic === true || data.synthetic === 1);
   const needsApprover = legalSlugs.has(collection) || claims.length > 0 || (collection === 'posts' && !synthetic);

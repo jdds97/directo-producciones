@@ -39,7 +39,7 @@ async function panelBlocks(ctx: PluginContext, page: string) {
   const approved = facts.filter(isApproved);
   const blocks: unknown[] = [
     { type: 'header', text: 'Directo Producciones · Inicio del equipo' },
-    { type: 'context', text: 'Aquí se editan los textos, las fotos (portadas, secciones, retratos, logotipos y pósters) y el equipo. La estructura, la maquetación, los vídeos, la marca y los datos aprobados se cambian por pull request.' },
+    { type: 'context', text: 'Aquí se editan los textos, las fotos (portadas, secciones, retratos, logotipos y pósters), los vídeos (MP4 H.264 con «Web optimizado», hasta 40 MB, con su evidencia de derechos) y el equipo. La estructura, la maquetación, la marca y los datos aprobados se cambian por pull request.' },
     { type: 'stats', items: [{ label: 'Páginas y listas', value: String(rows.length) }, { label: 'Sin publicar', value: String(pending) }, { label: 'Hechos aprobados', value: `${approved.length}/${facts.length}` }] },
     { type: 'table', columns: [{ key: 'nombre', label: 'Contenido' }, { key: 'estado', label: 'Estado' }, { key: 'edita', label: 'Dónde editar' }], rows, page_action_id: 'noop', empty_text: 'Sin contenido' },
   ];

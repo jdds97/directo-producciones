@@ -71,6 +71,39 @@ test('posts: sintético local = A; real = B; imagen sin alt bloquea', () => {
   assert.equal(evaluatePublish(base({ collection: 'posts', data: { ...synth, content: [{ _type: 'image' }] } })).allow, false);
   assert.equal(evaluatePublish(base({ collection: 'posts', data: synth, local: false, actor: { id: 'u', role: ROLE.author } })).allow, false);
 });
+test('posts: la imagen destacada debe ser un medio subido (no una URL externa) y lleva un mensaje claro', () => {
+  const content = [{ _type: 'block', children: [{ text: 'Cómo preparar una nota de prensa' }] }];
+  const synth = { title: 'Nota', excerpt: 'Guía', content, synthetic: true, image_alt: 'Una cámara de televisión' };
+  const author = { id: 'u', role: ROLE.author };
+  const subida = { id: 'm1', provider: 'local', mimeType: 'image/webp', meta: { storageKey: 'abc123.webp' } };
+  assert.equal(evaluatePublish(base({ collection: 'posts', data: { ...synth, featured_image: subida }, actor: author })).allow, true, 'medio subido con alt');
+  for (const externa of [
+    { id: 'x', provider: 'external', src: 'https://example.org/foto.jpg', alt: 'x' },
+    { src: 'https://example.org/foto.jpg' },
+    'https://example.org/foto.jpg',
+    { id: 'm2', provider: 'local', mimeType: 'image/svg+xml', meta: { storageKey: 'abc.svg' } },
+  ]) {
+    const d = evaluatePublish(base({ collection: 'posts', data: { ...synth, featured_image: externa }, actor: author }));
+    assert.equal(d.allow, false, JSON.stringify(externa));
+    assert.ok(d.reasons.includes('La imagen destacada debe ser una foto subida a la biblioteca de medios del panel (no una URL externa ni un SVG): usa «Subir» en el selector de imagen.'), d.reasons.join(' | '));
+  }
+  assert.equal(evaluatePublish(base({ collection: 'posts', data: { ...synth, image_alt: '', featured_image: subida }, actor: author })).reasons.includes('La imagen destacada necesita texto alternativo.'), true, 'el alt sigue exigiéndose');
+});
+test('superlativos: «única» y las demás palabras con tilde se detectan (límite de palabra Unicode)', () => {
+  for (const text of ['Una experiencia única', 'Única en Sevilla', 'Somos únicos en el sector', 'Un enfoque único', 'Premiada por el sector', 'Referente del sector']) {
+    const d = evaluatePublish(base({ data: { hero_titulo_a: text } }));
+    assert.deepEqual(d.claims, ['superlativo'], text); assert.equal(d.klass, 'B', text);
+  }
+  for (const text of ['Comunicación unificada', 'Una cobertura unicolor', 'Equipo de cámaras']) {
+    assert.deepEqual(evaluatePublish(base({ data: { hero_titulo_a: text } })).claims, [], text);
+  }
+});
+test('texto prohibido: el motivo dice QUÉ texto bloquea', () => {
+  for (const [text, quoted] of [['TODO revisar', 'TODO'], ['Sin cortes garantizado', 'Sin cortes'], ['Reserva en example.com', 'example.com'], ['Ofrecemos el Mejor Precio', 'Mejor Precio'], ['Estado PENDING', 'PENDING']] as const) {
+    const d = evaluatePublish(base({ data: { hero_titulo_a: text } }));
+    assert.ok(d.reasons.includes(`Texto prohibido o marcador provisional: «${quoted}». Reescribe esa parte.`), `${text}: ${d.reasons.join(' | ')}`);
+  }
+});
 test('colección sin política: denegada', () => assert.equal(evaluatePublish(base({ collection: 'otra' })).allow, false));
 test('medios: solo imágenes rasterizadas y ≤ 10 MB', () => {
   assert.equal(mediaDenied({ type: 'image/webp', size: 1000, name: 'a.webp' }), null);
