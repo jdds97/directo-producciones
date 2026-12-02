@@ -1,4 +1,5 @@
 // Guard de primer lanzamiento: falla con la lista concreta de lo que aún impide desplegar. No despliega ni contacta con nada.
+// Recomienda además `npm run content:gate` (scripts/content-gate.ts), la lectura de la D1 que comprueba el contenido publicado: no la ejecuta.
 //   npm run launch:readiness [-- --env preview]     (por defecto producción; sale con 1 si hay bloqueos)
 //   npm run launch:readiness -- --closed            (D-62, producción en modo cerrado: exige lo de la fase cerrada; los bloqueos del corte
 //                                                    se listan como información y no fallan)
@@ -91,6 +92,9 @@ if (closed) {
   console.log(`Bloqueos del lanzamiento (informativos; la fase cerrada no los exige: ${launchInfo.length}):`);
   for (const b of launchInfo) console.log(` - ${b}`);
 }
+// Puerta de contenido: este guard solo lee archivos locales y no se conecta a remoto, así que no puede saber si cada ruta tiene contenido
+// publicado en la D1. Lo hace scripts/content-gate.ts (solo lectura de la D1); se recomienda siempre, con o sin bloqueos.
+console.log(`Puerta de contenido (este comando no se conecta a remoto y no la ejecuta): antes de activar el lanzamiento y antes de cada despliegue a producción, ejecútala y exige salida 0:\n   npm run content:gate -- --env ${env} --confirm-d1 <database_id de DB en env.${env} de wrangler.jsonc>`);
 const what = closed ? 'Despliegue cerrado' : 'Lanzamiento';
 if (blockers.length) {
   console.error(`${what} NO listo para «${env}» (${blockers.length} bloqueos):`);
