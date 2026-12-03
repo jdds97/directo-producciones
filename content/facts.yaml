@@ -98,11 +98,11 @@
   required_for_launch: false
 - id: sla.budget_response
   value: "24 horas naturales, incluidos fines de semana y festivos"
-  status: decided
-  source: "Decisión del propietario, 2026-10-04"
-  evidence: "Procedimiento interno documentado; prueba operativa y aprobación del texto público pendientes. No publicar el SLA como garantía antes de validarlas."
-  approved_by: null
-  approved_at: null
+  status: approved
+  source: "Decisión del propietario, 2026-10-04; confirmación del cliente en la conversación de BB, 2026-12-02"
+  evidence: "El cliente responde «el plazo de respuesta es de 24h» (2026-12-02). Valor sin cambios respecto a la decisión del 2026-10-04 (estaba en estado decided, sin aprobación previa); se aprueba el texto público con ese plazo."
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-12-02"
   required_for_launch: true
 - id: service.streaming_and_tv
   value: "La web actual ofrece streaming de eventos con realización televisiva y TV online/Smart TV"
@@ -194,11 +194,19 @@
   required_for_launch: false
 - id: service.production_scope
   value: "Preproducción y guion; vídeo corporativo, de producto, testimonial y formativo; spots, videoclips y contenido para redes; grabación de eventos y resúmenes; realización multicámara, streaming, unidad móvil, señal para pantallas LED/IMAG y eventos híbridos; edición y postproducción; fotografía sin dron, timelapse, grabación aérea con dron, operadores de cámara y personal audiovisual; alquiler de material con o sin operador. Excluido cablecam/LINECAM."
+  status: pending
+  source: "Retirado por instrucción directa del cliente, 2026-12-02 («no hacen alquiler de material»): lo sustituye service.production_scope_v2, sin alquiler de material; se conserva el dato para trazabilidad. Origen: Confirmación directa de Jesús De Dios Sánchez en la conversación de BB, 2026-12-01; deriva de service.production_scope_review (Confirmación directa de Jesús De Dios Sánchez sobre el alcance de producción, 2026-10-15; instrucción de incluir los servicios vigentes y tipos de eventos en la web, 2026-10-29)"
+  evidence: null
+  approved_by: null
+  approved_at: null
+  required_for_launch: false
+- id: service.production_scope_v2
+  value: "Preproducción y guion; vídeo corporativo, de producto, testimonial y formativo; spots, videoclips y contenido para redes; grabación de eventos y resúmenes; realización multicámara, streaming, unidad móvil, señal para pantallas LED/IMAG y eventos híbridos; edición y postproducción; fotografía sin dron, timelapse, grabación aérea con dron, operadores de cámara y personal audiovisual. Excluido cablecam/LINECAM."
   status: approved
-  source: "Confirmación directa de Jesús De Dios Sánchez en la conversación de BB, 2026-12-01; deriva de service.production_scope_review (Confirmación directa de Jesús De Dios Sánchez sobre el alcance de producción, 2026-10-15; instrucción de incluir los servicios vigentes y tipos de eventos en la web, 2026-10-29)"
-  evidence: "Ante el texto exacto del alcance con «fotografía sin dron, timelapse, grabación aérea con dron» y «Excluido cablecam/LINECAM.», presentado junto a la alternativa con fotografía con dron, el propietario elige «1.» (sin fotografía con dron) el 2026-12-01, tras decidir el 2026-11-30 que se ofrecen servicios de dron (proyecto 12 del PDF de proyectos). Esta aprobación cubre el catálogo de oferta; no acredita trabajos individuales, clientes, resultados, parámetros técnicos, plazos ni garantías."
+  source: "Respuesta del cliente (Sergio, vía el usuario) en la conversación de BB, 2026-12-02; deriva de service.production_scope (aprobado el 2026-12-01)"
+  evidence: "El cliente responde «no hacen alquiler de material» (2026-12-02). Se elimina «alquiler de material con o sin operador» del alcance; el resto del texto aprobado el 2026-12-01 no cambia. Esta aprobación cubre el catálogo de oferta; no acredita trabajos individuales, clientes, resultados, parámetros técnicos, plazos ni garantías."
   approved_by: "Jesús De Dios Sánchez"
-  approved_at: "2026-12-01"
+  approved_at: "2026-12-02"
   required_for_launch: true
 - id: entity.company_relationship
   value: "La web corporativa identifica Directo Producciones como una empresa perteneciente a Nueva Información Local S.L."
