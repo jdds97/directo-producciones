@@ -34,11 +34,11 @@
   required_for_launch: false
 - id: contact.email
   value: "info@directoproducciones.com"
-  status: decided
-  source: "Web actual y decisión del propietario, 2026-10-04; reconfirmado en la conversación de BB, 2026-10-30"
-  evidence: "El propietario facilita Info@directoproducciones.com como correo de contacto junto al teléfono público y al móvil de WhatsApp. Se incorpora al borrador local sin modificar su estado editorial."
-  approved_by: null
-  approved_at: null
+  status: approved
+  source: "Web actual y decisión del propietario, 2026-10-04; reconfirmado en la conversación de BB, 2026-10-30; aprobación como dato público el 2026-12-04"
+  evidence: "Decisión 3A del propietario (04-12-2026)"
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-12-04"
   required_for_launch: false
 - id: contact.form_recipient_email
   value: "info@directoproducciones.com"
@@ -50,11 +50,11 @@
   required_for_launch: false
 - id: contact.public_phone
   value: "679729727"
-  status: decided
-  source: "Aviso legal público y decisión del propietario, 2026-10-04; reconfirmado en la conversación de BB, 2026-10-30"
-  evidence: "El propietario indica expresamente «Teléfono: 679729727» y distingue «Móvil para wassap: 651341384». Se conserva esta separación en el borrador local."
-  approved_by: null
-  approved_at: null
+  status: approved
+  source: "Aviso legal público y decisión del propietario, 2026-10-04; reconfirmado en la conversación de BB, 2026-10-30; aprobación como dato público el 2026-12-04"
+  evidence: "Decisión 3A del propietario (04-12-2026)"
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-12-04"
   required_for_launch: false
 - id: contact.whatsapp_phone
   value: "622181100"

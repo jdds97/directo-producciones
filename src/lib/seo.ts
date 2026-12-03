@@ -81,9 +81,11 @@ const clip = (text: string, max: number) => {
 /** Clave para comparar nombres: sin mayúsculas, espacios sobrantes, punto o coma final ni sufijo societario («S.L.», «SL», «S.L.U.»). */
 const nameKey = (name: string) => name.toLocaleLowerCase('es').replace(/\s+/g, ' ').trim().replace(/[.,]$/, '').replace(/[\s,]+s\.?\s?l\.?(?:u\.?)?$/, '');
 
-/** Datos de la organización solo desde hechos APROBADOS; con el estado actual de facts.yaml no hay teléfono, correo ni redes. */
+/** Datos de la organización solo desde hechos APROBADOS (teléfono y correo: decisión 3A, 2026-12-04). Dirección postal completa: no hay hecho aprobado, así que no hay LocalBusiness. */
 export function organization(origin: string): Record<string, unknown> {
-  const phone = approvedFact('contact.public_phone')?.value;
+  const rawPhone = approvedFact('contact.public_phone')?.value;
+  // Formato internacional para schema.org (un móvil/fijo español de 9 dígitos → +34…); si no cuadra, se deja tal cual.
+  const phone = rawPhone && (/^\d{9}$/.test(rawPhone.replace(/\s/g, '')) ? `+34${rawPhone.replace(/\s/g, '')}` : rawPhone);
   const email = approvedFact('contact.email')?.value;
   const sameAs = ['contact.social_instagram', 'contact.social_facebook', 'contact.social_x']
     .map(id => approvedFact(id)?.value).filter((v): v is string => Boolean(v && /^https:\/\//.test(v)));
@@ -92,6 +94,7 @@ export function organization(origin: string): Record<string, unknown> {
   return {
     '@type': 'Organization', '@id': `${origin}/#organization`, name: SITE_NAME, url: `${origin}/`,
     logo: { '@type': 'ImageObject', url: `${origin}/assets/logo.jpg`, width: 200, height: 200 },
+    ...(phone ? { telephone: phone } : {}), ...(email ? { email } : {}),
     ...(phone || email ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', areaServed: 'ES', availableLanguage: 'es',
       ...(phone ? { telephone: phone } : {}), ...(email ? { email } : {}) } } : {}),
     ...(sameAs.length ? { sameAs } : {}),

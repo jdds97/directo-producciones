@@ -39,11 +39,25 @@ test('«todo» en español no es un marcador; «TODO:» sí', () => {
   assert.equal(evaluatePublish(base({ data: { hero_titulo_a: 'Capacidad operativa en todo el territorio' } })).allow, true);
   assert.equal(evaluatePublish(base({ data: { hero_titulo_a: 'TODO: revisar este titular' } })).allow, false);
 });
-test('hechos: token a hecho no aprobado bloquea; teclear el dato también', () => {
-  assert.equal(evaluatePublish(base({ data: { hero_titulo_a: 'Llámanos {{fact:contact.public_phone}}' } })).allow, false);
-  assert.equal(evaluatePublish(base({ data: { hero_titulo_a: 'Llámanos al 679 729 727' } })).allow, false);
-  assert.equal(evaluatePublish(base({ data: { hero_titulo_a: 'Escríbenos a info@directoproducciones.com' } })).allow, false);
-  assert.equal(evaluatePublish(base({ data: { hero_titulo_a: 'Escríbenos: {{fact:contact.form_recipient_email}}' } })).allow, true);
+test('hechos: token a hecho no aprobado bloquea; teclear el dato también (aunque el hecho esté aprobado)', () => {
+  const text = (hero_titulo_a: string) => evaluatePublish(base({ data: { hero_titulo_a } }));
+  assert.equal(text('Escribe por WhatsApp {{fact:contact.whatsapp_phone}}').allow, false);
+  assert.equal(text('Llámanos al 622 181 100').allow, false);
+  assert.equal(text('Llámanos al 679 729 727').allow, false);
+  assert.equal(text('Escríbenos a info@directoproducciones.com').allow, false);
+  assert.equal(text('Escríbenos: {{fact:contact.form_recipient_email}}').allow, true);
+});
+test('hechos de contacto aprobados el 2026-12-04 (decisión 3A): el token es publicable y deja constancia del hecho', () => {
+  for (const id of ['contact.public_phone', 'contact.email']) {
+    const fact = approvedFact(id);
+    assert.equal(fact?.approved_by, 'Jesús De Dios Sánchez', id);
+    assert.equal(fact?.approved_at, '2026-12-04', id);
+    assert.equal(fact?.evidence, 'Decisión 3A del propietario (04-12-2026)', id);
+    const d = evaluatePublish(base({ data: { hero_titulo_a: `Contacto {{fact:${id}}}` } }));
+    assert.equal(d.allow, true, id); assert.deepEqual(d.factIds, [id], id);
+  }
+  assert.equal(approvedFact('contact.public_phone')?.value, '679729727');
+  assert.equal(approvedFact('contact.email')?.value, 'info@directoproducciones.com');
 });
 test('un hecho aprobado referenciado no cuenta como afirmación nueva', () => {
   const d = evaluatePublish(base({ data: { hero_titulo_a: 'Cobertura: {{fact:service.communication}}' } }));
@@ -207,6 +221,7 @@ test('producción: teléfono y correo solo aprobados y avisos de revisión solo 
   // Sin aprobación válida el dato se omite (null), no rompe la página; local y preview siguen mostrando el hecho decidido.
   const digits = (id: string) => approvedFact(id)?.value.replace(/\D/g, '') ?? null;
   assert.equal(publicContact('production').phone?.digits ?? null, digits('contact.public_phone'));
+  assert.deepEqual(publicContact('production'), { phone: { digits: '679729727', display: '679 729 727' }, email: 'info@directoproducciones.com' });
   assert.equal(publicContact('production').email, approvedFact('contact.email')?.value ?? null);
   for (const env of ['local', 'preview'] as const) assert.deepEqual(publicContact(env), { phone: { digits: '679729727', display: '679 729 727' }, email: 'info@directoproducciones.com' }, env);
   assert.equal(unguardedReviewMarker('---\nconst a = "provisional";\n---\n<ReviewNote><p>Revisión local: se simula</p></ReviewNote><p>Hola</p><style>.maqueta{}</style>'), undefined);
