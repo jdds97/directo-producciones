@@ -92,6 +92,18 @@ export const collections: CollectionDef[] = [
       { key: '', slug: "serv_4_texto", label: "Servicio 4 · Texto", section: "Servicio 4", default: "Soluciones de comunicación adaptadas: diseño y desarrollo de páginas web, gestión de redes sociales, campañas publicitarias, organización de eventos y difusión de notas de prensa." },
       { key: '', slug: "cont_eyebrow", label: "Contacto · Etiqueta", section: "Contacto", default: "Contacto" },
       { key: '', slug: "cont_titulo", label: "Contacto · Título", section: "Contacto", default: "Hablemos de tu proyecto" },
+      // Textos que estaban escritos en el componente (Home.astro). La frase con enlaces va por trozos: los destinos y los hechos que la respaldan siguen en el código.
+      ...ext('Portada', [
+        ['hero_scroll', 'Indicador de desplazamiento', 'Sigue bajando'], ['hero_video_rotulo', 'Botón del vídeo de portada', 'Vídeo de portada'],
+        ['visor_rec', 'Visor de cámara · grabación', 'REC'], ['visor_mf', 'Visor de cámara · enfoque', 'MF'], ['visor_preview', 'Visor de cámara · modo', 'ENG / PREVIEW'],
+        ['visor_canal_i', 'Visor de cámara · canal izquierdo', 'CH L'], ['visor_canal_d', 'Visor de cámara · canal derecho', 'CH R'],
+      ]),
+      ...ext('Presentación', [
+        ['pres_frase_a', 'Frase con enlaces · comienzo', 'Trabajamos en'], ['pres_frase_prod', 'Frase con enlaces · enlace a Producción', 'producción audiovisual'],
+        ['pres_frase_com', 'Frase con enlaces · enlace a Comunicación, comienzo', 'comunicación y'], ['pres_frase_mkt', 'Frase con enlaces · enlace a Comunicación, final', 'marketing'],
+      ]),
+      ...ext('Servicios', [['serv_enlace_prod', 'Enlace de los servicios de Producción', 'Producción'], ['serv_enlace_com', 'Enlace del servicio de Comunicación', 'Comunicación']]),
+      ...ext('Contacto', [['cont_llamar', 'Botón de llamada (precede al teléfono)', 'Llamar ·']]),
     ] },
   { slug: 'page_quienes', label: 'Quiénes somos', labelSingular: 'Página Quiénes somos', block: 'QuienesSomos', kind: 'page', icon: 'users', sortOrder: 20, routes: ['/quienes-somos/'], images: [
       sl('Portada', 'hero_foto', 'Foto de portada', 'equipo/equipo-10-sin-botella', 'Equipo de Directo Producciones con auriculares trabajando en un puesto de realización.'),
@@ -128,6 +140,23 @@ export const collections: CollectionDef[] = [
       ...sec('Aplicaciones', 'apl', ['t065 texto Texto', 't066 c1 Contexto 1', 't067 c2 Contexto 2', 't068 c3 Contexto 3', 't069 c4 Contexto 4', 't070 tv_titulo Programas de TV, título', 't071 tv_texto Programas de TV, texto']),
       ...sec('Preguntas frecuentes', 'faq', ['t072 p1 Pregunta 1', 't073 r1 Respuesta 1', 't074 p2 Pregunta 2', 't075 r2 Respuesta 2', 't076 p3 Pregunta 3', 't077 r3 Respuesta 3', 't078 p4 Pregunta 4', 't079 r4 Respuesta 4']),
     ] },
+  // Segunda ficha de Producción: D1 admite como máximo 100 columnas por tabla (15 de sistema + título + un campo por texto) y page_produccion ya no admite más.
+  // Se lee con el mismo bloque (pageCopy('StreamingLine') junta los campos de las dos fichas), así que el componente no distingue entre ellas.
+  { slug: 'page_produccion_rotulos', label: 'Producción · títulos y rótulos', labelSingular: 'Página Producción · títulos y rótulos', block: 'StreamingLine', kind: 'page', icon: 'video', sortOrder: 31, routes: ['/streaming/'],
+    fields: [
+      // Textos que estaban escritos en el componente (StreamingLine.astro).
+      ...ext('Portada', [['hero_boton', 'Botón', 'Ver qué producimos']]),
+      ...ext('Recorrido de la página', [['ruta_1', 'Enlace 1', 'Contenidos'], ['ruta_2', 'Enlace 2', 'Directos'], ['ruta_3', 'Enlace 3', 'Planificación y edición'], ['ruta_4', 'Enlace 4', 'Aplicaciones']]),
+      ...ext('Contenidos', [['sec1_etiqueta', 'Etiqueta de la sección', 'Contenidos audiovisuales'], ['sec1_titulo_a', 'Título de la sección, línea 1', 'Vídeos corporativos'], ['sec1_titulo_b', 'Título de la sección, línea 2', 'y programas de televisión.']]),
+      ...ext('Cobertura y directos', [['sec2_etiqueta', 'Etiqueta de la sección', 'Directos y televisión'], ['directos_pie', 'Pie de la composición', 'Composición conceptual a partir de equipos de realización; no corresponde a un evento concreto.'], ['visor_rec', 'Visor de cámara · grabación', 'REC']]),
+      ...ext('Edición y recursos', [
+        ['sec3_etiqueta', 'Etiqueta de la sección', 'Planificación y acabado'], ['sec3_titulo_a', 'Título de la sección, línea 1', 'Guion, edición'], ['sec3_titulo_b', 'Título de la sección, línea 2', 'y medios técnicos.'],
+        ['paso_1', 'Nombre del paso 1', 'Planificación'], ['paso_2', 'Nombre del paso 2', 'Grabación'], ['paso_3', 'Nombre del paso 3', 'Edición'],
+        ['edicion_imagen', 'Rótulo de la pista de imagen', 'Imagen'], ['edicion_sonido', 'Rótulo de la pista de sonido', 'Sonido'],
+      ]),
+      ...ext('Aplicaciones', [['sec4_etiqueta', 'Etiqueta de la sección', 'Aplicaciones'], ['sec4_titulo_a', 'Título de la sección, línea 1', 'Eventos que'], ['sec4_titulo_b', 'Título de la sección, línea 2', 'cubrimos.'], ['apl_enlace', 'Enlace a Portfolio', 'Ver trabajos audiovisuales']]),
+      ...ext('Preguntas frecuentes', [['sec5_etiqueta', 'Etiqueta de la sección', 'Preguntas frecuentes'], ['sec5_titulo_a', 'Título de la sección, línea 1', 'Antes de'], ['sec5_titulo_b', 'Título de la sección, línea 2', 'escribirnos.']]),
+    ] },
   { slug: 'page_comunicacion', label: 'Comunicación y marketing', labelSingular: 'Página Comunicación', block: 'CommunicationLine', kind: 'page', icon: 'megaphone', sortOrder: 40, routes: ['/comunicacion-marketing/'], images: [
       sl('Portada', 'hero_foto', 'Foto de portada', 'servicios/comunicacion-marketing-hero', 'Rueda de prensa con una pantalla al fondo y periodistas con portátiles en primer término.'),
       sl('Eventos', 'eventos_foto', 'Foto de eventos', 'servicios/directos-11', 'Declaración ante la prensa frente a un edificio histórico, con cámaras de televisión y micrófonos delante del portavoz.', PHOTO, { focus: '50% 62%' }),
@@ -144,6 +173,11 @@ export const collections: CollectionDef[] = [
       ...sec('Cierre', 'cta', ['t008 texto Texto', ]),
       ...sec('Producción audiovisual', 'prod', ['t040 titulo Título', 't041 texto Texto', 't042 enlace Texto del enlace']),
       ...sec('Preguntas frecuentes', 'faq', ['t043 p1 Pregunta 1', 't044 r1 Respuesta 1', 't045 p2 Pregunta 2', 't046 r2 Respuesta 2', 't047 p3 Pregunta 3', 't048 r3 Respuesta 3', 't049 p4 Pregunta 4', 't050 r4 Respuesta 4']),
+      // Textos que estaban escritos en el componente (CommunicationLine.astro).
+      ...ext('Portada', [['hero_boton', 'Botón', 'Qué podemos hacer']]),
+      ...ext('Servicios', [['sec1_etiqueta', 'Etiqueta de la sección', 'Servicios'], ['sec1_titulo_a', 'Título de la sección, línea 1', 'Prensa, web,'], ['sec1_titulo_b', 'Título de la sección, línea 2', 'redes y campañas.']]),
+      ...ext('Producción audiovisual', [['sec2_etiqueta', 'Etiqueta de la sección', 'Producción audiovisual']]),
+      ...ext('Preguntas frecuentes', [['sec3_etiqueta', 'Etiqueta de la sección', 'Preguntas frecuentes'], ['sec3_titulo_a', 'Título de la sección, línea 1', 'Antes de'], ['sec3_titulo_b', 'Título de la sección, línea 2', 'escribirnos.']]),
     ] },
   { slug: 'page_servicios', label: 'Servicios', labelSingular: 'Página Servicios', block: 'Servicios', kind: 'page', icon: 'list', sortOrder: 50, routes: ['/servicios/'],
     fields: [
@@ -168,12 +202,30 @@ export const collections: CollectionDef[] = [
         ['form_titulo', 'Título (página de contacto)', 'Escríbenos'], ['form_titulo_home', 'Título (formulario de Inicio)', 'Cuéntanos tu proyecto'],
         ['form_nombre_rotulo', 'Rótulo del nombre', 'Nombre'], ['form_email_rotulo', 'Rótulo del correo', 'Correo para responderte'],
         ['form_servicio_rotulo', 'Rótulo del servicio', '¿Qué necesitas? (opcional)'], ['form_servicio_vacio', 'Opción vacía del servicio', 'Elige un servicio'],
-        ['form_mensaje_rotulo', 'Rótulo del mensaje', 'Mensaje'],
+        ['form_mensaje_rotulo', 'Rótulo del mensaje', 'Mensaje'], ['form_boton', 'Botón de envío', 'Enviar consulta'],
+        // El valor que recibe el servidor (y que llega en el correo) es fijo en código (src/lib/contact-mail.ts, SERVICES); aquí solo se edita lo que lee la persona.
+        ['form_servicio_op_1', 'Opción 1 del servicio (se envía como «Producción audiovisual»)', 'Producción audiovisual'],
+        ['form_servicio_op_2', 'Opción 2 del servicio (se envía como «Comunicación y marketing»)', 'Comunicación y marketing'],
+        ['form_servicio_op_3', 'Opción 3 del servicio (se envía como «Otro proyecto»)', 'Otro proyecto'],
       ]),
+      // Aviso de consentimiento del formulario, por trozos: el correo del destinatario se inserta solo desde el hecho aprobado contact.form_recipient_email.
+      ...ext('Aviso de consentimiento', [
+        ['form_privacidad_a', 'Aviso · comienzo (termina justo antes del correo del destinatario)', 'Al enviar, esta web transmite tu nombre, tu correo, el servicio y el mensaje a su servidor para dirigir la consulta a'],
+        ['form_privacidad_b', 'Aviso · tras el correo del destinatario', '; tu correo se usa como dirección de respuesta.'],
+        ['form_privacidad_turnstile', 'Aviso · frase de la verificación antiabuso (solo se muestra si la verificación está activa)', 'Cloudflare Turnstile comprueba que el envío no es automático.'],
+        ['form_privacidad_c', 'Aviso · frase sobre WhatsApp y almacenamiento', 'La web no guarda estos datos ni abre WhatsApp.'],
+        ['form_privacidad_d', 'Aviso · invitación a leer la política', 'Consulta la'], ['form_privacidad_enlace', 'Aviso · texto del enlace a la política de privacidad', 'política de privacidad'],
+        ['form_turnstile_noscript', 'Aviso para quien tiene JavaScript desactivado', 'La verificación antiabuso del formulario necesita JavaScript. Si no puedes activarlo, escríbenos por WhatsApp.'],
+      ]),
+      ...ext('Vías de contacto', [['vias_whatsapp_rotulo', 'Rótulo de WhatsApp (también en el botón flotante)', 'WhatsApp'], ['equipo_titulo', 'Título de los contactos del equipo', 'Contacto directo con el equipo'], ['visor_rec', 'Visor de cámara · grabación', 'REC']]),
     ] },
   { slug: 'page_portfolio', label: 'Portfolio', labelSingular: 'Página Portfolio', block: 'Portfolio', kind: 'page', icon: 'film', sortOrder: 80, routes: ['/portfolio/'], images: [
       sl('Portada', 'hero_poster', 'Imagen de espera del vídeo de portada', 'coberturas/portfolio-reel-2026', '', PHOTO, { decor: true }),
       sl('Portada', 'hero_poster_movil', 'Imagen de espera del vídeo (móvil)', 'coberturas/portfolio-reel-2026-mobile', '', PHOTO, { decor: true }),
+    ],
+    videos: [
+      vs('Portada', 'hero_video', 'Vídeo de portada (escritorio)', 'coberturas/portfolio-reel-2026'),
+      vs('Portada', 'hero_video_movil', 'Vídeo de portada (móvil, opcional: vacío = el de escritorio)', 'coberturas/portfolio-reel-2026-mobile'),
     ],
     fields: [
       ...sec('Portada', 'hero', ['t001 eyebrow Etiqueta', 't002 titulo Titular', 't003 entradilla Entradilla']),
@@ -192,7 +244,14 @@ export const collections: CollectionDef[] = [
   { slug: 'page_blog', label: 'Portada del blog', labelSingular: 'Portada del blog', block: 'Blog', kind: 'page', icon: 'newspaper', sortOrder: 90, routes: ['/blog/'], images: [
       sl('Portada', 'hero_foto', 'Foto de portada', 'servicios/directos-10', 'Entrevista grabada en plató, con dos cámaras de vídeo en primer plano.', PHOTO, { focus: '50% 45%' }),
     ],
-    fields: sec('Portada', 'hero', heroRows()) },
+    fields: [
+      ...sec('Portada', 'hero', heroRows()),
+      // Textos que estaban escritos en el componente (BlogLanding.astro). Las entradas, categorías y etiquetas salen de EmDash (posts).
+      ...ext('Entrada de portada', [['lead_etiqueta', 'Etiqueta', 'En portada'], ['leer_entrada', 'Enlace «Leer entrada»', 'Leer entrada']]),
+      ...ext('Listado', [['filtro_todas', 'Filtro «Todas»', 'Todas'], ['archivo_titulo', 'Título de la lista de entradas', 'Más publicaciones']]),
+      ...ext('Estado vacío de una categoría', [['filtro_vacio_titulo', 'Título', 'Todavía no hay entradas en esta categoría.'], ['filtro_vacio_texto', 'Texto', 'Prueba con otra categoría o vuelve a ver todas las entradas.'], ['filtro_vacio_enlace', 'Enlace', 'Ver todas las entradas']]),
+      ...ext('Estado vacío del blog', [['vacio_etiqueta', 'Etiqueta', 'El blog de Directo'], ['vacio_titulo', 'Título', 'La próxima historia empieza aquí.'], ['vacio_texto', 'Texto', 'Todavía no hay entradas publicadas. Este será el espacio para compartir historias de producción y comunicación.']]),
+    ] },
   { slug: 'page_404', label: 'Error 404', labelSingular: 'Página 404', block: '404', kind: 'page', icon: 'warning', sortOrder: 95, routes: ['/404'],
     fields: sec('Contenido', 'err', ['t001 eyebrow Etiqueta', 't002 codigo Código', 't003 titulo_a Titular, línea 1', 't004 titulo_b Titular, línea 2', 't005 texto Texto', 't006 boton_inicio Botón a Inicio', 't007 boton_contacto Botón a Contacto']) },
   { slug: 'site_blocks', label: 'Bloques compartidos', labelSingular: 'Bloques compartidos', block: '*', kind: 'shared', icon: 'layers', sortOrder: 100, routes: ['/', '/servicios/', '/clientes/', '/streaming/', '/comunicacion-marketing/', '/quienes-somos/', '/preguntas-frecuentes/'], images: [
@@ -208,12 +267,14 @@ export const collections: CollectionDef[] = [
       ...sec('Cierre de Producción', 'cta_prod', CTA, 'ProductionCTA'),
       ...sec('Cierre de Quiénes somos', 'cta_about', CTA, 'AboutCTA'),
       ...sec('Cifras', 'cifras', ['t001 titulo_a Titular, línea 1', 't002 titulo_b Titular, línea 2', 't003 entradilla Entradilla'], 'Metrics'),
-      ...sec('Banda de clientes', 'banda', [], 'ClientBand'),
+      ...ext('Banda de clientes', [['banda_etiqueta', 'Etiqueta', 'Colaboraciones'], ['banda_titulo', 'Título', 'Clientes'], ['banda_texto', 'Texto', 'Medios, instituciones y marcas.']]).map(f => ({ ...f, block: 'ClientBand' })),
     ] },
   { slug: 'site_chrome', label: 'Cabecera y pie', labelSingular: 'Cabecera y pie', block: 'Header+Footer', kind: 'chrome', icon: 'layout', sortOrder: 110, routes: ['/'],
     fields: [
       ...sec('Cabecera', 'cab', ['t010 boton_contacto Botón «Hablemos»'], 'Header'),
-      ...sec('Pie', 'pie', ['t004 linea_1 Línea 1', 't005 linea_2 Línea 2', 't006 linea_3 Línea 3'], 'Footer'),
+      ...sec('Pie', 'pie', ['t004 linea_1 Línea 1', 't005 linea_2 Línea 2', 't006 linea_3 Línea 3', 't012 volver_arriba Enlace «Volver arriba»', 't013 marca Nombre de la empresa (también en el menú móvil)',
+        't014 aviso Enlace al aviso legal', 't015 privacidad Enlace a la política de privacidad', 't016 cookies Enlace a la política de cookies', 't017 faq Enlace a las preguntas frecuentes', 't018 condiciones Enlace a las condiciones'], 'Footer'),
+      ...ext('Cabecera', [['cab_saltar', 'Enlace «Saltar al contenido» (primer enlace de cada página)', 'Saltar al contenido']]).map(f => ({ ...f, block: 'Header' })),
       // Etiquetas del menú; la estructura, el orden y los enlaces siguen en src/lib/site-navigation.ts.
       ...ext('Menú', [['nav_inicio', 'Inicio', 'Inicio'], ['nav_quienes-somos', 'Quiénes somos', 'Quiénes somos'], ['nav_portfolio', 'Portfolio', 'Portfolio'], ['nav_comunicacion', 'Comunicación', 'Comunicación'], ['nav_produccion', 'Producción', 'Producción'], ['nav_contacto', 'Contacto', 'Contacto'], ['nav_blog', 'Blog', 'Blog']]).map(f => ({ ...f, slug: f.slug.replace('-', '_'), block: 'Nav' })),
     ] },
@@ -261,7 +322,7 @@ for (const col of collections) {
 
 /** Claves del borrador no editables desde el CMS. */
 export const fixedKeys: FixedDef[] = [
-  { block: 'Contacto', keys: ['t007', 't027', 't028', 't029', 't031'], reason: 't007 y el acceso WhatsApp salen de WhatsAppAccess; t027–t029 y t031 son microcopy legal del consentimiento del formulario (teléfono y correo: publicContact() de facts.ts, nunca texto escrito a mano)' },
+  { block: 'Contacto', keys: ['t007', 't027', 't028', 't029', 't031'], reason: 'texto heredado sin uso: el acceso WhatsApp lo pinta WhatsAppAccess (rótulo editable: vias_whatsapp_rotulo) y el aviso de consentimiento real está en los campos form_privacidad_* (teléfono y correo: publicContact() de facts.ts, nunca texto escrito a mano)' },
   { block: 'Blog', keys: ['t005', 't006', 't007', 't008', 't009', 't010', 't011', 't012', 't013', 't014', 't015', 't016', 't017', 't018', 't019', 't020', 't021', 't022'], reason: 'plantilla de diseño: las entradas reales salen de EmDash (posts)' },
   { block: 'Articulo', keys: Array.from({ length: 26 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`), reason: 'plantilla de artículo: el contenido sale de la colección posts' },
   { block: 'Metrics', keys: ['t004', 't005', 't006', 't007', 't008', 't009'], reason: 'cifras 2400/169/7: hechos con aprobación independiente; CMS no las escribe' },
@@ -275,7 +336,7 @@ export const fixedKeys: FixedDef[] = [
   { block: 'Portfolio', keys: ['t004'], reason: 'mensaje de accesibilidad del reproductor' },
   { block: 'Testimonials', keys: Array.from({ length: 11 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`), reason: 'testimonios retirados por decisión del propietario' },
   { block: 'Header', keys: Array.from({ length: 13 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`).filter(k => k !== 't010'), reason: 'accesibilidad e interfaz: se mantienen en código (la etiqueta del botón «Hablemos» sí es editable)' },
-  { block: 'Footer', keys: Array.from({ length: 18 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`).filter(k => !['t004', 't005', 't006'].includes(k)), reason: 'navegación, aria y legales: derivan de site-navigation y del código' },
+  { block: 'Footer', keys: Array.from({ length: 18 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`).filter(k => !['t004', 't005', 't006', 't012', 't013', 't014', 't015', 't016', 't017', 't018'].includes(k)), reason: 'navegación y textos accesibles (aria, alt): derivan de site-navigation y del código' },
   { block: 'SignalFlow', keys: Array.from({ length: 12 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`), reason: 'duplicado de los textos de recorrido de señal de Producción/Servicios; se edita allí' },
   { block: 'ClientBand', keys: Array.from({ length: 27 }, (_, i) => `t${String(i + 1).padStart(3, '0')}`).filter(k => !['t001', 't002'].includes(k)), reason: 'nombres de logos de la banda: pasan a la lista «band_logos» (logo, nombre, variante, orden y visibilidad)' },
   { block: 'Clientes', keys: Array.from({ length: 32 }, (_, i) => `t${String(i + 5).padStart(3, '0')}`), reason: 'directorio de clientes: pasa a la colección «clients»' },

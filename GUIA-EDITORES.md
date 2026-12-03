@@ -48,7 +48,7 @@ El administrador asigna un rol a cada persona. Hay cinco papeles; cuatro son rol
 | **Administrador** | Todo lo del editor. Crear categorías. Invitar usuarios. Borrar para siempre desde la papelera (**no lo hagas**, apartado 11). | Cambiar la estructura de la web: eso se hace en el código (apartado 9). |
 | **Aprobador** | Es un administrador que figura en la lista oficial de aprobadores. **Es el único que puede publicar** entradas reales del blog, textos legales y textos con afirmaciones (cifras, años, superlativos). Queda registrado quién aprobó qué. | Aprobar sin estar en la lista: ser administrador no basta. |
 
-**Importante.** En el estado actual del repositorio la lista de aprobadores está **vacía** (`config/editorial-review.json`, `"publishers": []`). Mientras siga así, nadie puede publicar entradas reales del blog en producción, ni siquiera un administrador. Quién será aprobador es una decisión del propietario **(por confirmar)**.
+**Importante.** En el estado actual del repositorio la lista de aprobadores está **vacía** (`config/editorial-review.json`, `"publishers": []`). Mientras siga así, nadie puede publicar entradas reales del blog en producción, ni siquiera un administrador. Quienes publican y aprueban, según el cliente: **info@directoproducciones.com** y cada persona con su correo de empresa (**smaya@**, **fvergara@** y **fdedios@directoproducciones.com**). Todavía **no están dados de alta**: el registro necesita el identificador de usuario que EmDash asigna al crear cada cuenta, y esa cuenta solo existe tras invitar a la persona desde «Usuarios». Cómo se completa: `OPERACION-EMDASH.md`, «Aprobadores: qué falta para registrarlos».
 
 Las funciones exactas de colaborador y autor las decide el panel (EmDash), no nuestro código. Lo que sí hace nuestro código es exigir, para publicar una entrada, el rol de autor o superior (`src/lib/editorial-policy.ts:145`) y la aprobación de un aprobador (apartado 3).
 
@@ -87,7 +87,18 @@ Cosas que **no** se pueden hacer: programar una publicación para otro día (el 
 
 ## 5. Cambiar los textos de las páginas
 
-Cada página tiene su ficha en **Contenido** (Inicio, Quiénes somos, Producción, Comunicación y marketing, Servicios, Clientes, Contacto, Portfolio, Preguntas frecuentes, Portada del blog, Error 404, Bloques compartidos, Cabecera y pie, y los cuatro textos legales). Cada texto de la web tiene su propio campo.
+Cada página tiene su ficha en **Contenido** (Inicio, Quiénes somos, Producción, **Producción · títulos y rótulos**, Comunicación y marketing, Servicios, Clientes, Contacto, Portfolio, Preguntas frecuentes, Portada del blog, Error 404, Bloques compartidos, Cabecera y pie, y los cuatro textos legales). Cada texto visible de la web tiene su propio campo; lo único que no está en una ficha figura en el apartado 9.
+
+**Producción tiene dos fichas** porque la base de datos limita cada tabla a 100 columnas y una sola no cabía: «Producción» lleva los textos principales y las fotos; «Producción · títulos y rótulos» lleva los botones, el índice, las etiquetas y títulos de sección, los nombres de paso y el pie de la composición. Las dos hay que publicarlas; la web las lee juntas.
+
+Casos que conviene conocer:
+- **Frases con enlaces (Inicio, «Trabajamos en producción audiovisual, comunicación y marketing»).** Se editan por trozos: el comienzo y el texto de cada enlace. A dónde lleva cada enlace no se cambia desde el panel.
+- **Títulos de dos líneas** (por ejemplo, «Vídeos corporativos / y programas de televisión.»): un campo por línea.
+- **Formulario de contacto.** Se editan el título, los rótulos, el botón, el aviso de consentimiento (por trozos, el correo del destinatario lo pone la web desde el dato aprobado) y el texto de cada opción del servicio. Lo que **se envía** en el correo con cada opción («Producción audiovisual», «Comunicación y marketing», «Otro proyecto») no cambia aunque cambies lo que se lee.
+- **Pie, menú y primer enlace de cada página («Saltar al contenido»).** En «Cabecera y pie». El nombre de la empresa del pie sirve también para el menú móvil.
+- **Blog.** En «Portada del blog» están los textos de la portada y los estados vacíos (sin entradas y categoría sin entradas).
+- **Portada de Portfolio.** El vídeo se elige o se sube en la ficha de Portfolio, igual que el de Inicio (ver apartado 6).
+- **Preguntas frecuentes.** Cada pregunta, respuesta, título de grupo y texto de enlace se edita; el número de grupos y de preguntas no (apartado 9).
 
 1. Abre **Contenido** y elige la página.
 2. Cambia el campo que necesites.
@@ -114,7 +125,7 @@ Límites: JPEG, PNG, WebP o AVIF, hasta 10 MB. Se comprueba el contenido real de
 
 ### Vídeos de proyectos y portadas
 
-- **Portada de Inicio y banda de clientes:** admiten un MP4 propio o, si lo dejas vacío, la pieza que ya trae la web.
+- **Portada de Inicio, portada de Portfolio y banda de clientes:** admiten un MP4 propio (escritorio y, opcional, móvil) o, si lo dejas vacío, la pieza que ya trae la web.
 - **Proyectos (Portfolio):** cada proyecto admite **un MP4 de la biblioteca de medios** (subido por ti) **o una pieza ya incorporada a la web** (lista cerrada).
 - **Formato.** MP4 con vídeo **H.264** y la casilla **«Web optimizado»** (se llama así en HandBrake, formato MP4, códec H.264 x264). Se rechazan, con mensaje en español: HEVC/H.265, AV1, VP9, MOV, WebM/MKV, MP4 sin «Web optimizado» y archivos que no son vídeo.
 - **Tamaño máximo: 40 MB.** Recomendado: **portada hasta 8 MB** y **trabajos hasta 3 MB**. No hay conversión automática: hay que exportarlo bien desde el programa de edición.
@@ -198,12 +209,19 @@ Aunque seas administrador, esto **no se puede cambiar desde el panel**. Se cambi
 | Estructura de la web, orden de las secciones, diseño, tipografía, iconos | Código |
 | Rutas (direcciones) de las páginas | Código |
 | Marca y logotipos de la cabecera, imágenes técnicas | Código (`config/media-technical.json`) |
-| Textos fijos de la interfaz (avisos, botones de formulario, consentimientos del formulario) | `src/content/microcopy.json` |
+| A dónde lleva cada enlace de las páginas (Producción, Comunicación, Contacto…) | Código |
+| Respuestas del formulario de contacto tras enviarlo (enviada, error, límite…) | `src/lib/contact-mail.ts` (las comparten el servidor y el navegador) |
+| Textos que cambian solos según el estado del vídeo o del carrusel (Reproducir, Pausar, Reanudar carrusel…) y el contador de entradas del blog | Scripts de la web (`src/scripts/`) |
+| Textos de accesibilidad que el lector de pantalla lee pero no se ven (`aria-label`, `alt` de los logotipos, nombres de las secciones) y el texto del vídeo si el navegador no lo reproduce | Código |
+| Textos dibujados dentro de las ilustraciones: las de «Comunicación y marketing» (rótulos como «Nota de prensa» o «Medios») y la de Inicio | Código: cada rótulo está colocado a mano dentro del dibujo y un texto de otra longitud lo descuadra; son parte del diseño |
+| Páginas de error 410 (contenido retirado) y 500 (la 500 no puede leer el panel: es justo cuando falla) | Código |
+| Entradas del blog: «Leer entrada» y «Explorar por etiqueta» de la lista, y los avisos de las plantillas de entrada y de etiqueta | Código |
+| Avisos de revisión que solo se ven en local o en la vista previa privada | Código (en producción no se pintan) |
 | Teléfono, correo, redes sociales, denominación social, NIF, domicilio y otras cifras aprobadas | `content/facts.yaml` (con aprobación) |
 | Menús, widgets, secciones del panel y firmas («bylines») | Solo lectura en el panel |
 | **Redirecciones** de las URLs antiguas | `config/url-map.json` (solo lectura en el panel) |
 | Esquema del panel: crear colecciones, campos o tipos de contenido | Solo lectura |
-| Añadir o quitar una pregunta de «Preguntas frecuentes» (el texto de cada pregunta sí se edita) | Código |
+| Añadir o quitar una pregunta o un grupo de «Preguntas frecuentes», y a qué página lleva el enlace de cada grupo (el texto de cada pregunta, respuesta, título y enlace sí se edita) | Código: convertirlas en lista exige tocar la política editorial y los ensayos del panel, y una pregunta de más cambia el diseño |
 | Añadir o cambiar categorías del blog | Solo un administrador; **no** el editor |
 | Cifras de la sección de cifras (2400, 169, 7) | Hechos aprobados en `content/facts.yaml` |
 | Testimonios (retirados por decisión del propietario) | No existen |
@@ -264,11 +282,11 @@ Referencias de esta guía al código (rama `main` en 56a027a). Si cambia el cód
 | Papelera de fichas: no deja la lista vacía | `src/cms/editorial-plugin.ts:130-136` |
 | Subida de medios (mismas reglas) | `src/cms/editorial-plugin.ts:138-141`; `src/cms/middleware/media.ts:86-91` |
 | Respuesta del bloqueo de términos y slugs | `src/cms/write-guard.ts:20-47` |
-| Campos editables de cada página y de cada ranura de foto/vídeo | `src/cms/contract.ts:52-260` |
-| Campo de derechos de los archivos subidos (`media_rights_source`) | `src/cms/contract.ts:237`, `259` |
-| Listas: clientes, banda, proyectos, equipo | `src/cms/contract.ts:315-364` |
-| Aviso de unos 12 proyectos visibles | `src/cms/contract.ts:295` |
-| Claves del borrador que no se editan en el panel | `src/cms/contract.ts:263-285` |
+| Campos editables de cada página y de cada ranura de foto/vídeo | `src/cms/contract.ts:52-322` |
+| Campo de derechos de los archivos subidos (`media_rights_source`) | `src/cms/contract.ts:298`, `320` |
+| Listas: clientes, banda, proyectos, equipo | `src/cms/contract.ts:376-425` |
+| Aviso de unos 12 proyectos visibles | `src/cms/contract.ts:356` |
+| Claves del borrador que no se editan en el panel | `src/cms/contract.ts:324-346` |
 | Caché de unos 5 min (300 s) para visitas anónimas | `src/lib/html-cache.ts:9-14`, `49` |
 | Caché interna de 30 s | `src/lib/site-content.ts:22` |
 | Lista de aprobadores (hoy vacía) | `config/editorial-review.json` |

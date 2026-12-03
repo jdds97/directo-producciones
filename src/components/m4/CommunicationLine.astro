@@ -26,14 +26,14 @@ const arrow = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d=
       <p class="eyebrow">{copy['t001']}</p>
       <h1 id="communication-title">{copy['t002']}<br />{copy['t003']}</h1>
       <p class="services-lead">{copy['t004']}</p>
-      <a class="button light" href="#servicios-comunicacion">Qué podemos hacer<Fragment set:html={arrow} /></a>
+      <a class="button light" href="#servicios-comunicacion">{copy.hero_boton}<Fragment set:html={arrow} /></a>
     </div>
     <figure class="m4-hero__bg production-hero__bg"><img {...imgAttrs(photo.hero_foto, { priority: true })} /></figure>
   </section>
 
   <section class="services-block communication-services" id="servicios-comunicacion" aria-labelledby="communication-services-title">
     <header class="services-section-head" data-service-reveal="stagger">
-      <div><p class="eyebrow"><span aria-hidden="true">01 /</span> Servicios</p><h2 id="communication-services-title">Prensa, web,<br />redes y campañas.</h2></div>
+      <div><p class="eyebrow"><span aria-hidden="true">01 /</span> {copy.sec1_etiqueta}</p><h2 id="communication-services-title">{copy.sec1_titulo_a}<br />{copy.sec1_titulo_b}</h2></div>
       <p>{copy['t008']}</p>
     </header>
     <div class="comm-board">
@@ -64,7 +64,7 @@ const arrow = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d=
 
   <section class="services-block communication-bridge" aria-labelledby="communication-bridge-title">
     <div class="communication-bridge-copy" data-service-reveal="stagger">
-      <p class="eyebrow"><span aria-hidden="true">02 /</span> Producción audiovisual</p>
+      <p class="eyebrow"><span aria-hidden="true">02 /</span> {copy.sec2_etiqueta}</p>
       <h2 id="communication-bridge-title">{copy['t040']}</h2>
     </div>
     <div class="communication-bridge-body" data-service-reveal="stagger">
@@ -74,7 +74,7 @@ const arrow = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d=
   </section>
   <section class="services-block services-faq" id="preguntas-comunicacion" aria-labelledby="communication-faq-title">
     <header class="services-section-head" data-service-reveal="stagger">
-      <div><p class="eyebrow"><span aria-hidden="true">03 /</span> Preguntas frecuentes</p><h2 id="communication-faq-title">Antes de<br />escribirnos.</h2></div>
+      <div><p class="eyebrow"><span aria-hidden="true">03 /</span> {copy.sec3_etiqueta}</p><h2 id="communication-faq-title">{copy.sec3_titulo_a}<br />{copy.sec3_titulo_b}</h2></div>
     </header>
     <div class="services-faq-list" data-service-reveal="stagger">{faq.map(item => <details><summary>{copy[item.q]}</summary><p>{copy[item.a]}</p></details>)}</div>
   </section>

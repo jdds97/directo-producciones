@@ -8,8 +8,10 @@ interface Props {
   labeled?: boolean;
   // Glifo de WhatsApp a la izquierda del enlace; Contacto ya lo pone en el título de la vía.
   icon?: boolean;
+  // Rótulo editable (campo vias_whatsapp_rotulo de la página Contacto): lo pasa quien usa el componente, que ya lee el CMS.
+  label: string;
 }
-const { variant = "global", labeled = true, icon = true } = Astro.props;
+const { variant = "global", labeled = true, icon = true, label } = Astro.props;
 const phones = [approvedFact("contact.whatsapp_secondary_phone")]
   .filter((fact): fact is NonNullable<typeof fact> => Boolean(fact));
 const contacts = phones.map(({ id, value }) => {
@@ -25,12 +27,12 @@ const contacts = phones.map(({ id, value }) => {
   <aside aria-label="Contacto por WhatsApp">
     <a class="whatsapp-access" href={contacts[0].href} target="_blank" rel="noopener noreferrer" aria-label={`Contactar por WhatsApp al ${contacts[0].display}`} data-fact-id={contacts[0].id}>
       <Icon name="whatsapp" />
-      <span>WhatsApp</span>
+      <span>{label}</span>
     </a>
   </aside>
 ) : (
   <div class="whatsapp-access__inline" role="group" aria-label="Contacto por WhatsApp">
-    <a href={contacts[0].href} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contacts[0].display}`} data-fact-id={contacts[0].id}>{icon && <Icon name="whatsapp" />}<span>{labeled ? "WhatsApp · " : ""}{contacts[0].display}</span></a>
+    <a href={contacts[0].href} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contacts[0].display}`} data-fact-id={contacts[0].id}>{icon && <Icon name="whatsapp" />}<span>{labeled ? `${label} · ` : ""}{contacts[0].display}</span></a>
   </div>
 ))}
 

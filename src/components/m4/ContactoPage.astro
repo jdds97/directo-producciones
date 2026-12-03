@@ -25,7 +25,7 @@ const { phone, email } = publicContact();
       </div>
       <figure class="m4-hero__media">
         <img {...imgAttrs(photo.hero_foto, { priority: true, sizes: "(max-width: 1000px) 100vw, 40vw" })} />
-        <div class="m4-visor" aria-hidden="true"><i class="m4-frame-c m4-frame-c--tl"></i><i class="m4-frame-c m4-frame-c--tr"></i><i class="m4-frame-c m4-frame-c--bl"></i><i class="m4-frame-c m4-frame-c--br"></i><span class="m4-visor__rec">REC</span></div>
+        <div class="m4-visor" aria-hidden="true"><i class="m4-frame-c m4-frame-c--tl"></i><i class="m4-frame-c m4-frame-c--tr"></i><i class="m4-frame-c m4-frame-c--bl"></i><i class="m4-frame-c m4-frame-c--br"></i><span class="m4-visor__rec">{copy.visor_rec}</span></div>
       </figure>
       <div class="contact-strip">
         {email && <div class="contact-strip__item contact-strip__item--mail">
@@ -37,8 +37,8 @@ const { phone, email } = publicContact();
           <a href={`tel:+34${phone.digits}`}>{phone.display}</a>
         </div>}
         <div class="contact-strip__item">
-          <p><Icon name="whatsapp" class="icon" />WhatsApp</p>
-          <WhatsAppAccess variant="links" labeled={false} icon={false} />
+          <p><Icon name="whatsapp" class="icon" />{copy.vias_whatsapp_rotulo}</p>
+          <WhatsAppAccess variant="links" labeled={false} icon={false} label={copy.vias_whatsapp_rotulo} />
         </div>
       </div>
     </div>
@@ -46,7 +46,7 @@ const { phone, email } = publicContact();
   <section class="contact-layout pad">
     <div class="contact-side">
       <section class="contact-team" aria-labelledby="contact-team-title">
-        <h2 id="contact-team-title">Contacto directo con el equipo</h2>
+        <h2 id="contact-team-title">{copy.equipo_titulo}</h2>
         <ul class="contact-team__list">
           {team.map((person) => (
             <li class="contact-person">

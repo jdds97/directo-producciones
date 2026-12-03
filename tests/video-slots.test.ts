@@ -111,10 +111,12 @@ test('cada vídeo de portada tiene H.264 y gemelo AV1 en disco, con el hash del 
     assert.ok(readFileSync(`public${av1}`).length < readFileSync(`public${h264}`).length, `${key}: el AV1 debe pesar menos que el H.264`);
   }
 });
-test('el reel de Portfolio y el registro apuntan al mismo H.264 (el script añade el AV1 por el nombre)', () => {
+test('el reel de Portfolio sale de su ranura de vídeo, cuyos valores por defecto son los H.264 del registro (el script añade el AV1 por el nombre)', () => {
   const page = readFileSync('src/components/m4/Portfolio.astro', 'utf8');
-  assert.ok(page.includes(`data-home-video-src="${videoRegistry['coberturas/portfolio-reel-2026'].src}"`));
-  assert.ok(page.includes(`data-portfolio-mobile-src="${videoRegistry['coberturas/portfolio-reel-2026-mobile'].src}"`));
+  assert.ok(page.includes('data-home-video-src={hero.src}'));
+  assert.ok(page.includes('data-portfolio-mobile-src={hero.mobileSrc ?? hero.src}'));
+  const slots = collections.find(c => c.slug === 'page_portfolio')!.videos!;
+  assert.deepEqual(slots.map(s => videoRegistry[s.ref].src), ['/assets/m4/coberturas/portfolio-reel-2026-h264.mp4', '/assets/m4/coberturas/portfolio-reel-2026-mobile-h264.mp4']);
 });
 test('los scripts de portada piden el AV1 solo si canPlayType lo admite y no descargan con ahorro de datos ni con 2g/3g', () => {
   for (const file of ['src/scripts/home-experience.ts', 'src/scripts/portfolio-experience.ts']) {
