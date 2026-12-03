@@ -46,31 +46,31 @@ const count = (n: number, label?: string) => `${n} ${n === 1 ? 'entrada' : 'entr
           <div class="m4-visor" aria-hidden="true"><i class="m4-frame-c m4-frame-c--tl"></i><i class="m4-frame-c m4-frame-c--tr"></i><span class="m4-visor__rec">REC</span></div>
         </div>
         <div class="journal-hero-text">
-          <p class="eyebrow">En portada</p>
+          <p class="eyebrow">{copy.lead_etiqueta}</p>
           <BlogTerms terms={lead.data.terms} />
           <h2 id="journal-lead-title"><a href={blogPostHref(lead.id)}>{lead.data.title}</a></h2>
           <BlogMeta post={lead.data} publishedAt={blogPublishedAt(lead)} />
-          <a class="journal-link" href={blogPostHref(lead.id)}>Leer entrada<span class="sr-only">: {lead.data.title}</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+          <a class="journal-link" href={blogPostHref(lead.id)}>{copy.leer_entrada}<span class="sr-only">: {lead.data.title}</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
         </div>
       </article>}
     </div>
   </section>
   {Boolean(entries.length) && <nav class="journal-sections journal-sections--bar pad" aria-label="Filtrar entradas por categoría" data-blog-filter>
-    <a href="/blog/" data-filter="" data-label="Todas" aria-current={!active ? 'true' : undefined}>Todas<span class="journal-sections__count" aria-hidden="true">{entries.length}</span></a>
+    <a href="/blog/" data-filter="" data-label={copy.filtro_todas} aria-current={!active ? 'true' : undefined}>{copy.filtro_todas}<span class="journal-sections__count" aria-hidden="true">{entries.length}</span></a>
     {categories.map(term => <a href={blogFilterHref(term.slug)} data-filter={term.slug} data-label={term.label} aria-current={active?.slug === term.slug ? 'true' : undefined}>{term.label}<span class="journal-sections__count" aria-hidden="true">{inCategory(term.slug)}</span></a>)}
   </nav>}
   {Boolean(entries.length) && <p class="journal-count pad" role="status" aria-live="polite" data-blog-count>{count(shown, active?.label)}</p>}
   {Boolean(entries.length) && <section class="journal-archive pad" aria-labelledby="journal-archive-title" data-blog-archive hidden={listed === 0}>
-    <h2 id="journal-archive-title">{active ? active.label : 'Más publicaciones'}</h2>
+    <h2 id="journal-archive-title">{active ? active.label : copy.archivo_titulo}</h2>
     <BlogFeed entries={entries} filterable leadId={lead?.id} activeSlug={active?.slug} />
   </section>}
   {/* Estado vacío del filtro: lo muestra el script cuando ninguna tarjeta coincide. */}
   {Boolean(entries.length) && <section class="journal-empty journal-empty--filter pad" aria-labelledby="journal-filter-empty-title" data-blog-filter-empty hidden={shown > 0}>
-    <div><h2 id="journal-filter-empty-title">Todavía no hay entradas en esta categoría.</h2><p>Prueba con otra categoría o vuelve a ver todas las entradas.</p><a class="journal-link" href="/blog/" data-filter="">Ver todas las entradas</a></div>
+    <div><h2 id="journal-filter-empty-title">{copy.filtro_vacio_titulo}</h2><p>{copy.filtro_vacio_texto}</p><a class="journal-link" href="/blog/" data-filter="">{copy.filtro_vacio_enlace}</a></div>
   </section>}
   <BlogTagIndex entries={entries} />
   {!entries.length && <section class="journal-empty pad" aria-labelledby="journal-empty-title">
     <img src="/assets/m4/logo-original.jpg" alt="Directo Producciones" width="160" height="160" />
-    <div><p class="eyebrow">El blog de Directo</p><h2 id="journal-empty-title">La próxima historia empieza aquí.</h2><p>Todavía no hay entradas publicadas. Este será el espacio para compartir historias de producción y comunicación.</p></div>
+    <div><p class="eyebrow">{copy.vacio_etiqueta}</p><h2 id="journal-empty-title">{copy.vacio_titulo}</h2><p>{copy.vacio_texto}</p></div>
   </section>}
 </main>

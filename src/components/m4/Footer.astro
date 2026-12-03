@@ -27,19 +27,19 @@ const faqCurrent = Astro.url.pathname === "/preguntas-frecuentes/";
           <a href="/preguntas-frecuentes/" aria-current={faqCurrent ? "page" : undefined}>{copy["t017"]}</a>
         </nav>
         <a href="#contenido" class="footer-home-top">
-          Volver arriba
+          {copy["t012"].trimEnd()}
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="M12 19V5m-6 6 6-6 6 6"></path>
           </svg>
         </a>
       </div>
       <div class="footer-home-bottom">
-        <span>Directo Producciones</span>
+        <span>{copy["t013"]}</span>
         <SocialLinks class="footer-socials" />
         <nav aria-label="Información legal">
-          <a href="/aviso-legal/">Aviso legal</a>
-          <a href="/privacidad/">Privacidad</a>
-          <a href="/cookies/">Cookies</a>
+          <a href="/aviso-legal/">{copy["t014"]}</a>
+          <a href="/privacidad/">{copy["t015"]}</a>
+          <a href="/cookies/">{copy["t016"]}</a>
           <a href="/condiciones/">{copy["t018"]}</a>
         </nav>
       </div>

@@ -370,6 +370,132 @@
           }
         },
         {
+          "slug": "hero_scroll",
+          "label": "Portada · Indicador de desplazamiento",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "hero_video_rotulo",
+          "label": "Portada · Botón del vídeo de portada",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "visor_rec",
+          "label": "Portada · Visor de cámara · grabación",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "visor_mf",
+          "label": "Portada · Visor de cámara · enfoque",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "visor_preview",
+          "label": "Portada · Visor de cámara · modo",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "visor_canal_i",
+          "label": "Portada · Visor de cámara · canal izquierdo",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "visor_canal_d",
+          "label": "Portada · Visor de cámara · canal derecho",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pres_frase_a",
+          "label": "Presentación · Frase con enlaces · comienzo",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pres_frase_prod",
+          "label": "Presentación · Frase con enlaces · enlace a Producción",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "pres_frase_com",
+          "label": "Presentación · Frase con enlaces · enlace a Comunicación, comienzo",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pres_frase_mkt",
+          "label": "Presentación · Frase con enlaces · enlace a Comunicación, final",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "serv_enlace_prod",
+          "label": "Servicios · Enlace de los servicios de Producción",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "serv_enlace_com",
+          "label": "Servicios · Enlace del servicio de Comunicación",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "cont_llamar",
+          "label": "Contacto · Botón de llamada (precede al teléfono)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
           "slug": "hero_video_ref",
           "label": "Portada · Vídeo de portada (escritorio) · Vídeo del sitio",
           "type": "select",
@@ -2847,6 +2973,269 @@
       ]
     },
     {
+      "slug": "page_produccion_rotulos",
+      "label": "Producción · títulos y rótulos",
+      "labelSingular": "Página Producción · títulos y rótulos",
+      "icon": "video",
+      "sortOrder": 31,
+      "group": "Páginas",
+      "routable": false,
+      "hidden": false,
+      "titleField": "title",
+      "editLocking": true,
+      "supports": [
+        "drafts",
+        "revisions",
+        "seo"
+      ],
+      "commentsEnabled": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Nombre interno de la página",
+          "type": "string",
+          "required": true,
+          "validation": {
+            "maxLength": 80
+          }
+        },
+        {
+          "slug": "hero_boton",
+          "label": "Portada · Botón",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "ruta_1",
+          "label": "Recorrido de la página · Enlace 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "ruta_2",
+          "label": "Recorrido de la página · Enlace 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "ruta_3",
+          "label": "Recorrido de la página · Enlace 3",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "ruta_4",
+          "label": "Recorrido de la página · Enlace 4",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec1_etiqueta",
+          "label": "Contenidos · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "sec1_titulo_a",
+          "label": "Contenidos · Título de la sección, línea 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "sec1_titulo_b",
+          "label": "Contenidos · Título de la sección, línea 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "sec2_etiqueta",
+          "label": "Cobertura y directos · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "directos_pie",
+          "label": "Cobertura y directos · Pie de la composición",
+          "type": "text",
+          "required": false,
+          "validation": {
+            "maxLength": 170
+          }
+        },
+        {
+          "slug": "visor_rec",
+          "label": "Cobertura y directos · Visor de cámara · grabación",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec3_etiqueta",
+          "label": "Edición y recursos · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "sec3_titulo_a",
+          "label": "Edición y recursos · Título de la sección, línea 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec3_titulo_b",
+          "label": "Edición y recursos · Título de la sección, línea 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "paso_1",
+          "label": "Edición y recursos · Nombre del paso 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "paso_2",
+          "label": "Edición y recursos · Nombre del paso 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "paso_3",
+          "label": "Edición y recursos · Nombre del paso 3",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "edicion_imagen",
+          "label": "Edición y recursos · Rótulo de la pista de imagen",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "edicion_sonido",
+          "label": "Edición y recursos · Rótulo de la pista de sonido",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec4_etiqueta",
+          "label": "Aplicaciones · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec4_titulo_a",
+          "label": "Aplicaciones · Título de la sección, línea 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec4_titulo_b",
+          "label": "Aplicaciones · Título de la sección, línea 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "apl_enlace",
+          "label": "Aplicaciones · Enlace a Portfolio",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "sec5_etiqueta",
+          "label": "Preguntas frecuentes · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "sec5_titulo_a",
+          "label": "Preguntas frecuentes · Título de la sección, línea 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec5_titulo_b",
+          "label": "Preguntas frecuentes · Título de la sección, línea 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        }
+      ]
+    },
+    {
       "slug": "page_comunicacion",
       "label": "Comunicación y marketing",
       "labelSingular": "Página Comunicación",
@@ -3285,6 +3674,78 @@
           "required": false,
           "validation": {
             "maxLength": 240
+          }
+        },
+        {
+          "slug": "hero_boton",
+          "label": "Portada · Botón",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "sec1_etiqueta",
+          "label": "Servicios · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec1_titulo_a",
+          "label": "Servicios · Título de la sección, línea 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec1_titulo_b",
+          "label": "Servicios · Título de la sección, línea 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "sec2_etiqueta",
+          "label": "Producción audiovisual · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "sec3_etiqueta",
+          "label": "Preguntas frecuentes · Etiqueta de la sección",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "sec3_titulo_a",
+          "label": "Preguntas frecuentes · Título de la sección, línea 1",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "sec3_titulo_b",
+          "label": "Preguntas frecuentes · Título de la sección, línea 2",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
           }
         },
         {
@@ -4188,6 +4649,132 @@
           }
         },
         {
+          "slug": "form_boton",
+          "label": "Formulario · Botón de envío",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "form_servicio_op_1",
+          "label": "Formulario · Opción 1 del servicio (se envía como «Producción audiovisual»)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "form_servicio_op_2",
+          "label": "Formulario · Opción 2 del servicio (se envía como «Comunicación y marketing»)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "form_servicio_op_3",
+          "label": "Formulario · Opción 3 del servicio (se envía como «Otro proyecto»)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "form_privacidad_a",
+          "label": "Aviso de consentimiento · Aviso · comienzo (termina justo antes del correo del destinatario)",
+          "type": "text",
+          "required": false,
+          "validation": {
+            "maxLength": 210
+          }
+        },
+        {
+          "slug": "form_privacidad_b",
+          "label": "Aviso de consentimiento · Aviso · tras el correo del destinatario",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 100
+          }
+        },
+        {
+          "slug": "form_privacidad_turnstile",
+          "label": "Aviso de consentimiento · Aviso · frase de la verificación antiabuso (solo se muestra si la verificación está activa)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 120
+          }
+        },
+        {
+          "slug": "form_privacidad_c",
+          "label": "Aviso de consentimiento · Aviso · frase sobre WhatsApp y almacenamiento",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 90
+          }
+        },
+        {
+          "slug": "form_privacidad_d",
+          "label": "Aviso de consentimiento · Aviso · invitación a leer la política",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "form_privacidad_enlace",
+          "label": "Aviso de consentimiento · Aviso · texto del enlace a la política de privacidad",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "form_turnstile_noscript",
+          "label": "Aviso de consentimiento · Aviso para quien tiene JavaScript desactivado",
+          "type": "text",
+          "required": false,
+          "validation": {
+            "maxLength": 200
+          }
+        },
+        {
+          "slug": "vias_whatsapp_rotulo",
+          "label": "Vías de contacto · Rótulo de WhatsApp (también en el botón flotante)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "equipo_titulo",
+          "label": "Vías de contacto · Título de los contactos del equipo",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 70
+          }
+        },
+        {
+          "slug": "visor_rec",
+          "label": "Vías de contacto · Visor de cámara · grabación",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
           "slug": "hero_foto_ref",
           "label": "Portada · Foto de portada · Foto del sitio",
           "type": "select",
@@ -4355,6 +4942,80 @@
           "required": false,
           "validation": {
             "maxLength": 70
+          }
+        },
+        {
+          "slug": "hero_video_ref",
+          "label": "Portada · Vídeo de portada (escritorio) · Vídeo del sitio",
+          "type": "select",
+          "required": false,
+          "validation": {
+            "options": [
+              "coberturas/entrada-desktop",
+              "coberturas/entrada-mobile",
+              "coberturas/portfolio-reel-2026",
+              "coberturas/portfolio-reel-2026-mobile",
+              "coberturas/work-abc",
+              "coberturas/work-betis-tv",
+              "coberturas/work-canal-sur",
+              "coberturas/work-catedral",
+              "coberturas/work-copa-del-rey",
+              "coberturas/work-dron",
+              "coberturas/work-eng",
+              "coberturas/work-maestranza",
+              "coberturas/work-pregon-semana-santa",
+              "coberturas/work-senal-semana-santa",
+              "coberturas/work-silla-de-enea",
+              "coberturas/work-teledeporte"
+            ]
+          }
+        },
+        {
+          "slug": "hero_video",
+          "label": "Portada · Vídeo de portada (escritorio) · Vídeo MP4 de la biblioteca de medios (sustituye al del sitio)",
+          "type": "file",
+          "required": false,
+          "validation": {
+            "allowedMimeTypes": [
+              "video/mp4"
+            ]
+          }
+        },
+        {
+          "slug": "hero_video_movil_ref",
+          "label": "Portada · Vídeo de portada (móvil, opcional: vacío = el de escritorio) · Vídeo del sitio",
+          "type": "select",
+          "required": false,
+          "validation": {
+            "options": [
+              "coberturas/entrada-desktop",
+              "coberturas/entrada-mobile",
+              "coberturas/portfolio-reel-2026",
+              "coberturas/portfolio-reel-2026-mobile",
+              "coberturas/work-abc",
+              "coberturas/work-betis-tv",
+              "coberturas/work-canal-sur",
+              "coberturas/work-catedral",
+              "coberturas/work-copa-del-rey",
+              "coberturas/work-dron",
+              "coberturas/work-eng",
+              "coberturas/work-maestranza",
+              "coberturas/work-pregon-semana-santa",
+              "coberturas/work-senal-semana-santa",
+              "coberturas/work-silla-de-enea",
+              "coberturas/work-teledeporte"
+            ]
+          }
+        },
+        {
+          "slug": "hero_video_movil",
+          "label": "Portada · Vídeo de portada (móvil, opcional: vacío = el de escritorio) · Vídeo MP4 de la biblioteca de medios (sustituye al del sitio)",
+          "type": "file",
+          "required": false,
+          "validation": {
+            "allowedMimeTypes": [
+              "video/mp4"
+            ]
           }
         },
         {
@@ -4905,6 +5566,96 @@
           }
         },
         {
+          "slug": "lead_etiqueta",
+          "label": "Entrada de portada · Etiqueta",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "leer_entrada",
+          "label": "Entrada de portada · Enlace «Leer entrada»",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "filtro_todas",
+          "label": "Listado · Filtro «Todas»",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "archivo_titulo",
+          "label": "Listado · Título de la lista de entradas",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "filtro_vacio_titulo",
+          "label": "Estado vacío de una categoría · Título",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 90
+          }
+        },
+        {
+          "slug": "filtro_vacio_texto",
+          "label": "Estado vacío de una categoría · Texto",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 120
+          }
+        },
+        {
+          "slug": "filtro_vacio_enlace",
+          "label": "Estado vacío de una categoría · Enlace",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 60
+          }
+        },
+        {
+          "slug": "vacio_etiqueta",
+          "label": "Estado vacío del blog · Etiqueta",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "vacio_titulo",
+          "label": "Estado vacío del blog · Título",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 70
+          }
+        },
+        {
+          "slug": "vacio_texto",
+          "label": "Estado vacío del blog · Texto",
+          "type": "text",
+          "required": false,
+          "validation": {
+            "maxLength": 200
+          }
+        },
+        {
           "slug": "hero_foto_ref",
           "label": "Portada · Foto de portada · Foto del sitio",
           "type": "select",
@@ -5338,6 +6089,33 @@
           }
         },
         {
+          "slug": "banda_etiqueta",
+          "label": "Banda de clientes · Etiqueta",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "banda_titulo",
+          "label": "Banda de clientes · Título",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "banda_texto",
+          "label": "Banda de clientes · Texto",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 70
+          }
+        },
+        {
           "slug": "banda_video_ref",
           "label": "Banda de clientes · Vídeo de fondo (escritorio) · Vídeo del sitio",
           "type": "select",
@@ -5575,6 +6353,78 @@
         {
           "slug": "pie_linea_3",
           "label": "Pie · Línea 3",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "pie_volver_arriba",
+          "label": "Pie · Enlace «Volver arriba»",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pie_marca",
+          "label": "Pie · Nombre de la empresa (también en el menú móvil)",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "pie_aviso",
+          "label": "Pie · Enlace al aviso legal",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pie_privacidad",
+          "label": "Pie · Enlace a la política de privacidad",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pie_cookies",
+          "label": "Pie · Enlace a la política de cookies",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "pie_faq",
+          "label": "Pie · Enlace a las preguntas frecuentes",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 50
+          }
+        },
+        {
+          "slug": "pie_condiciones",
+          "label": "Pie · Enlace a las condiciones",
+          "type": "string",
+          "required": false,
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "slug": "cab_saltar",
+          "label": "Cabecera · Enlace «Saltar al contenido» (primer enlace de cada página)",
           "type": "string",
           "required": false,
           "validation": {

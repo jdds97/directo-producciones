@@ -22,7 +22,7 @@ test('mensajes del formulario: solo remiten a WhatsApp, el canal que se muestra 
   // La redacción depende de que producción no valide sin WhatsApp aprobado y de que se pinte en todas las páginas.
   assert.equal(facts.find((f) => f.id === 'contact.whatsapp_secondary_phone')?.required_for_launch, true);
   assert.match(readFileSync('src/components/m4/WhatsAppAccess.astro', 'utf8'), /approvedFact\("contact\.whatsapp_secondary_phone"\)/);
-  assert.match(readFileSync('src/layouts/Base.astro', 'utf8'), /<WhatsAppAccess \/>/);
+  assert.match(readFileSync('src/layouts/Base.astro', 'utf8'), /<WhatsAppAccess label=\{contactCopy\.vias_whatsapp_rotulo\} \/>/);
 });
 
 test('mensajes del formulario: el módulo no importa nada (el navegador lo carga en dev sin `process`) y sigue a APP_ENV', () => {
