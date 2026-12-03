@@ -21,6 +21,7 @@ function guard(mediaApproved: boolean, manifest?: (m: Record<string, string>) =>
   for (const entry of readdirSync(repo)) if (!['.git', 'config', 'dist', '.wrangler'].includes(entry)) symlinkSync(join(repo, entry), join(dir, entry));
   const launch = JSON.parse(readFileSync(join(repo, 'config/launch.json'), 'utf8'));
   launch.checklist.mediaApproved = mediaApproved;
+  launch.closedDeploy = false; // el test simula producción activada; con closedDeploy=true el guard (D-62) no rechaza medios
   writeFileSync(join(dir, 'config/launch.json'), JSON.stringify(launch));
   if (manifest) writeFileSync(join(dir, 'config/m4-assets.json'), JSON.stringify(manifest(JSON.parse(readFileSync(join(repo, 'config/m4-assets.json'), 'utf8')))));
   const run = spawnSync(join(repo, 'node_modules/.bin/tsx'), [join(repo, 'scripts/guard-content.ts')], { cwd: dir, encoding: 'utf8', env: { ...process.env, APP_ENV: 'production', GUARD_BASE_REF: '' } });

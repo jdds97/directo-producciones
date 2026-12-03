@@ -151,10 +151,10 @@
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "vars": {
         "APP_ENV": "production",
-        // Cloudflare Access del PANEL (/_emdash/*; identificadores NO secretos de la app de producción, aún sin crear). Vacíos = panel
+        // Cloudflare Access del PANEL (/_emdash/*; identificadores NO secretos de la app de producción «Directo Producciones producción (panel)»). Vacíos = panel
         // cerrado (503), también antes del corte. Con valores, el Worker exige su JWT en /_emdash/* salvo los medios públicos tras activar.
-        "ACCESS_TEAM_DOMAIN": "",
-        "ACCESS_AUD": "",
+        "ACCESS_TEAM_DOMAIN": "directo-producciones.cloudflareaccess.com",
+        "ACCESS_AUD": "5a3869a8f722e508cfae1380fa78c9cd626e796f8282b2302edd27031f5afb67",
         "CONTACT_FROM": "formulario@avisos.directoproducciones.com",
         "CONTACT_PERSISTENCE": "off",
         // Turnstile: mismo widget que la preview; TURNSTILE_SECRET se pone como secreto al crear el Worker (sin él, el formulario rechaza todo).
