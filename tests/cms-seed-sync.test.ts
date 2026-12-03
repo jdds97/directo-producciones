@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { Kysely, sql } from 'kysely';
 import { D1Dialect } from 'kysely-d1';
 import { getPlatformProxy, unstable_readConfig } from 'wrangler';
@@ -186,4 +186,66 @@ test('siembra en borrador: cada entrada nace con una revisión base sin autor, r
     assert.equal(r.revs.length, 1, 'la revisión base se sustituye por la nueva, sin acumular');
     assert.deepEqual([r.revs[0].author_id, r.revs[0].data[X.field], r.draft], [null, X.seed, r.revs[0].id]);
   } finally { await close(); }
+});
+
+// Revisión base compartida (scripts/lib/base-revision.ts): cms-migrate y cms-blog-remote también crean borradores y deben dejarles la revisión base
+// sin autor, como cms-seed-remote. Una persistencia nueva con solo el esquema → cms:migrate → cms:blog-remote, y una segunda pasada que no crea nada.
+test('cms-migrate y cms-blog-remote: cada borrador nace con una revisión base sin autor y una segunda pasada no crea revisiones', { timeout: 900_000, skip: !process.env.SEED_SYNC_E2E && 'ensayo lento: SEED_SYNC_E2E=1 APP_ENV=local npx tsx --test tests/cms-seed-sync.test.ts' }, async t => {
+  const P3 = `${PERSIST}-shared`;
+  t.after(() => rmSync(P3, { recursive: true, force: true }));
+  const blogs = readdirSync('content/blog').filter(f => f.endsWith('.md')).map(f => f.replace(/\.md$/, ''));
+  assert.ok(blogs.length > 0, 'faltan entradas de blog de ensayo');
+  { // Esquema sin entradas: lo que deja el arranque del Worker antes de cargar contenido.
+    const { db, close } = await open(P3);
+    try {
+      await runMigrations(db);
+      await applySeed(db, { ...base, content: undefined }, { includeContent: false, onConflict: 'skip' });
+    } finally { await close(); }
+  }
+  const migrate = () => execFileSync('npx', ['tsx', 'scripts/cms-migrate.ts', '--persist-to', P3], { encoding: 'utf8' });
+  const blog = () => execFileSync('npx', ['tsx', 'scripts/cms-blog-remote.ts', '--env', 'local', '--confirm-d1', d1.database_id, '--persist-to', P3], { encoding: 'utf8' });
+  const state = async () => {
+    const { db, close } = await open(P3);
+    try {
+      const rows: { collection: string; slug: string; status: string; draft: string | null; revs: { id: string; author_id: string | null; data: Record<string, unknown> }[]; data: Record<string, unknown> }[] = [];
+      const collections = (await sql<{ slug: string }>`select slug from _emdash_collections`.execute(db)).rows.map(r => r.slug);
+      for (const collection of collections) {
+        const entries = (await sql<Record<string, unknown>>`select * from ${sql.ref(`ec_${collection}`)} where deleted_at is null`.execute(db)).rows;
+        for (const e of entries) {
+          const revs = (await sql<{ id: string; author_id: string | null; data: string }>`select id, author_id, data from revisions where collection = ${collection} and entry_id = ${e.id as string}`.execute(db)).rows;
+          rows.push({ collection, slug: e.slug as string, status: e.status as string, draft: e.draft_revision_id as string | null, data: e, revs: revs.map(r => ({ ...r, data: JSON.parse(r.data) })) });
+        }
+      }
+      return rows;
+    } finally { await close(); }
+  };
+  const total = Object.values(drafts.content).reduce((n, list) => n + list.length, 0);
+
+  migrate();
+  let rows = await state();
+  assert.equal(rows.length, total, 'cms-migrate crea las entradas de la semilla');
+  for (const r of rows) {
+    assert.equal(r.status, 'draft', `${r.collection}/${r.slug}: borrador`);
+    assert.equal(r.revs.length, 1, `${r.collection}/${r.slug}: una revisión base (cms-migrate)`);
+    assert.equal(r.revs[0].author_id, null, `${r.collection}/${r.slug}: sin autor`);
+    assert.equal(r.draft, r.revs[0].id, `${r.collection}/${r.slug}: es el borrador actual`);
+  }
+
+  blog();
+  rows = await state();
+  const posts = rows.filter(r => r.collection === 'posts');
+  assert.deepEqual(posts.map(r => r.slug).sort(), [...blogs].sort(), 'cms-blog-remote crea todas las entradas del blog');
+  for (const r of posts) {
+    assert.equal(r.status, 'draft', `posts/${r.slug}: borrador`);
+    assert.equal(r.revs.length, 1, `posts/${r.slug}: una revisión base (cms-blog-remote)`);
+    assert.equal(r.revs[0].author_id, null, `posts/${r.slug}: sin autor`);
+    assert.equal(r.draft, r.revs[0].id, `posts/${r.slug}: es el borrador actual`);
+    assert.equal(r.revs[0].data.title, r.data.title, `posts/${r.slug}: lleva el texto cargado`);
+  }
+  const before = rows.reduce((n, r) => n + r.revs.length, 0);
+  assert.equal(before, total + blogs.length);
+
+  migrate(); blog();
+  rows = await state();
+  assert.equal(rows.reduce((n, r) => n + r.revs.length, 0), before, 'la segunda pasada no crea revisiones');
 });
