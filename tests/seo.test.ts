@@ -51,14 +51,21 @@ test('la ficha SEO del CMS sustituye al default y no duplica la marca', () => {
   assert.equal(seo.title, 'Directo Producciones: servicios');
   assert.equal(seo.description, 'Descripción editada.');
 });
-test('JSON-LD: Organization solo con hechos aprobados (redes y localidad de la sede sí; sin teléfono/correo/calle mientras no estén aprobados)', () => {
+test('JSON-LD: Organization solo con hechos aprobados (redes, localidad de la sede, teléfono y correo aprobados en 3A; sin calle ni LocalBusiness)', () => {
   const home = page('production', '/');
   assert.deepEqual(home.jsonLd.map(d => (d as { '@type': string })['@type']), ['Organization', 'WebSite']);
   const org = organization('https://directoproducciones.com');
   assert.equal(org.name, 'Directo Producciones');
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/directoproducciones/', 'https://www.facebook.com/directoproducciones/', 'https://twitter.com/directoprodu']);
   assert.deepEqual(org.address, { '@type': 'PostalAddress', addressLocality: 'Sevilla', addressCountry: 'ES' });
-  for (const key of ['telephone', 'email', 'contactPoint', 'aggregateRating'] as const) assert.ok(!(key in org), key);
+  assert.equal(org.telephone, '+34679729727');
+  assert.equal(org.email, 'info@directoproducciones.com');
+  assert.deepEqual(org.contactPoint, { '@type': 'ContactPoint', contactType: 'customer service', areaServed: 'ES', availableLanguage: 'es', telephone: '+34679729727', email: 'info@directoproducciones.com' });
+  // Sin hecho aprobado de dirección postal («Avda. Finlandia, 1, Oficina 16») no se publica calle ni LocalBusiness.
+  assert.ok(!JSON.stringify(home.jsonLd).includes('LocalBusiness') && !JSON.stringify(home.jsonLd).includes('streetAddress') && !JSON.stringify(home.jsonLd).includes('Finlandia'));
+  assert.ok(!('aggregateRating' in org));
+  // El hecho de WhatsApp secundario no se filtra al JSON-LD.
+  assert.ok(!JSON.stringify(org).includes('651341384'));
 });
 test('JSON-LD: breadcrumb en interiores y BlogPosting con fechas reales; sin FAQPage ni reseñas', () => {
   const inner = page('production', '/clientes/').jsonLd[0] as { itemListElement: { position: number; item: string }[] };
