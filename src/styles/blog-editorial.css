@@ -158,7 +158,7 @@
 .blog-editorial .journal-sections[data-blog-filter] { margin-top: 0; }
 .blog-editorial .journal-sections a[aria-current="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 8px; }
 .blog-editorial .journal-count { margin: 0; padding-top: 16px; padding-bottom: 8px; color: var(--journal-muted); font-size: 14px; line-height: 20px; }
-.blog-editorial .journal-row { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+/* Sin content-visibility en las filas: una fila omitida dejaba la caja de su enlace fuera de la fila, sobre los enlaces de etiqueta (target-size). */
 .blog-editorial [hidden] { display: none !important; }
 
 /* Conteos en los filtros, etiquetas enlazadas e índice de etiquetas. */

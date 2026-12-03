@@ -3,6 +3,7 @@ import { isCmsPath, isPanelPath } from './scope.ts';
 import { MEDIA_ROUTE } from '../lib/media';
 import { siteLinks } from '../lib/site-navigation';
 import { panelWriteDenied } from '../lib/editorial-policy';
+import { permanentRedirect, resolveRedirect } from '../lib/redirects';
 
 import { LOCAL_CMS_ORIGIN } from '../config/local-origin';
 import { APP_ENV } from '../config/flags';
@@ -37,6 +38,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   });
   if (!decision.ok) return decision.status === 403 && APP_ENV === 'local' ? new Response(decision.message, { status: 403 }) : denyResponse(decision, APP_ENV as 'local' | 'preview' | 'production');
   context.locals.dpAccessVerified = decision.access;
+  // Host (www→apex) y barra final: 301 antes que cualquier otra regla. Sin esto, el redirect de «ruta del CMS» de abajo (307, también para /blog/*)
+  // se adelantaba a src/middleware.ts. Solo GET/HEAD y solo en producción (resolveRedirect); un 301 convertiría otros métodos en GET.
+  const moved = ['GET', 'HEAD'].includes(request.method) ? resolveRedirect(new URL(request.url), APP_ENV) : null;
+  if (moved?.status === 301) return permanentRedirect(moved.location);
   if (isCmsPath(url.pathname) && url.origin !== LOCAL_CMS_ORIGIN) {
     return context.redirect(`${LOCAL_CMS_ORIGIN}${url.pathname}${url.search}`, 307);
   }

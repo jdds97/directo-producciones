@@ -32,8 +32,11 @@ if (APP_ENV === 'preview') errors.push(...previewBlockers(launchState));
 // Revisión privada: local, preview con protección real en wrangler (Access + compuerta delante de TODO) o producción en modo cerrado seguro
 // (público en 503; /_astro y /assets solo con el JWT de Access). Aplica los mismos controles de medios D-36/M2 (manifiesto, hash, procedencia,
 // alt) que local; NO es una aprobación de derechos ni de publicación pública (en producción cerrada, confirmado por el propietario el
-// 19-11-2026, D-64). Producción con el lanzamiento activado no entra.
-let reviewEnv = APP_ENV === 'local' || (closedDeploy && closedErrors.length === 0);
+// 19-11-2026, D-64). Producción con el lanzamiento activado vuelve a exigir aprobación: la casilla `mediaApproved` de config/launch.json
+// (checklist; solo el propietario la pone a true en el PR del corte) acepta como aprobado el manifiesto config/m4-assets.json. El hash de cada
+// archivo sigue siendo obligatorio: un asset fuera del manifiesto o con otro hash se rechaza igual.
+const mediaApproved = APP_ENV === 'production' && !closedDeploy && launchState.checklist?.mediaApproved === true;
+let reviewEnv = APP_ENV === 'local' || (closedDeploy && closedErrors.length === 0) || mediaApproved;
 if (APP_ENV === 'preview') {
   const protection = previewProtectionBlockers(workerCfg('preview'));
   errors.push(...protection);

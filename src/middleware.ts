@@ -1,12 +1,13 @@
 import { defineMiddleware } from 'astro:middleware';
 import { APP_ENV } from './config/flags';
-import { resolveRedirect, robotsHeader } from './lib/redirects';
+import { permanentRedirect, resolveRedirect, robotsHeader } from './lib/redirects';
 // EmDash permite crear/actualizar status=published sin pasar por beforePublish.
 // Obligar a guardar borrador y usar la acción publish que sí aplica revisión.
 export const onRequest = defineMiddleware(async ({ url, request }, next) => {
-  // Host (www→apex, D-07) y mapa de URLs antiguas: un único mecanismo, solo en producción.
+  // Host (www→apex, D-07), barra final y mapa de URLs antiguas: un único mecanismo (resolveRedirect), solo en producción. Los 301 los emite ya
+  // src/cms/local-gate.ts (corre antes); aquí quedan como red de seguridad y para el 410.
   const moved = ['GET', 'HEAD'].includes(request.method) ? resolveRedirect(url, APP_ENV) : null;
-  if (moved?.status === 301) return new Response(null, { status: 301, headers: { Location: moved.location, 'Cache-Control': 'public, max-age=3600' } });
+  if (moved?.status === 301) return permanentRedirect(moved.location);
   if (moved?.status === 410) {
     // Plantilla de error (pages/410.astro: estado 410, noindex, enlaces a Inicio, Blog y Contacto).
     const gone = await next('/410/');
