@@ -59,6 +59,8 @@ if (inventory) {
   for (const r of inventory) if (!urls.has(r.url)) errors.push(`Falta en el mapa: ${r.url}`);
   for (const r of rows) if (!inventory.some(i => i.url === r.url)) errors.push(`Fila que no está en el inventario: ${r.url}`);
 } else console.warn('docs/url-inventory.csv no disponible: no se comprueba la cobertura del inventario.');
+// Entradas nuevas del blog (content/blog/<slug>.md): un 301 a /blog/<slug>/ solo vale si el .md existe (un typo daría 301 a 404).
+const blogPosts = new Set(readdirSync('content/blog').filter(f => f.endsWith('.md')).map(f => `/blog/${f.slice(0, -3)}/`));
 const sources = new Set(rows.filter(r => r.accion === 'redirigir' || r.accion === 'retirar').map(r => r.path));
 for (const r of rows) {
   const id = r.path;
@@ -66,7 +68,7 @@ for (const r of rows) {
   if (r.accion === 'conservar-ruta' && !routes.has(r.path)) errors.push(`${id}: marcada «conservar-ruta» pero no existe esa ruta en el sitio nuevo.`);
   if (r.accion === 'redirigir') {
     if (r.codigo !== 301) errors.push(`${id}: redirección permanente debe ser 301.`);
-    if (!r.destino || !routes.has(r.destino)) errors.push(`${id}: destino «${r.destino}» no es una ruta pública existente.`);
+    if (!r.destino || !(routes.has(r.destino) || blogPosts.has(r.destino))) errors.push(`${id}: destino «${r.destino}» no es una ruta pública existente.`);
     if (r.destino === '/' && r.path !== '/inicio/') errors.push(`${id}: destino Inicio no permitido (no se redirige «todo a Inicio»).`);
     if (r.destino === r.path) errors.push(`${id}: redirige a sí misma.`);
     if (sources.has(r.destino)) errors.push(`${id}: cadena, el destino ${r.destino} también se redirige o retira.`);
@@ -77,8 +79,6 @@ for (const r of rows) {
 }
 // Propuestas (sin aprobar) de las filas pendientes y de los patrones que no están en el inventario (/feed/, sitemap_index, /wp-content/uploads/).
 const extraRoutes = new Set(['/rss.xml', '/sitemap.xml']);
-// Entradas nuevas del blog (content/blog/<slug>.md): un 301 a /blog/<slug>/ solo vale si el .md existe (un typo daría 301 a 404).
-const blogPosts = new Set(readdirSync('content/blog').filter(f => f.endsWith('.md')).map(f => `/blog/${f.slice(0, -3)}/`));
 const proposalError = (id: string, p: any) => {
   if (!['redirigir', 'retirar'].includes(p.accion)) return `${id}: propuesta con acción «${p.accion}».`;
   if (p.accion === 'retirar') return p.codigo === 410 && !p.destino ? '' : `${id}: propuesta de retirada = 410 sin destino.`;
