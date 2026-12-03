@@ -29,6 +29,9 @@ export function resolveRedirect(url: URL, env: Env, rows = approved): RedirectRe
   return null;
 }
 
+/** Respuesta 301 única del Worker (la usan local-gate.ts y middleware.ts). */
+export const permanentRedirect = (location: string) => new Response(null, { status: 301, headers: { Location: location, 'Cache-Control': 'public, max-age=3600' } });
+
 /** X-Robots-Tag por entorno (el HTML lleva además su <meta robots> desde lib/seo.ts). */
 export function robotsHeader(env: Env, pathname: string): string | null {
   if (env !== 'production') return 'noindex, nofollow';
