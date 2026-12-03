@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { buildSeo, jsonLdScript, llmsTxt, normalizePath, organization, PAGES, robotsTxt, rssXml, sitemapXml, staticSitemapPaths } from '../src/lib/seo';
-import { buildApproved, resolveRedirect, robotsHeader, urlMapRows, type UrlMapRow } from '../src/lib/redirects';
+import { buildApproved, resolveRedirect, robotsHeader, urlMapPatterns, urlMapRows, type UrlMapRow } from '../src/lib/redirects';
 import { blogUpdatedAt } from '../src/lib/blog';
 
 const local = 'http://localhost:4460';
@@ -51,14 +51,21 @@ test('la ficha SEO del CMS sustituye al default y no duplica la marca', () => {
   assert.equal(seo.title, 'Directo Producciones: servicios');
   assert.equal(seo.description, 'Descripción editada.');
 });
-test('JSON-LD: Organization solo con hechos aprobados (redes y localidad de la sede sí; sin teléfono/correo/calle mientras no estén aprobados)', () => {
+test('JSON-LD: Organization solo con hechos aprobados (redes, localidad de la sede, teléfono y correo aprobados en 3A; sin calle ni LocalBusiness)', () => {
   const home = page('production', '/');
   assert.deepEqual(home.jsonLd.map(d => (d as { '@type': string })['@type']), ['Organization', 'WebSite']);
   const org = organization('https://directoproducciones.com');
   assert.equal(org.name, 'Directo Producciones');
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/directoproducciones/', 'https://www.facebook.com/directoproducciones/', 'https://twitter.com/directoprodu']);
   assert.deepEqual(org.address, { '@type': 'PostalAddress', addressLocality: 'Sevilla', addressCountry: 'ES' });
-  for (const key of ['telephone', 'email', 'contactPoint', 'aggregateRating'] as const) assert.ok(!(key in org), key);
+  assert.equal(org.telephone, '+34679729727');
+  assert.equal(org.email, 'info@directoproducciones.com');
+  assert.deepEqual(org.contactPoint, { '@type': 'ContactPoint', contactType: 'customer service', areaServed: 'ES', availableLanguage: 'es', telephone: '+34679729727', email: 'info@directoproducciones.com' });
+  // Sin hecho aprobado de dirección postal («Avda. Finlandia, 1, Oficina 16») no se publica calle ni LocalBusiness.
+  assert.ok(!JSON.stringify(home.jsonLd).includes('LocalBusiness') && !JSON.stringify(home.jsonLd).includes('streetAddress') && !JSON.stringify(home.jsonLd).includes('Finlandia'));
+  assert.ok(!('aggregateRating' in org));
+  // El hecho de WhatsApp secundario no se filtra al JSON-LD.
+  assert.ok(!JSON.stringify(org).includes('651341384'));
 });
 test('JSON-LD: breadcrumb en interiores y BlogPosting con fechas reales; sin FAQPage ni reseñas', () => {
   const inner = page('production', '/clientes/').jsonLd[0] as { itemListElement: { position: number; item: string }[] };
@@ -118,14 +125,21 @@ test('normalizePath', () => {
 
 // ---- redirecciones ----
 const approvedRows = (rows: Partial<UrlMapRow>[]) => new Map(rows.map(r => [normalizePath(r.path!), r as UrlMapRow]));
-test('mapa real: nada se redirige mientras no haya filas aprobadas, solo www→apex en producción', () => {
-  assert.equal(resolveRedirect(new URL('https://directoproducciones.com/carrito/'), 'production'), null);
-  assert.equal(resolveRedirect(new URL('https://www.directoproducciones.com/carrito/'), 'production')?.status, 301);
-  assert.deepEqual(resolveRedirect(new URL('https://www.directoproducciones.com/quienes-somos/?a=1'), 'production'),
-    { status: 301, location: 'https://directoproducciones.com/quienes-somos/?a=1' });
-  assert.equal(resolveRedirect(new URL('http://localhost:4460/'), 'local'), null);
-  assert.equal(resolveRedirect(new URL('https://www.directoproducciones.com/'), 'preview'), null);
-  assert.equal(urlMapRows.filter(r => r.aprobado_por).length, 0);
+test('mapa real: las 55 aprobadas (decisión 1A) redirigen o retiran en producción; las rutas conservadas solo normalizan www→apex', () => {
+  const go = (u: string, env: 'production' | 'local' | 'preview' = 'production') => resolveRedirect(new URL(u), env);
+  assert.deepEqual(go('https://directoproducciones.com/carrito/'), { status: 410 });
+  assert.deepEqual(go('https://directoproducciones.com/galeria/'), { status: 301, location: 'https://directoproducciones.com/portfolio/' });
+  assert.deepEqual(go('https://www.directoproducciones.com/2019/07/24/macarena-television-online-streaming/'),
+    { status: 301, location: 'https://directoproducciones.com/blog/streaming-hermandades-sevilla/' });
+  assert.deepEqual(go('https://directoproducciones.com/feed/'), { status: 301, location: 'https://directoproducciones.com/rss.xml' });
+  assert.equal(go('https://directoproducciones.com/quienes-somos/'), null);
+  assert.deepEqual(go('https://www.directoproducciones.com/quienes-somos/?a=1'), { status: 301, location: 'https://directoproducciones.com/quienes-somos/?a=1' });
+  assert.equal(go('https://directoproducciones.com/wp-content/uploads/2019/07/a.jpg'), null);
+  assert.equal(go('http://localhost:4460/carrito/', 'local'), null);
+  assert.equal(go('https://www.directoproducciones.com/carrito/', 'preview'), null);
+  const approved = [...urlMapRows, ...urlMapPatterns].filter(r => r.aprobado_por);
+  assert.equal(approved.length, 55);
+  assert.ok(approved.every(r => r.aprobado_por === 'Jesús De Dios Sánchez' && r.aprobado_el === '2026-12-04'));
 });
 test('fila aprobada: un solo salto al destino final, 410 para retiradas, también desde www', () => {
   const rows = approvedRows([{ path: '/politica-de-cookies/', accion: 'redirigir', destino: '/cookies/' }, { path: '/shop/', accion: 'retirar' }]);
@@ -186,15 +200,18 @@ test('RSS: URLs canónicas del apex, fechas RFC 822, texto escapado y sin cuerpo
   assert.match(feed, /<atom:link href="https:\/\/directoproducciones\.com\/rss\.xml"/);
   assert.doesNotMatch(feed, /localhost/);
 });
-test('mapa de URLs: las 53 filas sin resolver llevan propuesta, ninguna aprobada ni aplicada; patrones propuestos aparte', () => {
-  const map = JSON.parse(readFileSync('config/url-map.json', 'utf8')) as { rows: (UrlMapRow & { propuesta?: object })[]; patrones: { path: string; aprobado_por?: string }[] };
+test('mapa de URLs: las 53 filas sin conservar y los 2 patrones técnicos están aprobados (1A) con destinos y códigos propuestos; /wp-content/uploads/ sigue sin regla', () => {
+  const map = JSON.parse(readFileSync('config/url-map.json', 'utf8')) as { rows: (UrlMapRow & { propuesta?: object; evidencia?: string })[]; patrones: (UrlMapRow & { evidencia?: string })[] };
   const open = map.rows.filter(r => r.accion !== 'conservar-ruta');
   assert.equal(open.length, 53);
-  assert.ok(open.every(r => r.accion !== 'pendiente' || r.propuesta));
+  assert.ok(open.every(r => (r.accion === 'redirigir' || r.accion === 'retirar') && r.estado === 'decidida' && !r.propuesta));
+  assert.ok(open.every(r => r.aprobado_por === 'Jesús De Dios Sánchez' && r.aprobado_el === '2026-12-04' && r.evidencia === 'Decisión 1A del propietario (04-12-2026)'));
+  assert.equal(open.filter(r => r.codigo === 301).length, 32);
+  assert.equal(open.filter(r => r.codigo === 410).length, 21);
   assert.deepEqual(map.patrones.map(p => p.path), ['/feed/', '/sitemap_index.xml', '/wp-content/uploads/']);
-  assert.ok(map.patrones.every(p => !p.aprobado_por));
-  assert.equal(resolveRedirect(new URL('https://directoproducciones.com/galeria/'), 'production'), null);
-  assert.equal(resolveRedirect(new URL('https://directoproducciones.com/feed/'), 'production'), null);
+  assert.deepEqual(map.patrones.filter(p => p.aprobado_por).map(p => [p.path, p.destino, p.codigo]), [['/feed/', '/rss.xml', 301], ['/sitemap_index.xml', '/sitemap.xml', 301]]);
+  assert.ok(map.patrones.filter(p => p.aprobado_por).every(p => p.aprobado_el === '2026-12-04' && p.evidencia === 'Decisión 1A del propietario (04-12-2026)'));
+  assert.equal(map.patrones[2].aprobado_por, undefined);
 });
 test('local-gate deja pasar /rss.xml (no lo bloquea la regex de feeds)', () => {
   const src = readFileSync('src/cms/local-gate.ts', 'utf8');

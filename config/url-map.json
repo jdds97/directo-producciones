@@ -16,429 +16,351 @@
    "path": "/2019/07/17/directo-producciones-llevara-la-comunicacion-del-campeon-espanol-guillermo-flores-objetivotokio2020/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/07/24/macarena-television-online-streaming/",
    "path": "/2019/07/24/macarena-television-online-streaming/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-hermandades-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Retransmisión de la Macarena: mismo tema que el artículo nuevo sobre streaming para hermandades.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-hermandades-sevilla/",
+   "codigo": 301,
+   "nota": "Retransmisión de la Macarena: mismo tema que el artículo nuevo sobre streaming para hermandades. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/04/gestion-de-marketing-en-redes-sociales-del-tenista-javier-barranco-cosano/",
    "path": "/2019/09/04/gestion-de-marketing-en-redes-sociales-del-tenista-javier-barranco-cosano/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/06/claves-para-hacer-marketing-en-el-sector-de-la-energia/",
    "path": "/2019/09/06/claves-para-hacer-marketing-en-el-sector-de-la-energia/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/09/streaming-ventajas-y-desventajas/",
    "path": "/2019/09/09/streaming-ventajas-y-desventajas/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Streaming en general (ventajas e inconvenientes): lo cubre la guía nueva de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Streaming en general (ventajas e inconvenientes): lo cubre la guía nueva de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/10/por-que-es-conveniente-tener-un-seguro-para-el-ordenador/",
    "path": "/2019/09/10/por-que-es-conveniente-tener-un-seguro-para-el-ordenador/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/17/por-que-las-comercializadoras-electricas-han-cambiado-de-nombre/",
    "path": "/2019/09/17/por-que-las-comercializadoras-electricas-han-cambiado-de-nombre/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/18/por-que-el-sector-de-la-energia-tiene-poca-cabida-en-la-television/",
    "path": "/2019/09/18/por-que-el-sector-de-la-energia-tiene-poca-cabida-en-la-television/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/23/descubre-esta-guia-para-registrar-un-dominio-paso-a-paso/",
    "path": "/2019/09/23/descubre-esta-guia-para-registrar-un-dominio-paso-a-paso/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/24/internet-uso-de-madrid-y-valencia/",
    "path": "/2019/09/24/internet-uso-de-madrid-y-valencia/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/25/david-soria-marca-personal-gestion-redes-sociales/",
    "path": "/2019/09/25/david-soria-marca-personal-gestion-redes-sociales/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/15/como-tramitar-un-alta-de-gas-natural-de-manera-online/",
    "path": "/2019/09/15/como-tramitar-un-alta-de-gas-natural-de-manera-online/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/09/30/nazareno-doshermanas-futbol-sala-en-directo-retransmision/",
    "path": "/2019/09/30/nazareno-doshermanas-futbol-sala-en-directo-retransmision/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Retransmisión de un evento deportivo: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Retransmisión de un evento deportivo: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/10/04/instagram-threads-como-funciona/",
    "path": "/2019/10/04/instagram-threads-como-funciona/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/10/13/uso-de-internet-en-castilla-la-mancha-y-cataluna-porcentajes-y-diferencias/",
    "path": "/2019/10/13/uso-de-internet-en-castilla-la-mancha-y-cataluna-porcentajes-y-diferencias/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/10/15/pena-lopez-gestion-marketing-comunicacion/",
    "path": "/2019/10/15/pena-lopez-gestion-marketing-comunicacion/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "retirar",
-    "codigo": 410,
-    "alternativa": "Si se decide conservar el contenido, 301 a la entrada migrada; nunca a Inicio.",
-    "razon": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "retirar",
+   "estado": "decidida",
+   "codigo": 410,
+   "nota": "Sin entrada equivalente en el blog nuevo (tema ajeno a los servicios actuales) y la entrada original está en la papelera. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2019/11/25/gran-poder-sevilla-streaming-television-online/",
    "path": "/2019/11/25/gran-poder-sevilla-streaming-television-online/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-hermandades-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Retransmisión del Gran Poder: mismo tema que el artículo nuevo sobre streaming para hermandades.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-hermandades-sevilla/",
+   "codigo": 301,
+   "nota": "Retransmisión del Gran Poder: mismo tema que el artículo nuevo sobre streaming para hermandades. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2020/01/28/fitur-2020-retransmision-streaming/",
    "path": "/2020/01/28/fitur-2020-retransmision-streaming/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Retransmisión en streaming de FITUR: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Retransmisión en streaming de FITUR: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2020/02/07/en-directo-concierto-de-las-cigarreras-en-la-basilica-del-cachorro/",
    "path": "/2020/02/07/en-directo-concierto-de-las-cigarreras-en-la-basilica-del-cachorro/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Concierto retransmitido en directo: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Concierto retransmitido en directo: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2020/02/08/directo-producciones-emite-el-espectaculo-sonando-a-sevilla-desde-1980-organizado-por-virgen-de-los-reyes/",
    "path": "/2020/02/08/directo-producciones-emite-el-espectaculo-sonando-a-sevilla-desde-1980-organizado-por-virgen-de-los-reyes/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Espectáculo emitido en directo: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Espectáculo emitido en directo: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2020/02/22/scientiffic-nutrition-streaming-real-betis/",
    "path": "/2020/02/22/scientiffic-nutrition-streaming-real-betis/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Streaming de un evento deportivo: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Streaming de un evento deportivo: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2020/02/28/sentencia-via-crucis-retransmision-directo-producciones/",
    "path": "/2020/02/28/sentencia-via-crucis-retransmision-directo-producciones/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-hermandades-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Retransmisión de un vía crucis: mismo tema que el artículo nuevo sobre streaming para hermandades.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-hermandades-sevilla/",
+   "codigo": 301,
+   "nota": "Retransmisión de un vía crucis: mismo tema que el artículo nuevo sobre streaming para hermandades. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2020/03/18/esperanza-macarena-television-streaming-sevilla/",
    "path": "/2020/03/18/esperanza-macarena-television-streaming-sevilla/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-hermandades-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Retransmisión de la Esperanza Macarena: mismo tema que el artículo nuevo sobre streaming para hermandades.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-hermandades-sevilla/",
+   "codigo": 301,
+   "nota": "Retransmisión de la Esperanza Macarena: mismo tema que el artículo nuevo sobre streaming para hermandades. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2021/09/16/xerez-cd-modelo-streaming-television/",
    "path": "/2021/09/16/xerez-cd-modelo-streaming-television/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Streaming de partidos de un club: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Streaming de partidos de un club: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2022/10/24/club-atletico-central-television-exito-streaming/",
    "path": "/2022/10/24/club-atletico-central-television-exito-streaming/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/streaming-eventos-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Streaming de partidos de un club: tema cubierto por la guía de streaming de eventos.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/streaming-eventos-sevilla/",
+   "codigo": 301,
+   "nota": "Streaming de partidos de un club: tema cubierto por la guía de streaming de eventos. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/2022/11/24/directo-producciones-se-estrena-en-television-101tv-sevilla/",
    "path": "/2022/11/24/directo-producciones-se-estrena-en-television-101tv-sevilla/",
    "tipo": "entrada",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de si la entrada se migra a /blog/{slug}/ (migración WXR pendiente, medios sujetos a permisos).",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/realizacion-multicamara-sevilla/",
-    "alternativa": "Si no se aprueba: 410; nunca a Inicio.",
-    "razon": "Producción de televisión propia: lo más cercano es el artículo nuevo de producción para televisión y realización multicámara; equivalencia aproximada.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/realizacion-multicamara-sevilla/",
+   "codigo": 301,
+   "nota": "Producción de televisión propia: lo más cercano es el artículo nuevo de producción para televisión y realización multicámara; equivalencia aproximada. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/",
@@ -464,42 +386,41 @@
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
    "accion": "redirigir",
-   "estado": "propuesta",
+   "estado": "decidida",
    "destino": "/portfolio/",
    "codigo": 301,
-   "nota": "Misma función que la página nueva; propuesta sin aprobar."
+   "nota": "Misma función que la página nueva; propuesta sin aprobar. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/inicio/",
    "path": "/inicio/",
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "Sin equivalente decidido en el sitio nuevo; contenido por adaptar (D-45). Destino pendiente de aprobación por URL.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/",
-    "razon": "Alias de Inicio: no es «todo a Inicio» sino una única URL equivalente (hay que permitir ese destino al aprobarla).",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/",
+   "codigo": 301,
+   "nota": "Alias de Inicio: no es «todo a Inicio» sino una única URL equivalente (hay que permitir ese destino al aprobarla). Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/galeria/",
    "path": "/galeria/",
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "Sin equivalente decidido en el sitio nuevo; contenido por adaptar (D-45). Destino pendiente de aprobación por URL.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/portfolio/",
-    "razon": "La galería de WordPress es el equivalente funcional del portfolio.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/portfolio/",
+   "codigo": 301,
+   "nota": "La galería de WordPress es el equivalente funcional del portfolio. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/quienes-somos/",
@@ -524,32 +445,28 @@
    "path": "/guillermo-flores-juegos-olimpicos-tokio-2020/",
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "Sin equivalente decidido en el sitio nuevo; contenido por adaptar (D-45). Destino pendiente de aprobación por URL.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/comunicacion-marketing/",
-    "razon": "Landing de un caso de comunicación deportiva; sin página propia en el sitio nuevo. Revisar contenido antes de aprobar.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/comunicacion-marketing/",
+   "codigo": 301,
+   "nota": "Landing de un caso de comunicación deportiva; sin página propia en el sitio nuevo. Revisar contenido antes de aprobar. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/tu-boda-en-streaming/",
    "path": "/tu-boda-en-streaming/",
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "Sin equivalente decidido en el sitio nuevo; contenido por adaptar (D-45). Destino pendiente de aprobación por URL.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/streaming/",
-    "razon": "Landing del servicio de bodas en streaming; el servicio vive en Producción audiovisual. Revisar contenido antes de aprobar.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/streaming/",
+   "codigo": 301,
+   "nota": "Landing del servicio de bodas en streaming; el servicio vive en Producción audiovisual. Revisar contenido antes de aprobar. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/politica-de-cookies/",
@@ -557,10 +474,13 @@
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
    "accion": "redirigir",
-   "estado": "propuesta",
+   "estado": "decidida",
    "destino": "/cookies/",
    "codigo": 301,
-   "nota": "Misma función que la página nueva; propuesta sin aprobar."
+   "nota": "Misma función que la página nueva; propuesta sin aprobar. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/carrito/",
@@ -568,9 +488,12 @@
    "tipo": "pagina",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/aviso-legal/",
@@ -587,10 +510,13 @@
    "tipo": "pagina",
    "alcance": "conservar_adaptar_contenido",
    "accion": "redirigir",
-   "estado": "propuesta",
+   "estado": "decidida",
    "destino": "/privacidad/",
    "codigo": 301,
-   "nota": "Misma función que la página nueva; propuesta sin aprobar."
+   "nota": "Misma función que la página nueva; propuesta sin aprobar. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/shop/",
@@ -598,9 +524,12 @@
    "tipo": "producto_tienda",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/product/abono-general-cajasol-voley/",
@@ -608,9 +537,12 @@
    "tipo": "producto",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/product/abono-simpatizante-cajasol-voley/",
@@ -618,9 +550,12 @@
    "tipo": "producto",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/product/abono-cajasol-voley-junior/",
@@ -628,9 +563,12 @@
    "tipo": "producto",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/product/abono-cajasol-voley-colaborador-camiseta-entrenamiento/",
@@ -638,169 +576,152 @@
    "tipo": "producto",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/comunicacion/",
    "path": "/category/comunicacion/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/programa-tv/",
    "path": "/category/programa-tv/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/publicidad/",
    "path": "/category/publicidad/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/redes-sociales/",
    "path": "/category/redes-sociales/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/sin-categoria/",
    "path": "/category/sin-categoria/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/streaming/",
    "path": "/category/streaming/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/tag/barranco-cosano/",
    "path": "/tag/barranco-cosano/",
    "tipo": "etiqueta",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/tag/gran-poder/",
    "path": "/tag/gran-poder/",
    "tipo": "etiqueta",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/tag/instagram/",
    "path": "/tag/instagram/",
    "tipo": "etiqueta",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/tag/redes-sociales/",
    "path": "/tag/redes-sociales/",
    "tipo": "etiqueta",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/product-category/abonos-cajasol-voley/",
@@ -808,41 +729,40 @@
    "tipo": "categoria_producto",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/author/directo-admin/",
    "path": "/author/directo-admin/",
    "tipo": "autor",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Archivo de autor sin equivalente; el blog es el destino estable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Archivo de autor sin equivalente; el blog es el destino estable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/category/videoclip/",
    "path": "/category/videoclip/",
    "tipo": "categoria",
    "alcance": "conservar_adaptar_contenido",
-   "accion": "pendiente",
-   "estado": "pendiente",
-   "nota": "El destino depende de las taxonomías/autores que cree la migración; sin ellas no hay equivalente.",
-   "propuesta": {
-    "accion": "redirigir",
-    "codigo": 301,
-    "destino": "/blog/",
-    "razon": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable.",
-    "estado": "propuesta, sin aprobar"
-   }
+   "accion": "redirigir",
+   "estado": "decidida",
+   "destino": "/blog/",
+   "codigo": 301,
+   "nota": "Las categorías y etiquetas son filtros internos de /blog/ (archivos con noindex); el índice del blog es el destino indexable. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "url": "https://www.directoproducciones.com/product-category/uncategorized/",
@@ -850,9 +770,12 @@
    "tipo": "categoria_producto",
    "alcance": "excluir_migracion",
    "accion": "retirar",
-   "estado": "propuesta",
+   "estado": "decidida",
    "codigo": 410,
-   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Código 410 propuesto; falta aprobación por URL (M6.02)."
+   "nota": "D-45 excluye abonos, tienda, carrito y categorías de producto. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   }
  ],
  "patrones": [
@@ -860,19 +783,25 @@
    "path": "/feed/",
    "tipo": "feed",
    "accion": "redirigir",
-   "estado": "propuesta",
+   "estado": "decidida",
    "destino": "/rss.xml",
    "codigo": 301,
-   "nota": "El feed principal de WordPress existe (200); el sitio nuevo publica el RSS del blog en /rss.xml. Propuesta sin aprobar."
+   "nota": "El feed principal de WordPress existe (200); el sitio nuevo publica el RSS del blog en /rss.xml. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "path": "/sitemap_index.xml",
    "tipo": "sitemap",
    "accion": "redirigir",
-   "estado": "propuesta",
+   "estado": "decidida",
    "destino": "/sitemap.xml",
    "codigo": 301,
-   "nota": "Sitemap Yoast vigente en el WordPress actual (con 7 hijos: post-sitemap.xml, page-sitemap.xml, etc.). Se propone 301 al nuevo sitemap; los hijos quedan en 404 y se retiran en Search Console. Propuesta sin aprobar."
+   "nota": "Sitemap Yoast vigente en el WordPress actual (con 7 hijos: post-sitemap.xml, page-sitemap.xml, etc.). Se propone 301 al nuevo sitemap; los hijos quedan en 404 y se retiran en Search Console. Aprobada por el propietario (decisión 1A, 04-12-2026).",
+   "aprobado_por": "Jesús De Dios Sánchez",
+   "aprobado_el": "2026-12-04",
+   "evidencia": "Decisión 1A del propietario (04-12-2026)"
   },
   {
    "path": "/wp-content/uploads/",
