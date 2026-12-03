@@ -1395,11 +1395,11 @@
         "status": "draft",
         "data": {
           "name": "Curro de Dios",
-          "role": "Jefe técnico",
+          "role": "Jefe de producción",
           "photo_state": "con_foto",
           "photo_ref": "equipo/perfiles/curro",
           "photo_alt": "Curro de Dios",
-          "photo_alt_home": "Curro de Dios, jefe técnico de Directo Producciones",
+          "photo_alt_home": "Curro de Dios, jefe de producción de Directo Producciones",
           "show_home": true,
           "home_sort": 20,
           "sort": 50,

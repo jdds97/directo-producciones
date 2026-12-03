@@ -67,7 +67,7 @@ export const teamSeeds = [
   { slug: 'antonio-de-los-reyes', name: 'Antonio de los Reyes', role: 'Editor y realizador', photo_state: 'con_foto', photo_ref: `${P}antonio-de-los-reyes`, photo_alt: 'Antonio de los Reyes', show_home: false, sort: 20 },
   { slug: 'david-berdugo', name: 'David Berdugo', role: 'Operador de cámara', photo_state: 'con_foto', photo_ref: `${P}david-berdugo`, photo_alt: 'David Berdugo', show_home: false, sort: 30 },
   { slug: 'lucia-sanchez', name: 'Lucía Sánchez', role: 'Operadora de cámara', photo_state: 'con_foto', photo_ref: `${P}lucia-sanchez-maquillaje`, photo_alt: 'Lucía Sánchez', show_home: false, sort: 40 },
-  { slug: 'curro', name: 'Curro de Dios', role: 'Jefe técnico', photo_state: 'con_foto', photo_ref: `${P}curro`, photo_alt: 'Curro de Dios', photo_alt_home: 'Curro de Dios, jefe técnico de Directo Producciones', show_home: true, home_sort: 20, sort: 50 },
+  { slug: 'curro', name: 'Curro de Dios', role: 'Jefe de producción', photo_state: 'con_foto', photo_ref: `${P}curro`, photo_alt: 'Curro de Dios', photo_alt_home: 'Curro de Dios, jefe de producción de Directo Producciones', show_home: true, home_sort: 20, sort: 50 },
   { slug: 'juan-gomez', name: 'Juan Gómez', role: 'Operador de cámara', photo_state: 'con_foto', photo_ref: `${P}juan-camara`, photo_alt: 'Juan Gómez', show_home: false, sort: 60 },
   { slug: 'jesus-ruiz', name: 'Jesús Ruiz', role: 'Fotógrafo', photo_state: 'con_foto', photo_ref: `${P}jesus-ruiz`, photo_alt: 'Jesús Ruiz', show_home: false, sort: 70 },
   { slug: 'gonzalo-sanchez', name: 'Gonzalo Sánchez', role: 'Marketing', photo_state: 'con_foto', photo_ref: `${P}gonzalo-sanchez-provisional`, photo_alt: 'Gonzalo Sánchez', show_home: false, sort: 80 },
