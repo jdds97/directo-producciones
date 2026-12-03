@@ -2,6 +2,11 @@
 
 Reproducción responsive del diseño M4 en Astro 7, con TypeScript y el blog real de EmDash 1.1.0. La versión de revisión está limitada a loopback y no activa analítica. Hay además una preview protegida por Cloudflare Access en `workers.dev` (`noindex`) y un perfil de producción preparado que responde 503 hasta el lanzamiento (ver «Preview, producción y corte»). El formulario de contacto envía la consulta por POST a `/api/contacto`, que la dirige por correo a `info@directoproducciones.com` mediante Cloudflare Email Sending (binding `send_email` del Worker); en local y en la preview el envío es una simulación sin entrega real. Ver `OPERACION-INFRA.md`.
 
+## Documentación
+
+- [`GUIA-EDITORES.md`](GUIA-EDITORES.md): guía para el equipo que edita la web desde el panel (acceso, roles, blog, páginas, medios, bloqueos y caché).
+- [`docs-cliente/aprobacion-redirecciones.md`](docs-cliente/aprobacion-redirecciones.md): hoja para que el cliente apruebe las redirecciones de las URLs antiguas.
+
 ## Dos worktrees de trabajo
 
 M3 conserva contenido y estructura editorial; M4 conserva componentes, estilos, movimiento y preparación de medios. Ambos parten de la misma base Astro. Los cambios se revisan por página y sección; no se fusionan en `main` ni se publican sin autorización.
