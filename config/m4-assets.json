@@ -219,10 +219,6 @@
   "/assets/m4/equipo/perfiles/david-berdugo-280.webp": "eeefc746182ba135223e7f313b3b9c6acc97e0f5bd4b20075ce7982397190a3d",
   "/assets/m4/equipo/perfiles/david-berdugo-560.webp": "389b49f9ffe58b2faed3a4a4fa640649d1c7cf3ca456c433ae5ac033f78d8300",
   "/assets/m4/equipo/perfiles/david-berdugo-840.webp": "b0601af83c3fbe2fd3ce1f651eeb50fe400b738c9412dd44a8eb35badf5ad164",
-  "/assets/m4/equipo/perfiles/gonzalo-sanchez-provisional.png": "c15df76dde258818eeecc333a00ca2afea64bf290aae6a099bfa5cb9fc5b74c0",
-  "/assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-280.webp": "9f3e7848e290643376e2fa0ae483eee38eefe86745d2966fee183e057b2a8489",
-  "/assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-560.webp": "6f48c887469b1d731e5b7a2b737ca86c1fdc44aa1e4039bc36afecc990a81c99",
-  "/assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-840.webp": "523188f2f6c862f5912c36b8be28f25fd38e1d5a5b0aff1d57fff825df96a3ca",
   "/assets/m4/coberturas/entrada-hd-desktop-h264.mp4": "3f5ca0f7a598260840fd2db41400b155e1143c75845af49b045baf6a728b66a8",
   "/assets/m4/coberturas/entrada-hd-desktop-av1.mp4": "82045f4c954d9d681ec54c4048ccf710dc84496bbb77eea8c105fb11bcf85636",
   "/assets/m4/coberturas/entrada-hd-mobile-h264.mp4": "9b86ff50ee8b5746a42766f92b8acb6c16740a4d8494006d7486e84cee0c3f11",
@@ -230,5 +226,9 @@
   "/assets/m4/coberturas/portfolio-reel-2026-h264.mp4": "e4e0d3e44605db9fe6498757e449e9922d3265e51c15857030ea46b41f5b4571",
   "/assets/m4/coberturas/portfolio-reel-2026-av1.mp4": "4891b18e16881219f7d47add5ea6a09dbaf254e8ec399099db27f2e73ebd6a4d",
   "/assets/m4/coberturas/portfolio-reel-2026-mobile-h264.mp4": "29114b086385d0bd368263579fabc6eb8d772afb6e8c52fec5a6c6aa7f71c861",
-  "/assets/m4/coberturas/portfolio-reel-2026-mobile-av1.mp4": "41e86643e11679d82a93632e268adb231fde73368c8de44c5ad803a01354caf6"
+  "/assets/m4/coberturas/portfolio-reel-2026-mobile-av1.mp4": "41e86643e11679d82a93632e268adb231fde73368c8de44c5ad803a01354caf6",
+  "/assets/m4/equipo/perfiles/gonzalo-sanchez-2026-280.webp": "c17f7beb774e54b6e2f38d331f921780edeeb9135a109dd98f93e4d5605d2d6b",
+  "/assets/m4/equipo/perfiles/gonzalo-sanchez-2026-560.webp": "0843e85c1a1600b7e49feacb1358de9e7ba972580971d7a33529ccbf4e76aa4b",
+  "/assets/m4/equipo/perfiles/gonzalo-sanchez-2026-840.webp": "837fb0ba2ab10a85339c91cc84d3584f3a49f76fe2d5d47bdbd91d6dde88e799",
+  "/assets/m4/equipo/perfiles/gonzalo-sanchez-2026.png": "18e30fd724327fbfd31b4a82320bde8c4e5b075ee4281a1624fd150e01346bc2"
 }

@@ -5,7 +5,7 @@
 // segunda comprobación frente a la de scripts/content-gate.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { collections, lists } from '../src/cms/contract.ts';
 import { mediaRegistry, videoRegistry, type MediaEntry } from '../src/lib/media-registry.ts';
 import { m4PortfolioProjects } from '../src/lib/m4-portfolio-projects.ts';
@@ -70,4 +70,15 @@ test('falla si se quita del registro (copia en memoria) una clave que usa la sem
   assert.ok(missing(refs, withoutPiece).some(line => line.includes(`«${piece}»`)), 'quitar una pieza del portfolio debe detectarse');
   // El registro real no se ha tocado.
   assert.deepEqual(missing(refs, real), []);
+});
+
+test('Gonzalo Sánchez usa su retrato real: clave sin «provisional» y los archivos del srcset existen en public/', () => {
+  const gonzalo = drafts.content.team.find(entry => entry.slug === 'gonzalo-sanchez')!;
+  assert.equal(gonzalo.data.photo_ref, 'equipo/perfiles/gonzalo-sanchez');
+  assert.equal(gonzalo.data.photo_alt, 'Gonzalo Sánchez');
+  assert.deepEqual(Object.keys(mediaRegistry).filter(key => key.includes('provisional')), []);
+  const entry = mediaRegistry['equipo/perfiles/gonzalo-sanchez'];
+  const files = [entry.src, ...entry.srcset!.split(',').map(part => part.trim().split(' ')[0])];
+  assert.ok(files.every(file => file.includes('gonzalo-sanchez-2026-')), files.join(', '));
+  for (const file of files) assert.ok(existsSync(`public${file}`), `falta public${file}`);
 });
