@@ -1,4 +1,16 @@
 import { afterLoadIdle, saveData } from './data-saver';
+
+// Vídeos de portada: «-h264.mp4» tiene un gemelo «-av1.mp4» (mismos fotogramas, ~⅓ del peso). Se pide el AV1 solo si el
+// navegador lo decodifica y, si falla, se vuelve al H.264. Sin datos (ahorro de datos o conexión 2g/3g) no se descarga nada
+// hasta que alguien pulse reproducir. (Duplicado en portfolio-experience.ts: data-saver.ts queda fuera del encargo.)
+const AV1_TYPE = 'video/mp4; codecs="av01.0.08M.08"';
+const lowData = (): boolean =>
+  saveData() || /^(slow-2g|2g|3g)$/.test((navigator as Navigator & { connection?: { effectiveType?: string } }).connection?.effectiveType ?? '');
+let av1Playable: boolean | undefined;
+const av1Twin = (src: string): string => {
+  av1Playable ??= document.createElement('video').canPlayType(AV1_TYPE) !== '';
+  return av1Playable && src.endsWith('-h264.mp4') ? src.replace(/-h264\.mp4$/, '-av1.mp4') : src;
+};
 const easing = 'cubic-bezier(.2,.8,.2,1)';
 const hiddenOffset = 54;
 
@@ -101,6 +113,7 @@ function initPortfolioHero(root: HTMLElement, reduced: MediaQueryList, signal: A
   let intent: boolean | null = null;
   let assignedSource = '';
   let request = 0;
+  let av1Failed = false;
   video.muted = true;
   video.defaultMuted = true;
 
@@ -113,13 +126,14 @@ function initPortfolioHero(root: HTMLElement, reduced: MediaQueryList, signal: A
   const sync = () => {
     const version = ++request;
     const source = mobile.matches ? video.dataset.portfolioMobileSrc : desktopSource;
-    if (!(intent ?? !(reduced.matches || saveData())) || !visible || document.hidden || !source || (!mediaReady && intent === null)) {
+    if (!(intent ?? !(reduced.matches || lowData())) || !visible || document.hidden || !source || (!mediaReady && intent === null)) {
       video.pause();
       return;
     }
-    if (assignedSource !== source) {
-      assignedSource = source;
-      video.src = source;
+    const wanted = av1Failed ? source : av1Twin(source);
+    if (assignedSource !== wanted) {
+      assignedSource = wanted;
+      video.src = wanted;
     }
     void video.play().catch((error: unknown) => {
       if (version !== request || signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return;
@@ -140,6 +154,14 @@ function initPortfolioHero(root: HTMLElement, reduced: MediaQueryList, signal: A
   video.addEventListener('playing', updateControl, { signal });
   video.addEventListener('pause', updateControl, { signal });
   video.addEventListener('error', () => {
+    if (assignedSource.endsWith('-av1.mp4') && !av1Failed) {
+      // El AV1 no se pudo reproducir: una vez, el H.264 de siempre.
+      av1Failed = true;
+      video.removeAttribute('src');
+      assignedSource = '';
+      sync();
+      return;
+    }
     intent = false;
     video.pause();
     video.removeAttribute('src');
