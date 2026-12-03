@@ -7,6 +7,8 @@
 // con la sesión de wrangler del propietario; deja en la carpeta las instrucciones de restauración (RESTAURAR.txt) y los sha256 (manifest.json):
 //   node scripts/cms-backup.mjs export --env preview|production --out <carpeta nueva fuera del repo>
 //   node scripts/cms-backup.mjs export --env local --out .wrangler/<carpeta>   (ensayo sin red contra .wrangler/state, el de `npm run dev`)
+// --only d1,inventory,media,kv limita las partes (por defecto d1,media,kv): `inventory` = MEDIA-INVENTARIO.json (clave, tamaño y hash de cada medio listo
+// de la tabla `media`, SIN descargar objetos) y es lo que usa la copia programada (.github/workflows/backup.yml: --only d1,inventory, cifrada con age).
 // Mientras dura `d1 export --remote` la D1 no atiende consultas: la copia de producción, en una franja de poco tráfico. La carpeta (0700,
 // archivos 0600) es material sensible entera: usuarios, credenciales y tokens del CMS, y datos personales en CONTACT_DB.
 import { DatabaseSync } from 'node:sqlite';
@@ -69,7 +71,9 @@ if (cmd === 'backup') {
 } else if (cmd === 'export') {
   const opt = (name) => { const i = process.argv.indexOf(name); return i > 2 ? process.argv[i + 1] : undefined; };
   const env = opt('--env'), out = resolve(opt('--out') ?? '.'), repo = resolve('.');
-  if (!['local', 'preview', 'production'].includes(env) || !opt('--out')) { console.error('uso: export --env preview|production|local --out <carpeta>'); process.exit(2); }
+  if (!['local', 'preview', 'production'].includes(env) || !opt('--out')) { console.error('uso: export --env preview|production|local --out <carpeta> [--only d1,inventory,media,kv]'); process.exit(2); }
+  const only = new Set((opt('--only') ?? 'd1,media,kv').split(','));
+  if (only.size === 0 || [...only].some(p => !['d1', 'inventory', 'media', 'kv'].includes(p))) { console.error('--only: partes admitidas d1, inventory, media y kv (separadas por comas)'); process.exit(2); }
   // CONTACT_DB lleva datos personales: nunca dentro del repositorio salvo bajo .wrangler/ (ignorado).
   if (`${out}/`.startsWith(`${repo}/`) && !`${out}/`.startsWith(`${repo}/.wrangler/`)) throw new Error('--out: fuera del repositorio o bajo .wrangler/');
   if (existsSync(out) && readdirSync(out).length) throw new Error(`--out no está vacía: ${out}`);
@@ -83,7 +87,8 @@ if (cmd === 'backup') {
   const save = (name, data) => { writeFileSync(join(out, name), data, { mode: 0o600 }); files[name] = sha(readFileSync(join(out, name))); };
   // Tablas efímeras (sesiones, retos y enlaces de acceso, contadores): solo su esquema; no se copian identificadores de sesión en claro.
   const ephemeral = new Set(['dp_astro_sessions', 'auth_challenges', 'auth_tokens', '_emdash_rate_limits']);
-  for (const { binding, database_name: name } of cfg.d1_databases ?? []) {
+  const databases = only.has('d1') ? cfg.d1_databases ?? [] : [];
+  for (const { binding, database_name: name } of databases) {
     const objects = json(wrangler('d1', 'execute', name, '--json', '--command', 'SELECT type, name, tbl_name, sql FROM sqlite_master'))[0].results;
     // D1 no exporta una base con tablas virtuales (el FTS5 del buscador de EmDash, que EmDash rehace en la primera búsqueda): se
     // exportan los datos de las demás tablas y el esquema sale de sqlite_master, en el orden que admite una base nueva: tablas →
@@ -102,7 +107,8 @@ if (cmd === 'backup') {
   const bucket = cfg.r2_buckets?.find(r => r.binding === 'MEDIA');
   const jurisdiction = bucket?.jurisdiction ? ['--jurisdiction', bucket.jurisdiction] : [];
   const media = [], mediaErrors = [];
-  if (bucket) {
+  const withMedia = Boolean(bucket) && only.has('media');
+  if (withMedia) {
     const cms = (cfg.d1_databases ?? []).find(d => d.binding === 'DB');
     const rows = json(wrangler('d1', 'execute', cms.database_name, '--json', '--command', "SELECT storage_key, mime_type, size, content_hash FROM media WHERE status = 'ready' ORDER BY storage_key"))[0].results;
     mkdirSync(join(out, 'MEDIA'), { mode: 0o700 });
@@ -120,9 +126,19 @@ if (cmd === 'backup') {
     });
     save('MEDIA.json', JSON.stringify({ bucket: bucket.bucket_name, jurisdiction: bucket.jurisdiction ?? null, objects: media }, null, 1));
   }
+  // Inventario (sin descargar): las claves, tamaños y hashes salen de la tabla `media` (wrangler no lista R2). Es lo que EmDash tiene registrado, no una
+  // lectura del bucket: un objeto que no esté en la tabla no aparece, y el hash es el content_hash de EmDash (sha1:…) tal como se guardó al subir.
+  let inventory = null;
+  if (only.has('inventory')) {
+    if (!bucket) throw new Error('--only inventory: el entorno no declara R2 MEDIA');
+    const cms = (cfg.d1_databases ?? []).find(d => d.binding === 'DB');
+    const rows = json(wrangler('d1', 'execute', cms.database_name, '--json', '--command', "SELECT storage_key, size, content_hash FROM media WHERE status = 'ready' ORDER BY storage_key"))[0].results;
+    inventory = rows.map(r => ({ key: r.storage_key, bytes: r.size ?? null, hash: r.content_hash ?? null }));
+    save('MEDIA-INVENTARIO.json', JSON.stringify({ at: new Date().toISOString(), bucket: bucket.bucket_name, jurisdiction: bucket.jurisdiction ?? null, source: 'tabla media de la D1 del CMS (wrangler no lista R2)', objects: inventory }, null, 1));
+  }
   // MEDIA_KV (mientras siga declarado) clave a clave, en el formato de `wrangler kv bulk put` (valor en base64 y metadatos), en archivos de
   // ≤ 50 MB (máx. 100 MB).
-  const hasKv = (cfg.kv_namespaces ?? []).some(k => k.binding === 'MEDIA_KV');
+  const hasKv = only.has('kv') && (cfg.kv_namespaces ?? []).some(k => k.binding === 'MEDIA_KV');
   const keys = hasKv ? json(wrangler('kv', 'key', 'list', '--binding', 'MEDIA_KV')) : [];
   const chunks = [[]];
   let size = 0;
@@ -135,18 +151,21 @@ if (cmd === 'backup') {
   const kvFiles = hasKv ? chunks.map((c, i) => { const f = `MEDIA_KV-${String(i + 1).padStart(3, '0')}.json`; save(f, JSON.stringify(c)); return f; }) : [];
   const q = (v) => `'${String(v).replace(/'/g, `'\\''`)}'`;
   const at = new Date().toISOString(), envFlag = env === 'local' ? '' : ` --env ${env}`;
-  writeFileSync(join(out, 'manifest.json'), JSON.stringify({ at, env, d1: (cfg.d1_databases ?? []).map(d => d.database_name), mediaR2: bucket ? { bucket: bucket.bucket_name, objects: media.length, bytes: media.reduce((n, m) => n + m.bytes, 0), errors: mediaErrors } : null, mediaKvKeys: hasKv ? keys.length : null, sha256: files }, null, 1), { mode: 0o600 });
+  writeFileSync(join(out, 'manifest.json'), JSON.stringify({ at, env, d1: databases.map(d => d.database_name), ...(opt('--only') ? { parts: [...only] } : {}), mediaR2: withMedia ? { bucket: bucket.bucket_name, objects: media.length, bytes: media.reduce((n, m) => n + m.bytes, 0), errors: mediaErrors } : null, mediaKvKeys: hasKv ? keys.length : null, ...(inventory ? { mediaInventory: { bucket: bucket.bucket_name, objects: inventory.length } } : {}), sha256: files }, null, 1), { mode: 0o600 });
   writeFileSync(join(out, 'RESTAURAR.txt'), [
     `Copia ${env} del ${at}. Antes de restaurar, comprueba los sha256 de manifest.json (sha256sum <archivo>).`,
     'TODA esta carpeta es material sensible: guárdala cifrada y fuera de Cloudflare. DB.sql lleva usuarios, credenciales de acceso y',
     'tokens de API/OAuth del CMS (sin sesiones ni retos de acceso, que solo llevan esquema); CONTACT_DB, datos personales de consultas.',
-    'D1, volver atrás en la MISMA base (hasta 30 días): Time Travel, sin usar esta copia.',
-    ...(cfg.d1_databases ?? []).map(d => `  npx wrangler d1 time-travel restore ${d.database_name}${envFlag} --timestamp <ISO-8601>`),
-    'D1 desde esta copia: en una base NUEVA y vacía (el .sql crea las tablas; sobre una base con datos falla); después, apuntar su',
-    'database_id en wrangler.jsonc por pull request.',
-    ...(cfg.d1_databases ?? []).map(d => `  npx wrangler d1 execute <base-nueva>${envFlag} --remote --file ${d.binding}.sql`),
-    'El buscador del blog (FTS5) no se copia: EmDash lo reconstruye en la primera búsqueda.',
-    ...(bucket ? [
+    ...(only.has('d1') ? [
+      'D1, volver atrás en la MISMA base (hasta 30 días): Time Travel, sin usar esta copia.',
+      ...databases.map(d => `  npx wrangler d1 time-travel restore ${d.database_name}${envFlag} --timestamp <ISO-8601>`),
+      'D1 desde esta copia: en una base NUEVA y vacía (el .sql crea las tablas; sobre una base con datos falla); después, apuntar su',
+      'database_id en wrangler.jsonc por pull request.',
+      ...databases.map(d => `  npx wrangler d1 execute <base-nueva>${envFlag} --remote --file ${d.binding}.sql`),
+      'El buscador del blog (FTS5) no se copia: EmDash lo reconstruye en la primera búsqueda.',
+    ] : []),
+    ...(inventory ? ['MEDIA-INVENTARIO.json: lista de claves, tamaños y hashes de los medios registrados en la D1 (no contiene los objetos).'] : []),
+    ...(withMedia ? [
       `MEDIA (R2 ${bucket.bucket_name}${bucket.jurisdiction ? `, jurisdicción ${bucket.jurisdiction}` : ''}): misma clave y Content-Type, un comando por objeto (lista en MEDIA.json).`,
       'Se restauran en el bucket del entorno (o en uno nuevo con la misma jurisdicción, apuntado en wrangler.jsonc por pull request):',
       ...media.map(m => `  npx wrangler r2 object put ${q(`${bucket.bucket_name}/${m.key}`)} --file ${m.file} --content-type ${q(m.contentType)}${bucket.jurisdiction ? ` --jurisdiction ${bucket.jurisdiction}` : ''}${envFlag} --remote`),
@@ -156,6 +175,6 @@ if (cmd === 'backup') {
     'Ensayo sin red: los mismos comandos con el nombre de la base del entorno y --local --persist-to .wrangler/fase-restaurada-<fecha> en vez de --remote.',
     'CONTACT_DB contiene datos personales de consultas: bórrala según la retención (OPERACION-INFRA.md).',
   ].join('\n') + '\n', { mode: 0o600 });
-  console.log(`copia ${env} → ${out}: ${(cfg.d1_databases ?? []).length} bases D1, ${bucket ? `${media.length} objetos de R2 MEDIA` : 'sin R2 MEDIA'}, ${hasKv ? `${keys.length} claves de MEDIA_KV` : 'sin MEDIA_KV'}; ver RESTAURAR.txt`);
+  console.log(`copia ${env} → ${out}: ${databases.length} bases D1, ${withMedia ? `${media.length} objetos de R2 MEDIA` : inventory ? `inventario de ${inventory.length} medios de R2` : 'sin R2 MEDIA'}, ${hasKv ? `${keys.length} claves de MEDIA_KV` : 'sin MEDIA_KV'}; ver RESTAURAR.txt`);
   if (mediaErrors.length) { console.error('MEDIOS CON DIFERENCIAS (ver RESTAURAR.txt):', mediaErrors); process.exit(1); }
 } else { console.error('uso: backup|restore|verify|export'); process.exit(2); }

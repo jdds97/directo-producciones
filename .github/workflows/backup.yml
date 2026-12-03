@@ -1,0 +1,151 @@
+name: Backup
+# Copia diaria de las D1 de producción (DB y CONTACT_DB) y del inventario de medios de R2 a un bucket PRIVADO y separado
+# (directo-producciones-backups), CIFRADA con una clave pública age. PREPARADO, NO ACTIVADO: el bucket y la clave los crea el propietario
+# siguiendo OPERACION-EMDASH.md («Copia programada»); hasta entonces el job falla sin subir nada. Solo corre con la variable de repositorio
+# LAUNCH_ACTIVATED=true (o a mano).
+# El repositorio y los registros de CI son PÚBLICOS: sin artefactos, sin cachés de la copia, nada de contenido en el log (el volcado no se
+# imprime ni se redirige; sale cifrado hacia el bucket y el texto plano vive solo en el disco efímero del runner, que se borra).
+# Cifrado obligatorio: sin BACKUP_RECIPIENT válido (secreto o variable del entorno production) el job falla antes de exportar nada.
+on:
+  schedule:
+    # 03:17 UTC (04:17 o 05:17 en Madrid): poca actividad; `d1 export` deja la base sin atender consultas mientras dura.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backup-production
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  backup:
+    # Programado: solo con el lanzamiento activado. Manual: siempre (p. ej. la primera copia, antes de activar).
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.LAUNCH_ACTIVATED == 'true' }}
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    # Entorno de GitHub «production»: ramas de despliegue = solo main. Los secretos de Cloudflare son los del despliegue.
+    environment: production
+    env:
+      BACKUP_BUCKET: directo-producciones-backups
+      # El bucket se crea en la jurisdicción UE (lleva datos personales de CONTACT_DB), como el de medios.
+      BACKUP_JURISDICTION: eu
+      BACKUP_RETENTION_DAYS: '30'
+      # Archivos de cada copia (los que escribe `cms-backup export --only d1,inventory`); cada uno se sube como <nombre>.age.
+      BACKUP_FILES: DB.sql CONTACT_DB.sql manifest.json MEDIA-INVENTARIO.json
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+
+      # Falla con un mensaje claro si no hay clave pública. Nunca imprime su valor.
+      - name: Comprobar la clave pública de cifrado
+        id: recipient
+        env:
+          BACKUP_RECIPIENT: ${{ secrets.BACKUP_RECIPIENT || vars.BACKUP_RECIPIENT }}
+        run: |
+          if [ -z "${BACKUP_RECIPIENT:-}" ]; then
+            echo "::error::Falta BACKUP_RECIPIENT (clave publica age, como secreto o variable del entorno production). Sin ella no se hace ninguna copia: nada se sube sin cifrar. Ver OPERACION-EMDASH.md, Copia programada."
+            exit 1
+          fi
+          if ! [[ "$BACKUP_RECIPIENT" =~ ^age1[a-z0-9]{58}$ ]]; then
+            echo "::error::BACKUP_RECIPIENT no es una clave publica age (age1 y 58 caracteres). La clave privada nunca va en el repositorio ni en GitHub."
+            exit 1
+          fi
+
+      - name: Instalar age
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          age --version
+
+      # D1 (DB y CONTACT_DB) con `wrangler d1 export` a través de scripts/cms-backup.mjs (esquema + datos restaurables en una D1 nueva; sin sesiones
+      # ni tokens de acceso, que solo llevan esquema; las tablas virtuales del buscador se rehacen solas) + inventario de medios de R2.
+      # La salida del script son conteos, nunca contenido.
+      - name: Exportar las D1 y el inventario de medios
+        id: export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          umask 077
+          node scripts/cms-backup.mjs export --env production --only d1,inventory --out "$RUNNER_TEMP/backup-plain"
+
+      - name: Cifrar con age (el texto plano se borra)
+        id: encrypt
+        env:
+          BACKUP_RECIPIENT: ${{ secrets.BACKUP_RECIPIENT || vars.BACKUP_RECIPIENT }}
+        run: |
+          umask 077
+          plain="$RUNNER_TEMP/backup-plain"
+          enc="$RUNNER_TEMP/backup-enc"
+          cleanup() { rc=$?; rm -rf "$plain"; if [ "$rc" -ne 0 ]; then rm -rf "$enc"; fi; }
+          trap cleanup EXIT
+          mkdir -p "$enc"
+          for name in $BACKUP_FILES; do
+            if [ ! -f "$plain/$name" ]; then
+              echo "::error::Falta un archivo en la exportacion; no se cifra ni se sube nada."
+              exit 1
+            fi
+            age -r "$BACKUP_RECIPIENT" -o "$enc/$name.age" "$plain/$name"
+            if [ "$(head -c 21 "$enc/$name.age")" != "age-encryption.org/v1" ]; then
+              echo "::error::Un archivo no quedo cifrado con age; no se sube nada."
+              exit 1
+            fi
+          done
+
+      # Solo se suben los <nombre>.age de la lista, y solo si están todos y con cabecera age. Después se relee cada objeto y se compara.
+      - name: Subir al bucket privado
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          umask 077
+          enc="$RUNNER_TEMP/backup-enc"
+          check="$RUNNER_TEMP/backup-check"
+          day="$(date -u +%F)"
+          for name in $BACKUP_FILES; do
+            if [ ! -s "$enc/$name.age" ] || [ "$(head -c 21 "$enc/$name.age")" != "age-encryption.org/v1" ]; then
+              echo "::error::Falta una copia cifrada (o no tiene cabecera age); no se sube nada."
+              exit 1
+            fi
+          done
+          mkdir -p "$check"
+          for name in $BACKUP_FILES; do
+            key="d1/$day/$name.age"
+            npx wrangler r2 object put "$BACKUP_BUCKET/$key" --file "$enc/$name.age" --content-type application/octet-stream --jurisdiction "$BACKUP_JURISDICTION" --env production --remote
+            npx wrangler r2 object get "$BACKUP_BUCKET/$key" --file "$check/$name.age" --jurisdiction "$BACKUP_JURISDICTION" --env production --remote
+            if ! cmp -s "$enc/$name.age" "$check/$name.age"; then
+              echo "::error::Un objeto subido no coincide al releerlo."
+              exit 1
+            fi
+          done
+          rm -rf "$enc" "$check"
+
+      # Retención: `wrangler r2 object` no lista, así que se borran las claves deterministas de los días 31 a 37 anteriores (una semana de
+      # margen por si algún día no corrió). La regla de ciclo de vida del bucket (OPERACION-EMDASH.md) borra el resto a los 30 días.
+      # Un fallo al borrar avisa pero no invalida la copia ya subida.
+      - name: Borrar copias de más de 30 días
+        id: retention
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          failed=0
+          for offset in 1 2 3 4 5 6 7; do
+            day="$(date -u -d "$((BACKUP_RETENTION_DAYS + offset)) days ago" +%F)"
+            for name in $BACKUP_FILES; do
+              npx wrangler r2 object delete "$BACKUP_BUCKET/d1/$day/$name.age" --jurisdiction "$BACKUP_JURISDICTION" --env production --remote || failed=$((failed + 1))
+            done
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::warning::No se pudieron borrar $failed copias antiguas; revisalo (la copia de hoy ya esta subida)."
+          fi
