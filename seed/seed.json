@@ -6068,7 +6068,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 370
+            "maxLength": 640
           }
         },
         {
@@ -6086,7 +6086,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 910
+            "maxLength": 1080
           }
         },
         {
@@ -6104,7 +6104,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 1460
+            "maxLength": 1540
           }
         },
         {
@@ -6259,7 +6259,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 350
+            "maxLength": 590
           }
         },
         {
@@ -6313,7 +6313,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 960
+            "maxLength": 1150
           }
         }
       ]

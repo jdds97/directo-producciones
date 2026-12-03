@@ -250,9 +250,16 @@ test('contentErrors: «todo» en español es texto legítimo; TODO/PENDING en ma
   }
 });
 
-test('contentErrors: IMAG solo pasa referenciando el alcance de producción aprobado (service.production_scope)', () => {
+test('contentErrors: IMAG solo pasa referenciando el alcance de producción aprobado (service.production_scope_v2)', () => {
   const outOfScope = 'Servicio o garantía fuera del catálogo local autorizado.';
-  assert.ok(!contentErrors('Señal para pantallas IMAG', ['service.production_scope']).includes(outOfScope));
+  assert.ok(!contentErrors('Señal para pantallas IMAG', ['service.production_scope_v2']).includes(outOfScope));
   assert.ok(contentErrors('Señal para pantallas IMAG', []).includes(outOfScope));
   assert.ok(contentErrors('Señal para pantallas IMAG', ['service.production_scope_review']).includes(outOfScope));
+  assert.ok(contentErrors('Señal para pantallas IMAG', ['service.production_scope']).includes(outOfScope));
+});
+
+test('hechos: el alcance de producción vigente no menciona alquiler de material y el anterior queda retirado', () => {
+  assert.ok(!/alquiler/i.test(approvedFact('service.production_scope_v2')?.value ?? 'alquiler'));
+  assert.equal(approvedFact('service.production_scope'), undefined);
+  assert.equal(approvedFact('sla.budget_response')?.value.startsWith('24 horas'), true);
 });
