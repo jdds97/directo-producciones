@@ -145,7 +145,13 @@ jobs:
       # En modo cerrado: público en 503 y /_emdash/admin/ redirigido al login de Access.
       - name: Smoke
         if: ${{ inputs.action != 'rollback' }}
-        run: node scripts/smoke.mjs "${{ vars.PRODUCTION_URL }}" ${{ needs.mode.outputs.closed_deploy == 'true' && '--closed' || '' }}
+        # La versión nueva tarda unos segundos en propagarse por la red de Cloudflare: hasta 6 intentos separados 15 s.
+        run: |
+          for i in 1 2 3 4 5 6; do
+            node scripts/smoke.mjs "${{ vars.PRODUCTION_URL }}" ${{ needs.mode.outputs.closed_deploy == 'true' && '--closed' || '' }} && exit 0
+            echo "Smoke fallido (intento $i/6); reintento en 15 s"; sleep 15
+          done
+          exit 1
 
       - name: Rollback automático si el smoke falla
         if: ${{ failure() && steps.deploy.outcome == 'success' }}
