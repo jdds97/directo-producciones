@@ -100,7 +100,8 @@
     },
     "production": {
       "name": "directo-producciones",
-      // Sin `routes`: el dominio raíz se asocia como dominio personalizado en la fase cerrada previa al corte (todo en 503 salvo el panel)
+      // Ruta de zona del apex (registro A proxied en Cloudflare). En la fase cerrada todo responde 503 salvo el panel; en el corte se añade www.
+      "routes": [{ "pattern": "directoproducciones.com/*", "zone_name": "directoproducciones.com" }],
       // y www en el corte (RUNBOOK-LANZAMIENTO, OPERACION-EMDASH.md).
       "workers_dev": false,
       "preview_urls": false,
