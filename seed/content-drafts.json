@@ -1408,9 +1408,9 @@
         "slug": "proyecto-senal-semana-santa",
         "status": "draft",
         "data": {
-          "name": "Señal pull de la Semana Santa de Sevilla",
+          "name": "Señal pool de la Semana Santa de Sevilla",
           "context": "Consejo de Hermandades · Carrera Oficial",
-          "description": "Realización y producción de la señal pull de la Semana Santa de Sevilla para el Consejo de Hermandades y Cofradías. Tres puntos en directo multicámaras de la Carrera Oficial dándole servicio a las diferentes televisiones.",
+          "description": "Realización y producción de la señal pool de la Semana Santa de Sevilla para el Consejo de Hermandades y Cofradías. Tres puntos en directo multicámaras de la Carrera Oficial dándole servicio a las diferentes televisiones.",
           "video_key": "senal-semana-santa",
           "category": "directo",
           "sort": 20,
@@ -1600,7 +1600,7 @@
         "data": {
           "name": "Servicios de Dron",
           "context": "Grabación aérea · Permisos y autorizaciones",
-          "description": "Servicio de grabación aérea con dron para la cobertura audiovisual aportando planos aéreos y recursos visuales de alto impacto. Todo ello con todos la gestión de todos los permisos y autorizaciones pertinentes para su ejecución.",
+          "description": "Servicio de grabación aérea con dron para la cobertura audiovisual aportando planos aéreos y recursos visuales de alto impacto. Todo ello con la gestión de todos los permisos y autorizaciones pertinentes para su ejecución.",
           "video_key": "dron",
           "category": "grabacion",
           "sort": 120,
