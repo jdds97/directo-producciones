@@ -70,6 +70,6 @@ export const teamSeeds = [
   { slug: 'curro', name: 'Curro de Dios', role: 'Jefe de producción', photo_state: 'con_foto', photo_ref: `${P}curro`, photo_alt: 'Curro de Dios', photo_alt_home: 'Curro de Dios, jefe de producción de Directo Producciones', show_home: true, home_sort: 20, sort: 50 },
   { slug: 'juan-gomez', name: 'Juan Gómez', role: 'Operador de cámara', photo_state: 'con_foto', photo_ref: `${P}juan-camara`, photo_alt: 'Juan Gómez', show_home: false, sort: 60 },
   { slug: 'jesus-ruiz', name: 'Jesús Ruiz', role: 'Fotógrafo', photo_state: 'con_foto', photo_ref: `${P}jesus-ruiz`, photo_alt: 'Jesús Ruiz', show_home: false, sort: 70 },
-  { slug: 'gonzalo-sanchez', name: 'Gonzalo Sánchez', role: 'Marketing', photo_state: 'con_foto', photo_ref: `${P}gonzalo-sanchez-provisional`, photo_alt: 'Gonzalo Sánchez', show_home: false, sort: 80 },
+  { slug: 'gonzalo-sanchez', name: 'Gonzalo Sánchez', role: 'Marketing', photo_state: 'con_foto', photo_ref: `${P}gonzalo-sanchez`, photo_alt: 'Gonzalo Sánchez', show_home: false, sort: 80 },
   { slug: 'fran-vergara', name: 'Fran Vergara', role: 'Jefe de proyectos', photo_state: 'con_foto', photo_ref: `${P}fran-vergara`, photo_alt: 'Fran Vergara', show_home: true, home_sort: 30, sort: 90 },
 ] as const;
