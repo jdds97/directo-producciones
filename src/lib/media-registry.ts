@@ -159,10 +159,10 @@ export const mediaKeys = (...groups: MediaGroup[]): string[] =>
 // Vídeos del sitio ya autorizados (mismos ficheros y hashes del manifiesto config/m4-assets.json). Son el respaldo de las
 // ranuras de vídeo editables: mientras el cliente no sube el suyo, la web sigue mostrando este material.
 export const videoRegistry: Record<string, { src: string }> = {
-  'coberturas/entrada-desktop': { src: '/assets/m4/coberturas/entrada-hd-desktop.mp4' },
-  'coberturas/entrada-mobile': { src: '/assets/m4/coberturas/entrada-hd-mobile.mp4' },
-  'coberturas/portfolio-reel-2026': { src: '/assets/m4/coberturas/portfolio-reel-2026.mp4' },
-  'coberturas/portfolio-reel-2026-mobile': { src: '/assets/m4/coberturas/portfolio-reel-2026-mobile.mp4' },
+  'coberturas/entrada-desktop': { src: '/assets/m4/coberturas/entrada-hd-desktop-h264.mp4' },
+  'coberturas/entrada-mobile': { src: '/assets/m4/coberturas/entrada-hd-mobile-h264.mp4' },
+  'coberturas/portfolio-reel-2026': { src: '/assets/m4/coberturas/portfolio-reel-2026-h264.mp4' },
+  'coberturas/portfolio-reel-2026-mobile': { src: '/assets/m4/coberturas/portfolio-reel-2026-mobile-h264.mp4' },
   'coberturas/work-abc': { src: '/assets/m4/coberturas/work-abc-hd.mp4' },
   'coberturas/work-betis-tv': { src: '/assets/m4/coberturas/work-betis-tv-hd.mp4' },
   'coberturas/work-canal-sur': { src: '/assets/m4/coberturas/work-canal-sur-hd.mp4' },

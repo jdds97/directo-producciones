@@ -22,10 +22,12 @@ const contacts = phones.map(({ id, value }) => {
 });
 ---
 {contacts.length === 1 && (variant !== "links" ? (
-  <a class="whatsapp-access" href={contacts[0].href} target="_blank" rel="noopener noreferrer" aria-label={`Contactar por WhatsApp al ${contacts[0].display}`} data-fact-id={contacts[0].id}>
-    <Icon name="whatsapp" />
-    <span>WhatsApp</span>
-  </a>
+  <aside aria-label="Contacto por WhatsApp">
+    <a class="whatsapp-access" href={contacts[0].href} target="_blank" rel="noopener noreferrer" aria-label={`Contactar por WhatsApp al ${contacts[0].display}`} data-fact-id={contacts[0].id}>
+      <Icon name="whatsapp" />
+      <span>WhatsApp</span>
+    </a>
+  </aside>
 ) : (
   <div class="whatsapp-access__inline" role="group" aria-label="Contacto por WhatsApp">
     <a href={contacts[0].href} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contacts[0].display}`} data-fact-id={contacts[0].id}>{icon && <Icon name="whatsapp" />}<span>{labeled ? "WhatsApp · " : ""}{contacts[0].display}</span></a>
