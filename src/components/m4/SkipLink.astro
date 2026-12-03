@@ -1,0 +1,6 @@
+---
+import { pageCopy } from "../../lib/site-content";
+// Primer enlace de cada página («Saltar al contenido»): texto editable en «Cabecera y pie».
+const copy = await pageCopy("Header");
+---
+<a class="skip-link" href="#contenido">{copy.cab_saltar}</a>

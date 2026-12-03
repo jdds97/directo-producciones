@@ -4,6 +4,7 @@
 // Imprime una tabla PASS/FAIL y escribe el resultado JSON en <persist>/e2e-result.json.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { tsImport } from 'tsx/esm/api';
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('--base', 'http://localhost:4440');
@@ -13,6 +14,13 @@ const ONLY = arg('--only', '');
 const RENDER = arg('--render', '');
 if (!/^http:\/\/localhost:\d+$/.test(BASE)) throw new Error('Solo localhost');
 const fx = JSON.parse(readFileSync(`${PERSIST}/fixture.json`, 'utf8'));
+// Las expectativas salen del contrato, de las semillas de las listas y de la política editorial, no de textos fijados a mano:
+// así una semilla nueva (p. ej. un proyecto con «líder», clase B) no deja el e2e desactualizado.
+const load = (path) => tsImport(new URL(path, import.meta.url).href, import.meta.url);
+const { clientSeeds, projectSeeds } = await load('../src/cms/list-seeds.ts');
+const { evaluatePublish, ROLE } = await load('../src/lib/editorial-policy.ts');
+// Quién publica una ficha: el editor si es clase A; el administrador registrado si es clase B (afirmación comprobable).
+const publisherFor = (collection, data) => evaluatePublish({ collection, data, actor: { id: 'e2e', role: ROLE.editor }, approverIds: new Set(), local: true }).klass === 'B' ? 'admin' : 'editor';
 const results = [];
 const api = async (who, method, path, body, extra = {}) => {
   const headers = { Origin: BASE, ...(who ? { Authorization: `Bearer ${fx[who].token}` } : {}), ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...extra };
@@ -107,13 +115,14 @@ await step('singleton · no se borra la entrada de página', async () => {
 });
 
 // ── 3. Publicación: clase A / B ────────────────────────────────────────────────────────
-const slugs = ['page_home', 'page_quienes', 'page_produccion', 'page_comunicacion', 'page_servicios', 'page_clientes', 'page_contacto', 'page_portfolio', 'page_blog', 'page_404', 'site_blocks', 'site_chrome'];
+const slugs = ['page_home', 'page_quienes', 'page_produccion', 'page_comunicacion', 'page_servicios', 'page_clientes', 'page_contacto', 'page_portfolio', 'page_faq', 'page_blog', 'page_404', 'site_blocks', 'site_chrome'];
 await step('publicar · el editor publica las páginas sin afirmaciones y se le bloquean las que llevan claims', async () => {
   const log = [];
   for (const col of slugs) {
     const e = await entry(col);
     if (e.status === 'published') { log.push(`${col}=ya`); continue; }
     const r = await publishStatus('editor', col, e.id);
+    if (col === 'page_faq') ok(r.status === 200, `page_faq debe ser clase A: ${r.status} ${reason(r)}`);
     log.push(`${col}=${r.status === 200 ? 'A' : 'B(' + r.status + ')'}`);
   }
   return log.join(' ');
@@ -133,12 +142,20 @@ await step('publicar · clase B: editor y admin no registrado denegados; admin r
 });
 await step('publicar · textos legales: el editor no; con un aviso de revisión tampoco el admin registrado', async () => {
   const legal = await entry('legal_privacidad');
-  const e = await publishStatus('editor', 'legal_privacidad', legal.id);
-  await api('admin', 'PUT', `/_emdash/api/content/legal_privacidad/${legal.id}`, { data: { bloque_014: 'En esta revisión local el envío se simula.' } });
-  const a = await publishStatus('admin', 'legal_privacidad', legal.id);
-  await api('admin', 'PUT', `/_emdash/api/content/legal_privacidad/${legal.id}`, { data: { bloque_014: legal.data.bloque_014 } });
-  ok(e.status >= 400 && a.status >= 400 && /aviso de revisión/.test(reason(a)), `editor ${e.status}, admin ${a.status}: ${reason(a)}`);
-  return `editor ${e.status}; admin ${a.status}: ${reason(a)}`;
+  try {
+    const e = await publishStatus('editor', 'legal_privacidad', legal.id);
+    await api('admin', 'PUT', `/_emdash/api/content/legal_privacidad/${legal.id}`, { data: { bloque_014: 'En esta revisión local el envío se simula.' } });
+    const a = await publishStatus('admin', 'legal_privacidad', legal.id);
+    ok(e.status >= 400 && a.status >= 400 && /aviso de revisión/.test(reason(a)), `editor ${e.status}, admin ${a.status}: ${reason(a)}`);
+    return `editor ${e.status}; admin ${a.status}: ${reason(a)}`;
+  } finally { await api('admin', 'PUT', `/_emdash/api/content/legal_privacidad/${legal.id}`, { data: { bloque_014: legal.data.bloque_014 } }); }
+});
+await step('publicar · condiciones del servicio: con la semilla limpia, el editor no y el admin registrado sí', async () => {
+  const cond = await entry('legal_condiciones');
+  const e = await publishStatus('editor', 'legal_condiciones', cond.id);
+  const a = await publishStatus('admin', 'legal_condiciones', cond.id);
+  ok(e.status >= 400 && e.status < 500 && a.status === 200, `editor ${e.status}, admin ${a.status}: ${reason(a)}`);
+  return `editor ${e.status} («${reason(e)}»); admin registrado ${a.status}`;
 });
 
 // ── 4. Listas ──────────────────────────────────────────────────────────────────────────
@@ -147,17 +164,24 @@ await step('listas · logotipo sin derechos no se publica', async () => {
   const r = await publishStatus('editor', 'clients', items[0].id);
   ok(r.status >= 400, `status ${r.status}`); return reason(r);
 });
-await step('listas · con derechos y evidencia el editor publica los 16 clientes y los proyectos', async () => {
+await step(`listas · con derechos y evidencia se publican los ${clientSeeds.length} clientes y los ${projectSeeds.length} proyectos: el editor los de clase A y el aprobador los de clase B`, async () => {
+  const seeds = { clients: clientSeeds, projects: projectSeeds }, byAdmin = [];
   for (const col of ['clients', 'projects']) {
     const items = (await api('admin', 'GET', `/_emdash/api/content/${col}?limit=100`)).json.data.items;
+    ok(items.length === seeds[col].length, `${col}: ${items.length} fichas y ${seeds[col].length} en list-seeds.ts`);
     for (const it of items) {
       if (it.status === 'published') continue;
-      const u = await api('editor', 'PUT', `/_emdash/api/content/${col}/${it.id}`, { data: { rights_ok: true, rights_source: 'Fixture local aislado: no es evidencia real de derechos' } });
+      const rights = { rights_ok: true, rights_source: 'Fixture local aislado: no es evidencia real de derechos' };
+      const u = await api('editor', 'PUT', `/_emdash/api/content/${col}/${it.id}`, { data: rights });
       ok(u.status === 200, `${col} editar ${u.status} ${reason(u)}`);
-      const p = await publishStatus('editor', col, it.id);
-      ok(p.status === 200, `${col} publicar ${p.status} ${reason(p)}`);
+      const who = publisherFor(col, { ...it.data, ...rights });
+      if (who === 'admin') byAdmin.push(`${col}/${it.slug}`);
+      if (who === 'admin') ok((await publishStatus('editor', col, it.id)).status === 422, `${col}/${it.slug}: el editor no debería publicar clase B`);
+      const p = await publishStatus(who, col, it.id);
+      ok(p.status === 200, `${col}/${it.slug} publicar (${who}) ${p.status} ${reason(p)}`);
     }
   }
+  return byAdmin.length ? `clase B (solo el aprobador): ${byAdmin.join(', ')}` : 'todas clase A';
 });
 
 // ── 5. Lectura pública y equivalencia ──────────────────────────────────────────────────
@@ -176,8 +200,10 @@ if (RENDER && existsSync(RENDER)) await step('lectura · las 12 rutas desde el C
 
 // ── 6. Edición, revisión visible solo al publicar, caché ───────────────────────────────
 const clientes = await entry('page_clientes');
+const ORIGINAL = clientes.data.hero_titulo_a; // el texto de la semilla, no un literal
+let marker;
 await step('edición · publicada: el borrador no se ve hasta republicar; después se ve en < 2 s', async () => {
-  const marker = `En muy buena ${Date.now() % 1000}`;
+  marker = `Prueba e2e ${Date.now() % 100000}`; // no contiene el original: así se distingue cuál está publicado
   const u = await api('editor', 'PUT', `/_emdash/api/content/page_clientes/${clientes.id}`, { data: { hero_titulo_a: marker } });
   ok(u.status === 200, `PUT ${u.status} ${reason(u)}`);
   ok(!(await page('/clientes/')).includes(marker), 'el borrador se filtró a la web pública');
@@ -185,39 +211,54 @@ await step('edición · publicada: el borrador no se ve hasta republicar; despu�
   const p = await publishStatus('editor', 'page_clientes', clientes.id); ok(p.status === 200, `publish ${p.status} ${reason(p)}`);
   let seen = false; for (let i = 0; i < 20 && !seen; i++) { seen = (await page('/clientes/')).includes(marker); if (!seen) await new Promise(r => setTimeout(r, 100)); }
   ok(seen, 'no apareció tras publicar');
-  globalThis.__marker = marker;
   return `visible a los ${Date.now() - t0} ms`;
 });
-await step('edición · restaurar la revisión anterior devuelve el texto original', async () => {
-  const revs = await api('editor', 'GET', `/_emdash/api/content/page_clientes/${clientes.id}/revisions`);
-  ok(revs.status === 200, `revisiones ${revs.status}`);
-  const n = revs.json?.data?.items?.length ?? revs.json?.data?.length ?? 0;
-  const back = await api('editor', 'PUT', `/_emdash/api/content/page_clientes/${clientes.id}`, { data: { hero_titulo_a: 'En buena' } });
-  const p = await publishStatus('editor', 'page_clientes', clientes.id);
-  ok(back.status === 200 && p.status === 200, `${back.status}/${p.status}`);
-  ok(!(await page('/clientes/')).includes(globalThis.__marker), 'sigue el texto editado');
-  return `${n} revisiones listadas; texto original publicado de nuevo`;
+await step('edición · restaurar la revisión anterior (API de revisiones) devuelve el texto original', async () => {
+  ok(marker, 'el paso anterior no dejó la edición');
+  try {
+    const revs = await api('editor', 'GET', `/_emdash/api/content/page_clientes/${clientes.id}/revisions`);
+    ok(revs.status === 200, `revisiones ${revs.status}`);
+    const list = revs.json?.data?.items ?? [];
+    const original = list.find(r => r.data?.hero_titulo_a === ORIGINAL);
+    ok(original, `ninguna revisión conserva el texto original (${list.length} revisiones: ${list.map(r => r.data?.hero_titulo_a).join(' | ')})`);
+    // Restaurar es lo que hace el botón del panel: crea un borrador con esos datos; la web no cambia hasta publicarlo.
+    const restore = await api('editor', 'POST', `/_emdash/api/revisions/${original.id}/restore`, {});
+    ok(restore.status === 200, `restaurar ${restore.status} ${reason(restore)}`);
+    ok((await page('/clientes/')).includes(marker), 'restaurar no debe cambiar lo publicado hasta publicar');
+    const p = await publishStatus('editor', 'page_clientes', clientes.id); ok(p.status === 200, `publicar ${p.status} ${reason(p)}`);
+    const html = await (async () => { let h = ''; for (let i = 0; i < 20; i++) { h = await page('/clientes/'); if (!h.includes(marker)) break; await new Promise(r => setTimeout(r, 100)); } return h; })();
+    ok(!html.includes(marker), 'sigue el texto editado');
+    ok(html.includes(ORIGINAL), `no vuelve el texto original «${ORIGINAL}»`);
+    return `${list.length} revisiones listadas; restaurada la del texto original y publicada de nuevo`;
+  } finally {
+    // Pase lo que pase, la página queda con el texto original (por escritura directa solo si la restauración falló).
+    { const live = await page('/clientes/'); if (live.includes(marker) || !live.includes(ORIGINAL)) { await api('editor', 'PUT', `/_emdash/api/content/page_clientes/${clientes.id}`, { data: { hero_titulo_a: ORIGINAL } }); await publishStatus('editor', 'page_clientes', clientes.id); } }
+  }
 });
 await step('hechos · el editor no puede publicar el dato de contacto tecleado ni un token no aprobado', async () => {
   const c = await entry('page_contacto');
   const outs = [];
-  for (const text of ['Llámanos al 679 729 727', 'Síguenos {{fact:contact.public_phone}}', 'Escríbenos a info@directoproducciones.com']) {
-    await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: text } });
-    const r = await publishStatus('editor', 'page_contacto', c.id);
-    ok(r.status >= 400, `«${text}» se publicó (${r.status})`);
-    outs.push(reason(r).slice(0, 60));
-  }
-  await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: c.data.hero_entradilla } });
+  try {
+    for (const text of ['Llámanos al 679 729 727', 'Síguenos {{fact:contact.public_phone}}', 'Escríbenos a info@directoproducciones.com']) {
+      await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: text } });
+      const r = await publishStatus('editor', 'page_contacto', c.id);
+      ok(r.status >= 400, `«${text}» se publicó (${r.status})`);
+      outs.push(reason(r).slice(0, 60));
+    }
+  } finally { await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: c.data.hero_entradilla } }); }
   return outs.join(' | ');
 });
 await step('hechos · token a hecho aprobado se resuelve al valor del registro, no al del CMS', async () => {
   const c = await entry('page_contacto');
-  await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: 'Escríbenos a {{fact:contact.form_recipient_email}} cuando quieras.' } });
-  const r = await publishStatus('editor', 'page_contacto', c.id); ok(r.status === 200, `publish ${r.status} ${reason(r)}`);
-  let html = ''; for (let i = 0; i < 20 && !html.includes('info@directoproducciones.com cuando quieras'); i++) { html = await page('/contacto/'); await new Promise(r => setTimeout(r, 100)); }
-  ok(html.includes('Escríbenos a info@directoproducciones.com cuando quieras.'), 'el token no se resolvió');
-  await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: c.data.hero_entradilla } });
-  await publishStatus('editor', 'page_contacto', c.id);
+  try {
+    await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: 'Escríbenos a {{fact:contact.form_recipient_email}} cuando quieras.' } });
+    const r = await publishStatus('editor', 'page_contacto', c.id); ok(r.status === 200, `publish ${r.status} ${reason(r)}`);
+    let html = ''; for (let i = 0; i < 20 && !html.includes('info@directoproducciones.com cuando quieras'); i++) { html = await page('/contacto/'); await new Promise(r => setTimeout(r, 100)); }
+    ok(html.includes('Escríbenos a info@directoproducciones.com cuando quieras.'), 'el token no se resolvió');
+  } finally {
+    await api('editor', 'PUT', `/_emdash/api/content/page_contacto/${c.id}`, { data: { hero_entradilla: c.data.hero_entradilla } });
+    await publishStatus('editor', 'page_contacto', c.id);
+  }
 });
 await step('retirada · nadie retira una página del sitio (ni el administrador): fuera de local la ruta caería', async () => {
   const e = await api('editor', 'POST', `/_emdash/api/content/page_clientes/${clientes.id}/unpublish`, {});
@@ -305,6 +346,22 @@ await step('medios · PNG permitido; SVG, PDF y >10 MB rechazados por el plugin'
   globalThis.__media = okp.json?.data?.item ?? okp.json?.data;
   return `png ${okp.status}; svg ${svg.status}, pdf ${pdf.status}, grande ${big.status}`;
 });
+await step('blog · imagen destacada: una URL externa («From URL») no se publica; una foto subida sí', async () => {
+  const s3 = `destacada-${Date.now() % 100000}`;
+  const created = await api('author', 'POST', '/_emdash/api/content/posts', { slug: s3, data: { title: 'Prueba de imagen destacada', excerpt: 'Entrada sintética.', author: 'Equipo editorial', content: body, synthetic: true } });
+  ok([200, 201].includes(created.status), `crear ${created.status} ${reason(created)}`);
+  const id = (created.json?.data?.item ?? created.json?.data).id;
+  try {
+    const ext = await api('author', 'PUT', `/_emdash/api/content/posts/${id}`, { data: { featured_image: { id: 'ext-1', provider: 'external', src: 'https://example.org/foto.jpg', alt: 'x' }, image_alt: 'Foto externa' } });
+    const blocked = ext.status >= 400 ? ext : await publishStatus('author', 'posts', id);
+    ok(blocked.status >= 400 && /foto subida a la biblioteca/.test(reason(blocked)), `URL externa: ${blocked.status} ${reason(blocked)}`);
+    const m = globalThis.__media; ok(m?.id, 'el paso de medios no dejó una foto subida');
+    const own = await api('author', 'PUT', `/_emdash/api/content/posts/${id}`, { data: { featured_image: { id: m.id, provider: 'local', alt: '', width: m.width, height: m.height, filename: m.filename, mimeType: m.mimeType, meta: { storageKey: m.storageKey } }, image_alt: 'Un píxel de prueba' } });
+    ok(own.status === 200, `foto subida ${own.status} ${reason(own)}`);
+    const pub = await publishStatus('author', 'posts', id); ok(pub.status === 200, `publicar con foto subida ${pub.status} ${reason(pub)}`);
+    return `URL externa → ${blocked.status} («${reason(blocked).slice(0, 60)}…»); foto subida → ${pub.status}`;
+  } finally { await api('author', 'POST', `/_emdash/api/content/posts/${id}/unpublish`, {}); }
+});
 await step('autores · las firmas (bylines) de EmDash son de solo lectura: la web pinta el campo «Autor editorial»', async () => {
   const b = await api('editor', 'POST', '/_emdash/api/admin/bylines', { slug: 'equipo-editorial', displayName: 'Equipo editorial', bio: 'Firma colectiva de pruebas.' });
   ok(b.status === 403, `byline ${b.status} ${reason(b)}`);
@@ -323,13 +380,17 @@ const setAndPublish = async (col, patch) => {
   return it;
 };
 await step('menú · una etiqueta editada en el CMS aparece en cabecera y se revierte', async () => {
-  await entry('site_chrome');
-  await setAndPublish('site_chrome', { data: { nav_blog: 'Noticias' } });
-  await new Promise(r => setTimeout(r, 200));
-  const html = await page('/');
-  const cambiada = />Noticias<\/a>/.test(html) && !/href="\/blog\/">Blog<\/a>/.test(html.split('class="desktop-nav"')[1]?.split('</nav>')[0] ?? '');
-  await setAndPublish('site_chrome', { data: { nav_blog: 'Blog' } });
-  await new Promise(r => setTimeout(r, 200));
+  const chrome = await entry('site_chrome'), navBlog = chrome.data.nav_blog;
+  let cambiada;
+  try {
+    await setAndPublish('site_chrome', { data: { nav_blog: 'Noticias' } });
+    await new Promise(r => setTimeout(r, 200));
+    const html = await page('/');
+    cambiada = />Noticias<\/a>/.test(html) && !/href="\/blog\/">Blog<\/a>/.test(html.split('class="desktop-nav"')[1]?.split('</nav>')[0] ?? '');
+  } finally {
+    await setAndPublish('site_chrome', { data: { nav_blog: navBlog } });
+    await new Promise(r => setTimeout(r, 200));
+  }
   ok(cambiada, 'la etiqueta nueva no se vio en la cabecera');
   ok(/href="\/blog\/">Blog<\/a>/.test(await page('/')), 'no se revirtió');
   return 'Blog → Noticias → Blog; la ruta (/blog/) la fija el código';
@@ -337,12 +398,16 @@ await step('menú · una etiqueta editada en el CMS aparece en cabecera y se rev
 await step('seo · título y descripción de la ficha SEO nativa se publican en <title> y meta', async () => {
   await entry('page_servicios');
   const t = 'Servicios de producción audiovisual · Prueba CMS';
-  await setAndPublish('page_servicios', { seo: { title: t, description: 'Descripción de prueba editada en el CMS.' } });
-  await new Promise(r => setTimeout(r, 200));
-  const html = await page('/servicios/');
-  const vio = html.includes(`<title>${t}`) && html.includes('Descripción de prueba editada en el CMS.');
-  await setAndPublish('page_servicios', { seo: { title: '', description: '' } });
-  await new Promise(r => setTimeout(r, 200));
+  let html, vio;
+  try {
+    await setAndPublish('page_servicios', { seo: { title: t, description: 'Descripción de prueba editada en el CMS.' } });
+    await new Promise(r => setTimeout(r, 200));
+    html = await page('/servicios/');
+    vio = html.includes(`<title>${t}`) && html.includes('Descripción de prueba editada en el CMS.');
+  } finally {
+    await setAndPublish('page_servicios', { seo: { title: '', description: '' } });
+    await new Promise(r => setTimeout(r, 200));
+  }
   ok(vio, `no se vio el SEO editado: ${(html.match(/<title>[^<]*/) ?? [''])[0]}`);
   return 'visible a los < 1 s y restaurado al valor por defecto del código';
 });
@@ -353,9 +418,11 @@ await step('estructura · duplicar una página, cambiar su slug o publicar un ca
   const dup = await api('editor', 'POST', `/_emdash/api/content/page_home/${home2.id}/duplicate`, {});
   const sl = await api('editor', 'PUT', `/_emdash/api/content/page_404/${(await entry('page_404')).id}`, { slug: 'error' });
   const prev = (await api('admin', 'GET', `/_emdash/api/content/site_chrome/${ch.id}`)).json?.data?.item?.data?.nav_blog ?? 'Blog';
-  await api('editor', 'PUT', `/_emdash/api/content/site_chrome/${ch.id}`, { data: { nav_blog: '  ' } });
-  const pub = await publishStatus('editor', 'site_chrome', ch.id);
-  await api('editor', 'PUT', `/_emdash/api/content/site_chrome/${ch.id}`, { data: { nav_blog: prev } });
+  let pub;
+  try {
+    await api('editor', 'PUT', `/_emdash/api/content/site_chrome/${ch.id}`, { data: { nav_blog: '  ' } });
+    pub = await publishStatus('editor', 'site_chrome', ch.id);
+  } finally { await api('editor', 'PUT', `/_emdash/api/content/site_chrome/${ch.id}`, { data: { nav_blog: prev } }); }
   ok(dup.status === 403 && sl.status === 422 && pub.status >= 400, `duplicar ${dup.status}, slug ${sl.status}, vacío ${pub.status}`);
   ok((await items('page_home')).length === 1, 'apareció una segunda entrada de Inicio');
   return `duplicar ${dup.status}; slug ${sl.status}; campo vacío ${pub.status}: ${reason(pub)}`;
@@ -364,14 +431,18 @@ await step('estructura · una lista no se queda sin fichas visibles (retirar, pa
   const ps = (await items('projects')).filter(i => i.status === 'published');
   ok(ps.length, 'sin proyectos publicados para probar');
   let last = null;
-  for (const p of ps) { await api('editor', 'PUT', `/_emdash/api/content/projects/${p.id}`, { data: { visible: false } }); last = await publishStatus('editor', 'projects', p.id); }
-  ok(last.status >= 400, `ocultar el último proyecto ${last.status}`);
-  const trash = await api('editor', 'DELETE', `/_emdash/api/content/projects/${ps.at(-1).id}`);
-  const un = await api('admin', 'POST', `/_emdash/api/content/projects/${ps.at(-1).id}/unpublish`, {});
-  ok(trash.status >= 400 && un.status >= 400, `papelera ${trash.status}, retirar ${un.status}`);
-  for (const p of ps) { await api('admin', 'PUT', `/_emdash/api/content/projects/${p.id}`, { data: { visible: true } }); await publishStatus('admin', 'projects', p.id); }
-  const pf = await page('/portfolio/'); ok(!/<h2 id="portfolio-project-1-title"[^>]*><\/h2>/.test(pf), 'Portfolio con tarjeta vacía');
-  return `ocultar último ${last.status}, papelera ${trash.status}, retirar ${un.status}`;
+  try {
+    // Cada ficha la publica quien puede (el aprobador, si es clase B): así el rechazo del último se debe a la lista vacía y no a la falta de aprobación.
+    for (const p of ps) { await api('editor', 'PUT', `/_emdash/api/content/projects/${p.id}`, { data: { visible: false } }); last = await publishStatus(publisherFor('projects', { ...p.data, visible: false }), 'projects', p.id); }
+    ok(last.status >= 400 && /sin fichas visibles/.test(reason(last)), `ocultar el último proyecto ${last.status} ${reason(last)}`);
+    const trash = await api('editor', 'DELETE', `/_emdash/api/content/projects/${ps.at(-1).id}`);
+    const un = await api('admin', 'POST', `/_emdash/api/content/projects/${ps.at(-1).id}/unpublish`, {});
+    ok(trash.status >= 400 && un.status >= 400, `papelera ${trash.status}, retirar ${un.status}`);
+    return `ocultar último ${last.status}, papelera ${trash.status}, retirar ${un.status}`;
+  } finally {
+    for (const p of ps) { await api('admin', 'PUT', `/_emdash/api/content/projects/${p.id}`, { data: { visible: true } }); await publishStatus('admin', 'projects', p.id); }
+    const pf = await page('/portfolio/'); if (/<h2 id="portfolio-project-1-title"[^>]*><\/h2>/.test(pf)) throw new Error('Portfolio con tarjeta vacía');
+  }
 });
 await step('estructura · el slug de una ficha es fijo (el correo aprobado depende de él)', async () => {
   const curro = (await items('team')).find(i => i.slug === 'curro'); ok(curro, 'sin ficha curro');

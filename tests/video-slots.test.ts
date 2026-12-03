@@ -1,6 +1,8 @@
 // Vídeo editable: lectura de un MP4 subido, respaldo en el vídeo del sitio, contrato de las ranuras y proyectos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
 import { resolveVideo, videoKey, uploadKey, MEDIA_ROUTE } from '../src/lib/media.ts';
 import { videoRegistry } from '../src/lib/media-registry.ts';
 import { collections, lists, videoFieldSlugs } from '../src/cms/contract.ts';
@@ -88,4 +90,40 @@ test('política: la ranura de vídeo por defecto de Inicio se admite y una clave
   const s = collections.find(c => c.slug === 'page_home')!.videos![0], n = videoFieldSlugs(s);
   assert.deepEqual(mediaReasons('page_home', { [n.ref]: s.ref }), []);
   assert.match(mediaReasons('page_home', { [n.ref]: 'nope' }).join(), /biblioteca autorizada/);
+});
+
+// Vídeos de portada: H.264 de siempre («-h264.mp4») + gemelo AV1 («-av1.mp4», ~⅓ del peso) que elige el script con canPlayType.
+const coverVideos = ['coberturas/entrada-desktop', 'coberturas/entrada-mobile', 'coberturas/portfolio-reel-2026', 'coberturas/portfolio-reel-2026-mobile'];
+const head = (file: string) => { const fd = openSync(file, 'r'), buf = Buffer.alloc(262144); const n = readSync(fd, buf, 0, buf.length, 0); closeSync(fd); return buf.subarray(0, n); };
+test('cada vídeo de portada tiene H.264 y gemelo AV1 en disco, con el hash del manifiesto y el códec que dice su nombre', () => {
+  const manifest = JSON.parse(readFileSync('config/m4-assets.json', 'utf8')) as Record<string, string>;
+  for (const key of coverVideos) {
+    const h264 = videoRegistry[key].src;
+    assert.match(h264, /-h264\.mp4$/, key);
+    const av1 = h264.replace(/-h264\.mp4$/, '-av1.mp4');
+    for (const [src, fourcc] of [[h264, 'avc1'], [av1, 'av01']]) {
+      assert.ok(existsSync(`public${src}`), `${src} no existe`);
+      assert.equal(createHash('sha256').update(readFileSync(`public${src}`)).digest('hex'), manifest[src], `${src}: hash distinto del manifiesto`);
+      const bytes = head(`public${src}`);
+      assert.ok(bytes.includes(fourcc), `${src}: el códec no es ${fourcc} (o el moov no está al principio: +faststart)`);
+      assert.ok(bytes.indexOf('moov') < bytes.indexOf('mdat') || !bytes.includes('mdat'), `${src}: sin +faststart`);
+    }
+    assert.ok(readFileSync(`public${av1}`).length < readFileSync(`public${h264}`).length, `${key}: el AV1 debe pesar menos que el H.264`);
+  }
+});
+test('el reel de Portfolio sale de su ranura de vídeo, cuyos valores por defecto son los H.264 del registro (el script añade el AV1 por el nombre)', () => {
+  const page = readFileSync('src/components/m4/Portfolio.astro', 'utf8');
+  assert.ok(page.includes('data-home-video-src={hero.src}'));
+  assert.ok(page.includes('data-portfolio-mobile-src={hero.mobileSrc ?? hero.src}'));
+  const slots = collections.find(c => c.slug === 'page_portfolio')!.videos!;
+  assert.deepEqual(slots.map(s => videoRegistry[s.ref].src), ['/assets/m4/coberturas/portfolio-reel-2026-h264.mp4', '/assets/m4/coberturas/portfolio-reel-2026-mobile-h264.mp4']);
+});
+test('los scripts de portada piden el AV1 solo si canPlayType lo admite y no descargan con ahorro de datos ni con 2g/3g', () => {
+  for (const file of ['src/scripts/home-experience.ts', 'src/scripts/portfolio-experience.ts']) {
+    const code = readFileSync(file, 'utf8');
+    assert.match(code, /canPlayType\(AV1_TYPE\)/, file);
+    assert.match(code, /slow-2g\|2g\|3g/, file);
+    assert.match(code, /saveData\(\) \|\|/, file);
+    assert.doesNotMatch(code.replace(/lowData = [^;]*;/, ''), /reduced\.matches \|\| saveData\(\)/, `${file}: usa lowData(), no solo saveData()`);
+  }
 });

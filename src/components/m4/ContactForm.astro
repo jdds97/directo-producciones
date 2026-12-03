@@ -10,6 +10,8 @@ import ReviewNote from "./ReviewNote.astro";
 interface Props { variant?: "home" | "page" }
 const { variant = "page" } = Astro.props;
 const copy = await pageCopy("Contacto");
+// Etiquetas de las opciones: editables. El valor que se envía es siempre el de SERVICES (contact-mail.ts).
+const serviceLabels = [copy.form_servicio_op_1, copy.form_servicio_op_2, copy.form_servicio_op_3];
 const recipient = approvedFact("contact.form_recipient_email");
 const code = Astro.url.searchParams.get("consulta") ?? "";
 // Producción nunca simula el envío: un ?consulta=simulada escrito a mano no pinta el aviso de revisión.
@@ -44,7 +46,7 @@ const sitekey = ((env as TurnstileEnv).TURNSTILE_SITEKEY ?? "").trim();
     <label for={`contact-${variant}-service`}>{copy.form_servicio_rotulo}</label>
     <select id={`contact-${variant}-service`} name="service">
       <option value="">{copy.form_servicio_vacio}</option>
-      {SERVICES.map((service) => <option value={service}>{service}</option>)}
+      {SERVICES.map((service, index) => <option value={service}>{serviceLabels[index] ?? service}</option>)}
     </select>
   </div>
 
@@ -58,16 +60,16 @@ const sitekey = ((env as TurnstileEnv).TURNSTILE_SITEKEY ?? "").trim();
   </div>
 
   <p id="contact-form-privacy" class="contact-form-privacy">
-    Al enviar, esta web transmite tu nombre, tu correo, el servicio y el mensaje a su servidor para dirigir la consulta a <strong>{recipient?.value}</strong>; tu correo se usa como dirección de respuesta.{sitekey && " Cloudflare Turnstile comprueba que el envío no es automático."} La web no guarda estos datos ni abre WhatsApp. Consulta la <a href="/privacidad/">política de privacidad</a>.
+    {copy.form_privacidad_a} <strong>{recipient?.value}</strong>{copy.form_privacidad_b}{sitekey && ` ${copy.form_privacidad_turnstile}`} {copy.form_privacidad_c} {copy.form_privacidad_d} <a href="/privacidad/">{copy.form_privacidad_enlace}</a>.
   </p>
   {sitekey && (
     <div class="contact-form-turnstile" data-turnstile-sitekey={sitekey} data-turnstile-action={TURNSTILE_ACTION}>
-      <noscript><p class="contact-form-privacy">La verificación antiabuso del formulario necesita JavaScript. Si no puedes activarlo, escríbenos por WhatsApp.</p></noscript>
+      <noscript><p class="contact-form-privacy">{copy.form_turnstile_noscript}</p></noscript>
     </div>
   )}
   <ReviewNote><p class="contact-form-local-note">{APP_ENV === "local" ? "Revisión local" : "Vista previa privada"}: en este entorno el envío se simula y no se entrega ningún correo real, salvo durante una prueba de entrega autorizada por el propietario (solo llega al buzón de la empresa).</p></ReviewNote>
   <button class="button primary contact-form-submit" type="submit">
-    Enviar consulta
+    {copy.form_boton}
     <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"></path></svg>
   </button>
   <p id="contact-form-status" class="contact-form-status" data-state={result ? (resultOk ? "ok" : "error") : undefined} role="status" aria-live="polite" tabindex="-1">{result}</p>

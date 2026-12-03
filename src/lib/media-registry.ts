@@ -29,6 +29,7 @@ export const mediaRegistry: Record<string, MediaEntry> = {
   'equipo/perfiles/curro': { g: 'perfil', src: '/assets/m4/equipo/perfiles/curro-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/curro-280.webp 280w, /assets/m4/equipo/perfiles/curro-560.webp 560w, /assets/m4/equipo/perfiles/curro-840.webp 840w' },
   'equipo/perfiles/david-berdugo': { g: 'perfil', src: '/assets/m4/equipo/perfiles/david-berdugo-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/david-berdugo-280.webp 280w, /assets/m4/equipo/perfiles/david-berdugo-560.webp 560w, /assets/m4/equipo/perfiles/david-berdugo-840.webp 840w' },
   'equipo/perfiles/fran-vergara': { g: 'perfil', src: '/assets/m4/equipo/perfiles/fran-vergara-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/fran-vergara-280.webp 280w, /assets/m4/equipo/perfiles/fran-vergara-560.webp 560w, /assets/m4/equipo/perfiles/fran-vergara-840.webp 840w' },
+  'equipo/perfiles/gonzalo-sanchez-provisional': { g: 'perfil', src: '/assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-280.webp 280w, /assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-560.webp 560w, /assets/m4/equipo/perfiles/gonzalo-sanchez-provisional-840.webp 840w' },
   'equipo/perfiles/jesus-ruiz': { g: 'perfil', src: '/assets/m4/equipo/perfiles/jesus-ruiz-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/jesus-ruiz-280.webp 280w, /assets/m4/equipo/perfiles/jesus-ruiz-560.webp 560w, /assets/m4/equipo/perfiles/jesus-ruiz-840.webp 840w' },
   'equipo/perfiles/juan-camara': { g: 'perfil', src: '/assets/m4/equipo/perfiles/juan-camara-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/juan-camara-280.webp 280w, /assets/m4/equipo/perfiles/juan-camara-560.webp 560w, /assets/m4/equipo/perfiles/juan-camara-840.webp 840w' },
   'equipo/perfiles/lucia-sanchez-maquillaje': { g: 'perfil', src: '/assets/m4/equipo/perfiles/lucia-sanchez-maquillaje-560.webp', w: 560, h: 700, srcset: '/assets/m4/equipo/perfiles/lucia-sanchez-maquillaje-280.webp 280w, /assets/m4/equipo/perfiles/lucia-sanchez-maquillaje-560.webp 560w, /assets/m4/equipo/perfiles/lucia-sanchez-maquillaje-840.webp 840w' },
@@ -158,10 +159,10 @@ export const mediaKeys = (...groups: MediaGroup[]): string[] =>
 // Vídeos del sitio ya autorizados (mismos ficheros y hashes del manifiesto config/m4-assets.json). Son el respaldo de las
 // ranuras de vídeo editables: mientras el cliente no sube el suyo, la web sigue mostrando este material.
 export const videoRegistry: Record<string, { src: string }> = {
-  'coberturas/entrada-desktop': { src: '/assets/m4/coberturas/entrada-hd-desktop.mp4' },
-  'coberturas/entrada-mobile': { src: '/assets/m4/coberturas/entrada-hd-mobile.mp4' },
-  'coberturas/portfolio-reel-2026': { src: '/assets/m4/coberturas/portfolio-reel-2026.mp4' },
-  'coberturas/portfolio-reel-2026-mobile': { src: '/assets/m4/coberturas/portfolio-reel-2026-mobile.mp4' },
+  'coberturas/entrada-desktop': { src: '/assets/m4/coberturas/entrada-hd-desktop-h264.mp4' },
+  'coberturas/entrada-mobile': { src: '/assets/m4/coberturas/entrada-hd-mobile-h264.mp4' },
+  'coberturas/portfolio-reel-2026': { src: '/assets/m4/coberturas/portfolio-reel-2026-h264.mp4' },
+  'coberturas/portfolio-reel-2026-mobile': { src: '/assets/m4/coberturas/portfolio-reel-2026-mobile-h264.mp4' },
   'coberturas/work-abc': { src: '/assets/m4/coberturas/work-abc-hd.mp4' },
   'coberturas/work-betis-tv': { src: '/assets/m4/coberturas/work-betis-tv-hd.mp4' },
   'coberturas/work-canal-sur': { src: '/assets/m4/coberturas/work-canal-sur-hd.mp4' },

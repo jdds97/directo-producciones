@@ -5,6 +5,7 @@ type AppEnv = 'local' | 'preview' | 'production';
 // Mismo orden que APP_ENV de flags.ts: DP_BUILD_ENV (astro.config.mjs) llega también al cliente, en dev y en build; tsx usa process.env.
 const ENV = (import.meta.env?.DP_BUILD_ENV ?? globalThis.process?.env?.APP_ENV ?? 'local') as AppEnv;
 
+// Valores que valida el servidor y que llegan en el correo. Las etiquetas del desplegable se editan en el panel (page_contacto.form_servicio_op_N); estos valores no.
 export const SERVICES = ['Producción audiovisual', 'Comunicación y marketing', 'Otro proyecto'] as const;
 export const MAX_BODY_BYTES = 8192;
 

@@ -1,5 +1,5 @@
 ---
-import { pageCopy, getProjects, pageImages } from "../../lib/site-content";
+import { pageCopy, getProjects, pageImages, pageVideo } from "../../lib/site-content";
 import { imgAttrs } from "../../lib/media";
 import { PORTFOLIO_MAX } from "../../cms/contract";
 import ProjectCTA from './ProjectCTA.astro';
@@ -9,6 +9,8 @@ import ReviewNote from './ReviewNote.astro';
 const m4PortfolioProjects = await getProjects();
 const copy = await pageCopy("Portfolio");
 const photo = await pageImages("page_portfolio");
+// Vídeo de portada editable (subido al panel o el del sitio) con su versión móvil opcional, como en Inicio.
+const hero = await pageVideo("page_portfolio", "hero_video", "hero_video_movil");
 ---
 <main class="portfolio-page" data-portfolio-experience>
   <section class="portfolio-intro" data-portfolio-motion aria-labelledby="portfolio-title">
@@ -20,8 +22,8 @@ const photo = await pageImages("page_portfolio");
     <video
       class="portfolio-hero-video"
       data-portfolio-hero-video
-      data-home-video-src="/assets/m4/coberturas/portfolio-reel-2026.mp4"
-      data-portfolio-mobile-src="/assets/m4/coberturas/portfolio-reel-2026-mobile.mp4"
+      data-home-video-src={hero.src}
+      data-portfolio-mobile-src={hero.mobileSrc ?? hero.src}
       width="1920"
       height="900"
       preload="none"

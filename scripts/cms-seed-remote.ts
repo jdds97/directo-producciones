@@ -18,6 +18,11 @@
 // Escribe como el panel: revisión sin autor como borrador pendiente (lo publicado no cambia) y, con --publish y la misma política que
 // arriba, publish() la promueve a las columnas que lee la web; si no, queda pendiente de publicar desde el panel con su aprobación.
 // Compara con el borrador pendiente o, sin él, con lo publicado: una segunda pasada no cambia nada.
+// Revisión base: las entradas que quedan en borrador nacen con una revisión SIN autor con el texto de la semilla, apuntada como borrador (igual
+// que applySeed deja la de las publicadas). Sin ella, la primera edición del panel deja una sola revisión, ya con el texto nuevo, y el original
+// no se puede restaurar. Sin autor no cuenta como edición en --update-unedited. Solo se crea a la entrada en borrador sin ninguna revisión,
+// sin propietario y sin puntero de borrador (nunca a una tocada en el panel); una segunda pasada no crea nada. Lógica compartida con
+// cms-migrate y cms-blog-remote en scripts/lib/base-revision.ts.
 // Requiere las migraciones de EmDash aplicadas (deploy.yml → scripts/emdash-migrate-ci.mjs). Solo lee IDs de wrangler.jsonc, que no
 // son secretos; la autenticación remota es la de wrangler (CLOUDFLARE_API_TOKEN o login), que este script nunca lee ni imprime.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,6 +31,7 @@ import { D1Dialect } from 'kysely-d1';
 import { getPlatformProxy, unstable_readConfig } from 'wrangler';
 import { applySeed } from 'emdash/seed';
 import { handleMediaUsageActivationAdvance, ContentRepository, RevisionRepository } from 'emdash';
+import { ensureBaseRevisions } from './lib/base-revision.ts';
 import { evaluatePublish, emptyRequiredFields, clientConfirmsReason, ROLE } from '../src/lib/editorial-policy.ts';
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 1 ? process.argv[i + 1] : undefined; };
@@ -149,6 +155,7 @@ try {
     // en preview por límite de peticiones: queda marcada como hecha.
     await sql`insert into options (name, value) values ('emdash:seed_complete', 'true') on conflict (name) do nothing`.execute(db);
     console.log(`hecho: ${JSON.stringify(result.content ?? result)}`);
+    console.log(`revisión base (sin autor) de las entradas en borrador: ${await ensureBaseRevisions(db, content)} creadas`);
     if (updateUnedited) await updateUneditedEntries(db);
   }
 } finally {

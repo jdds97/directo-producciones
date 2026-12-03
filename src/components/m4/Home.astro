@@ -6,6 +6,8 @@ import { publicContact } from "../../lib/facts";
 // «Trabajos recientes»: los proyectos marcados para Inicio. Con la lista vacía la sección no se pinta.
 const m4PortfolioProjects = await getProjects("home");
 const copy = await pageCopy("Home");
+// Rótulo de WhatsApp: el mismo campo editable de la página Contacto.
+const contactCopy = await pageCopy("Contacto");
 const photo = await pageImages("page_home");
 // Vídeo de portada editable (subido al panel o el del sitio) con su versión móvil opcional.
 const hero = await pageVideo("page_home", "hero_video", "hero_video_movil");
@@ -54,15 +56,15 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
         <span class="home-camera-corner home-camera-corner--br"></span>
         <span class="home-camera-safe"></span>
         <span class="home-camera-rec">
-          <span class="home-camera-rec-dot"></span>REC
+          <span class="home-camera-rec-dot"></span>{copy.visor_rec}
         </span>
-        <span class="home-camera-info">MF</span>
-        <span class="home-camera-preview">ENG / PREVIEW</span>
+        <span class="home-camera-info">{copy.visor_mf}</span>
+        <span class="home-camera-preview">{copy.visor_preview}</span>
         <svg class="home-camera-focus" viewBox="0 0 240 160" fill="none">
           <path d="M32 1H1v31m207-31h31v31M1 128v31h31m176 0h31v-31M110 80h20m-10-10v20" />
         </svg>
         <span class="home-camera-audio">
-          <span>CH L</span>
+          <span>{copy.visor_canal_i}</span>
           <svg class="home-camera-meter home-camera-meter--left" viewBox="0 0 96 8" aria-hidden="true">
             {cameraMeterBars.map((index) => (
               <rect
@@ -76,7 +78,7 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
               />
             ))}
           </svg>
-          <span>CH R</span>
+          <span>{copy.visor_canal_d}</span>
           <svg class="home-camera-meter home-camera-meter--right" viewBox="0 0 96 8" aria-hidden="true">
             {cameraMeterBars.map((index) => (
               <rect
@@ -120,10 +122,10 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M9 5v14m6-14v14"></path>
         </svg>
-        <span>Vídeo de portada</span>
+        <span>{copy.hero_video_rotulo}</span>
       </button>
       <p class="home-hero-scroll-cue">
-        <span>Sigue bajando</span>
+        <span>{copy.hero_scroll}</span>
         <svg viewBox="0 0 16 24" aria-hidden="true">
           <path d="M8 3v17m-5-5 5 5 5-5"></path>
         </svg>
@@ -141,8 +143,8 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
       <div class="home-introduction-foot">
         <div class="home-introduction-note" data-home-reveal data-home-reveal-delay="100">
           <p class="home-introduction-statement">
-            Trabajamos en <a href={pageHref("produccion")} data-fact-id="service.production_scope">producción audiovisual</a>,
-            <a href={pageHref("comunicacion")} data-fact-id="service.communication">comunicación y <span data-fact-id="service.digital_marketing">marketing</span></a>.
+            {copy.pres_frase_a} <a href={pageHref("produccion")} data-fact-id="service.production_scope_v2">{copy.pres_frase_prod}</a>,
+            <a href={pageHref("comunicacion")} data-fact-id="service.communication">{copy.pres_frase_com} <span data-fact-id="service.digital_marketing">{copy.pres_frase_mkt}</span></a>.
           </p>
           <p>{copy.pres_perfiles}</p>
           <a class="home-introduction-link" href={pageHref("quienes-somos")}>
@@ -241,7 +243,7 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
       class="home-gallery-viewport"
       data-home-gallery-viewport
       role="region"
-      aria-labelledby="home-gallery-title"
+      aria-label="Trabajos recientes, desplazable"
       tabindex="0"
     >
       <div class="home-gallery-track" data-home-gallery-track>
@@ -319,7 +321,7 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
             <span class="home-service-number" aria-hidden="true">01</span>
             <h3>{copy.serv_1_titulo}</h3>
             <p>{copy.serv_1_texto}</p>
-            <a class="home-text-link" href={pageHref("produccion")}>Producción</a>
+            <a class="home-text-link" href={pageHref("produccion")}>{copy.serv_enlace_prod}</a>
           </div>
         </article>
 
@@ -333,7 +335,7 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
             <p>
               {copy.serv_2_texto}
             </p>
-            <a class="home-text-link" href={pageHref("produccion")}>Producción</a>
+            <a class="home-text-link" href={pageHref("produccion")}>{copy.serv_enlace_prod}</a>
           </div>
         </article>
 
@@ -347,7 +349,7 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
             <p>
               {copy.serv_3_texto}
             </p>
-            <a class="home-text-link" href={pageHref("produccion")}>Producción</a>
+            <a class="home-text-link" href={pageHref("produccion")}>{copy.serv_enlace_prod}</a>
           </div>
         </article>
 
@@ -361,23 +363,23 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
             <p>
               {copy.serv_4_texto}
             </p>
-            <a class="home-text-link" href={pageHref("comunicacion")}>Comunicación</a>
+            <a class="home-text-link" href={pageHref("comunicacion")}>{copy.serv_enlace_com}</a>
           </div>
         </article>
       </div>
 
       <nav class="home-service-controls" data-home-service-controls aria-label="Seleccionar servicio" hidden>
         <button type="button" data-home-service aria-controls="home-service-streaming" aria-pressed="false">
-          <span aria-hidden="true">(01)</span><span>Streaming de eventos</span>
+          <span aria-hidden="true">(01)</span><span>{copy.serv_1_titulo}</span>
         </button>
         <button type="button" data-home-service aria-controls="home-service-audiovisual" aria-pressed="false">
-          <span aria-hidden="true">(02)</span><span>Producción audiovisual</span>
+          <span aria-hidden="true">(02)</span><span>{copy.serv_2_titulo}</span>
         </button>
         <button type="button" data-home-service aria-controls="home-service-programas" aria-pressed="false">
-          <span aria-hidden="true">(03)</span><span>Programas de televisión</span>
+          <span aria-hidden="true">(03)</span><span>{copy.serv_3_titulo}</span>
         </button>
         <button type="button" data-home-service aria-controls="home-service-comunicacion" aria-pressed="false">
-          <span aria-hidden="true">(04)</span><span>Comunicación integral</span>
+          <span aria-hidden="true">(04)</span><span>{copy.serv_4_titulo}</span>
         </button>
       </nav>
       </div>
@@ -411,10 +413,10 @@ const cameraMeterBars = Array.from({ length: 19 }, (_, index) => index);
           {phone && (
             <a class="home-contact-call" href={`tel:+34${phone.digits}`}>
               <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></svg>
-              <span>Llamar · {phone.display}</span>
+              <span>{copy.cont_llamar} {phone.display}</span>
             </a>
           )}
-          <WhatsAppAccess variant="links" />
+          <WhatsAppAccess variant="links" label={contactCopy.vias_whatsapp_rotulo} />
         </address>
       </div>
 

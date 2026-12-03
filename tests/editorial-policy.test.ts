@@ -71,6 +71,39 @@ test('posts: sintético local = A; real = B; imagen sin alt bloquea', () => {
   assert.equal(evaluatePublish(base({ collection: 'posts', data: { ...synth, content: [{ _type: 'image' }] } })).allow, false);
   assert.equal(evaluatePublish(base({ collection: 'posts', data: synth, local: false, actor: { id: 'u', role: ROLE.author } })).allow, false);
 });
+test('posts: la imagen destacada debe ser un medio subido (no una URL externa) y lleva un mensaje claro', () => {
+  const content = [{ _type: 'block', children: [{ text: 'Cómo preparar una nota de prensa' }] }];
+  const synth = { title: 'Nota', excerpt: 'Guía', content, synthetic: true, image_alt: 'Una cámara de televisión' };
+  const author = { id: 'u', role: ROLE.author };
+  const subida = { id: 'm1', provider: 'local', mimeType: 'image/webp', meta: { storageKey: 'abc123.webp' } };
+  assert.equal(evaluatePublish(base({ collection: 'posts', data: { ...synth, featured_image: subida }, actor: author })).allow, true, 'medio subido con alt');
+  for (const externa of [
+    { id: 'x', provider: 'external', src: 'https://example.org/foto.jpg', alt: 'x' },
+    { src: 'https://example.org/foto.jpg' },
+    'https://example.org/foto.jpg',
+    { id: 'm2', provider: 'local', mimeType: 'image/svg+xml', meta: { storageKey: 'abc.svg' } },
+  ]) {
+    const d = evaluatePublish(base({ collection: 'posts', data: { ...synth, featured_image: externa }, actor: author }));
+    assert.equal(d.allow, false, JSON.stringify(externa));
+    assert.ok(d.reasons.includes('La imagen destacada debe ser una foto subida a la biblioteca de medios del panel (no una URL externa ni un SVG): usa «Subir» en el selector de imagen.'), d.reasons.join(' | '));
+  }
+  assert.equal(evaluatePublish(base({ collection: 'posts', data: { ...synth, image_alt: '', featured_image: subida }, actor: author })).reasons.includes('La imagen destacada necesita texto alternativo.'), true, 'el alt sigue exigiéndose');
+});
+test('superlativos: «única» y las demás palabras con tilde se detectan (límite de palabra Unicode)', () => {
+  for (const text of ['Una experiencia única', 'Única en Sevilla', 'Somos únicos en el sector', 'Un enfoque único', 'Premiada por el sector', 'Referente del sector']) {
+    const d = evaluatePublish(base({ data: { hero_titulo_a: text } }));
+    assert.deepEqual(d.claims, ['superlativo'], text); assert.equal(d.klass, 'B', text);
+  }
+  for (const text of ['Comunicación unificada', 'Una cobertura unicolor', 'Equipo de cámaras']) {
+    assert.deepEqual(evaluatePublish(base({ data: { hero_titulo_a: text } })).claims, [], text);
+  }
+});
+test('texto prohibido: el motivo dice QUÉ texto bloquea', () => {
+  for (const [text, quoted] of [['TODO revisar', 'TODO'], ['Sin cortes garantizado', 'Sin cortes'], ['Reserva en example.com', 'example.com'], ['Ofrecemos el Mejor Precio', 'Mejor Precio'], ['Estado PENDING', 'PENDING']] as const) {
+    const d = evaluatePublish(base({ data: { hero_titulo_a: text } }));
+    assert.ok(d.reasons.includes(`Texto prohibido o marcador provisional: «${quoted}». Reescribe esa parte.`), `${text}: ${d.reasons.join(' | ')}`);
+  }
+});
 test('colección sin política: denegada', () => assert.equal(evaluatePublish(base({ collection: 'otra' })).allow, false));
 test('medios: solo imágenes rasterizadas y ≤ 10 MB', () => {
   assert.equal(mediaDenied({ type: 'image/webp', size: 1000, name: 'a.webp' }), null);
@@ -101,6 +134,13 @@ test('campos obligatorios: la semilla completa pasa; vaciar un texto de «Cabece
   assert.equal(emptyRequiredFields('site_chrome', { ...seedMain('site_chrome'), nav_blog: '  ' }).length, 1);
   assert.equal(emptyRequiredFields('page_clientes', { ...seedMain('page_clientes'), hero_eyebrow: undefined }).length, 1);
   assert.deepEqual(emptyRequiredFields('team', {}), [], 'las listas tienen su propia validación');
+});
+test('preguntas frecuentes: la semilla la publica un editor (clase A, sin motivos), también fuera de local', () => {
+  for (const local of [true, false]) {
+    const d = evaluatePublish(base({ collection: 'page_faq', data: seedMain('page_faq'), local }));
+    assert.deepEqual(d.reasons, []); assert.equal(d.klass, 'A'); assert.deepEqual(d.claims, []);
+  }
+  assert.deepEqual(emptyRequiredFields('page_faq', seedMain('page_faq')), []);
 });
 test('slugs: páginas y fichas fijos; entradas con formato válido y fijas una vez publicadas', () => {
   assert.match(slugChangeDenied('page_404', { slug: 'main', published: true }, 'error') ?? '', /fijo/);
@@ -193,8 +233,9 @@ test('legales: un aviso de revisión bloquea la publicación aunque apruebe un a
   }
   assert.equal(evaluatePublish(base({ collection: 'legal_aviso', data: { ...seedMain('legal_aviso'), bloque_014: 'Las condiciones deben redactarse antes de su publicación.' }, actor: admin })).allow, false);
   assert.equal(legal('legal_cookies', 'Las cookies no afectan a la maquetación de la página.').allow, true, '«maquetación» no es un aviso');
-  // Los borradores semilla de los tres textos legales son publicables por un admin registrado (sin avisos, corchetes ni datos tecleados).
-  for (const col of ['legal_cookies', 'legal_privacidad', 'legal_aviso']) {
+  // Los borradores semilla de los cuatro textos legales están limpios para un admin registrado (sin avisos, corchetes ni datos tecleados):
+  // es la condición técnica para la revisión en preview sin 500, no una aprobación del texto.
+  for (const col of ['legal_cookies', 'legal_privacidad', 'legal_aviso', 'legal_condiciones']) {
     const d = evaluatePublish(base({ collection: col, data: seedMain(col), actor: admin, local: false }));
     assert.deepEqual(d.reasons, [], col); assert.equal(d.klass, 'B', col);
   }
@@ -209,9 +250,16 @@ test('contentErrors: «todo» en español es texto legítimo; TODO/PENDING en ma
   }
 });
 
-test('contentErrors: IMAG solo pasa referenciando el alcance de producción aprobado (service.production_scope)', () => {
+test('contentErrors: IMAG solo pasa referenciando el alcance de producción aprobado (service.production_scope_v2)', () => {
   const outOfScope = 'Servicio o garantía fuera del catálogo local autorizado.';
-  assert.ok(!contentErrors('Señal para pantallas IMAG', ['service.production_scope']).includes(outOfScope));
+  assert.ok(!contentErrors('Señal para pantallas IMAG', ['service.production_scope_v2']).includes(outOfScope));
   assert.ok(contentErrors('Señal para pantallas IMAG', []).includes(outOfScope));
   assert.ok(contentErrors('Señal para pantallas IMAG', ['service.production_scope_review']).includes(outOfScope));
+  assert.ok(contentErrors('Señal para pantallas IMAG', ['service.production_scope']).includes(outOfScope));
+});
+
+test('hechos: el alcance de producción vigente no menciona alquiler de material y el anterior queda retirado', () => {
+  assert.ok(!/alquiler/i.test(approvedFact('service.production_scope_v2')?.value ?? 'alquiler'));
+  assert.equal(approvedFact('service.production_scope'), undefined);
+  assert.equal(approvedFact('sla.budget_response')?.value.startsWith('24 horas'), true);
 });

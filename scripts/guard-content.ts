@@ -31,7 +31,8 @@ if (APP_ENV === 'production') errors.push(...(closedDeploy ? closedErrors : laun
 if (APP_ENV === 'preview') errors.push(...previewBlockers(launchState));
 // Revisión privada: local, preview con protección real en wrangler (Access + compuerta delante de TODO) o producción en modo cerrado seguro
 // (público en 503; /_astro y /assets solo con el JWT de Access). Aplica los mismos controles de medios D-36/M2 (manifiesto, hash, procedencia,
-// alt) que local; NO es una aprobación de derechos ni de publicación pública. Producción con el lanzamiento activado no entra.
+// alt) que local; NO es una aprobación de derechos ni de publicación pública (en producción cerrada, confirmado por el propietario el
+// 19-11-2026, D-64). Producción con el lanzamiento activado no entra.
 let reviewEnv = APP_ENV === 'local' || (closedDeploy && closedErrors.length === 0);
 if (APP_ENV === 'preview') {
   const protection = previewProtectionBlockers(workerCfg('preview'));
@@ -294,13 +295,20 @@ for (const path of files('src')) {
       /\scontrols(?:\s|>|=)/i.test(video);
     // Vídeo de una ranura editable (portada de Inicio, fondo de la banda de clientes): el origen es el MP4 subido o el vídeo del sitio
     // resuelto por pageVideo(); el vídeo por defecto de cada ranura se valida abajo contra el manifiesto. Aquí solo se exige el montaje.
-    const slotVar = path === 'src/components/m4/Home.astro' ? 'hero' : path === 'src/components/m4/ClientBand.astro' ? 'band' : '';
+    // Portfolio.astro también monta su vídeo de portada con la variable `hero` (pageVideo('page_portfolio', …)).
+    const slotVar = path === 'src/components/m4/Home.astro' || path === 'src/components/m4/Portfolio.astro' ? 'hero' : path === 'src/components/m4/ClientBand.astro' ? 'band' : '';
     const isSlotVideo = Boolean(slotVar) && new RegExp(`\\sdata-home-video-src=\\{${slotVar}\\.src\\}`).test(video);
     // Versión vertical dinámica: de la ranura (`<var>.mobileSrc`) o del proyecto subido (`project.mobileVideoSrc`).
     const dynamicMobile = new RegExp(`\\sdata-home-video-mobile-src=\\{(?:${slotVar || 'hero'}\\.mobileSrc|project\\.mobileVideoSrc)\\}`).test(video);
     if (isSlotVideo) {
       const slotPoster = attribute('poster');
-      if (!ALLOWED_VIDEO_COMPONENTS[path] || preload !== 'none' || !slotPoster || !Object.hasOwn(m4Assets, slotPoster) ||
+      // El hero de Portfolio no lleva póster en el vídeo (la imagen de espera es el <picture> de hero_poster y hero_poster_movil) y su versión
+      // móvil va en data-portfolio-mobile-src, siempre desde la misma ranura.
+      const portfolioHero = path === 'src/components/m4/Portfolio.astro';
+      const posterOk = portfolioHero
+        ? /\sdata-portfolio-hero-video(?:\s|>)/i.test(video) && !hasAttribute('poster') && /\sdata-portfolio-mobile-src=\{hero\.mobileSrc \?\? hero\.src\}/.test(video)
+        : Boolean(slotPoster) && Object.hasOwn(m4Assets, slotPoster!);
+      if (!ALLOWED_VIDEO_COMPONENTS[path] || preload !== 'none' || !posterOk ||
           (hasAttribute('data-home-video-mobile-src') && !dynamicMobile) ||
           !/\smuted(?:\s|>)/i.test(video) || !/\splaysinline(?:\s|>)/i.test(video) || /\s(?:src|autoplay)\b/i.test(video)) {
         errors.push(`${path}: vídeo de ranura editable fuera del montaje autorizado.`);

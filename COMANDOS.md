@@ -4,7 +4,7 @@ M3: contenido y estructura, `http://localhost:4393`. M4: diseño y medios, `http
 
 # Levantar Astro y el CMS reales
 
-Desde esta carpeta, con Node 22.22.2:
+Desde esta carpeta, con Node 22.23.5:
 
 ```sh
 npm ci

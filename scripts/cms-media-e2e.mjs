@@ -11,12 +11,22 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { tsImport } from 'tsx/esm/api';
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('--base', 'http://localhost:4480');
 const PERSIST = arg('--persist', '.wrangler/fase-07-cierre-cms');
 if (!/^http:\/\/localhost:\d+$/.test(BASE)) throw new Error('Solo localhost');
 const fx = JSON.parse(readFileSync(`${PERSIST}/fixture.json`, 'utf8'));
+// Las expectativas salen del contrato, de las semillas de las listas y de la política editorial, no de textos fijados a mano:
+// así un cambio de semilla (equipo con foto, un proyecto con «líder» = clase B, otro alt por defecto) no deja el e2e desactualizado.
+const load = (path) => tsImport(new URL(path, import.meta.url).href, import.meta.url);
+const { collections } = await load('../src/cms/contract.ts');
+const { teamSeeds } = await load('../src/cms/list-seeds.ts');
+const { evaluatePublish, ROLE } = await load('../src/lib/editorial-policy.ts');
+// Quién publica una ficha: el editor si es clase A; el administrador registrado si es clase B (afirmación comprobable).
+const publisherFor = (collection, data) => evaluatePublish({ collection, data, actor: { id: 'e2e', role: ROLE.editor }, approverIds: new Set(), local: true }).klass === 'B' ? 'admin' : 'editor';
+const slotOf = (col, slug) => collections.find(c => c.slug === col).images.find(i => i.slug === slug);
 const results = [];
 const api = async (who, method, path, body) => {
   const headers = { Origin: BASE, ...(who ? { Authorization: `Bearer ${fx[who].token}` } : {}), ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}) };
@@ -49,6 +59,12 @@ const entry = async (col, slug = 'main') => { const it = (await entries(col)).fi
 const put = (who, col, id, data) => api(who, 'PUT', `/_emdash/api/content/${col}/${id}`, { data });
 const publish = (who, col, id) => api(who, 'POST', `/_emdash/api/content/${col}/${id}/publish`, {});
 const unpublish = (who, col, id) => api(who, 'POST', `/_emdash/api/content/${col}/${id}/unpublish`, {});
+// Deja unos campos de una entrada como estaban aunque el paso falle a medias (y la vuelve a publicar si lo estaba).
+const restoring = async (col, slug, keys, fn, who = 'admin') => {
+  const it = await entry(col, slug); const orig = Object.fromEntries(keys.map(k => [k, it.data[k] ?? null]));
+  try { return await fn(it); }
+  finally { await put(who, col, it.id, orig); if (it.status === 'published') await publish(who, col, it.id); }
+};
 const imgs = (html) => [...html.matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 const RIGHTS = 'Prueba local sintética: imagen generada por el script, sin terceros.';
@@ -100,17 +116,21 @@ const team = await entries('team');
 const bySlug = (s) => team.find(t => t.slug === s);
 const baseline = { home: await page('/'), about: await page('/quienes-somos/') };
 const personNames = (html, cls) => [...html.matchAll(new RegExp(`<h3 class="${cls}">([^<]+)</h3>|<strong>([^<]+)</strong>`, 'g'))].map(m => m[1] ?? m[2]);
-await step('equipo · semilla: 9 personas con el orden, nombres, cargos y fotos actuales (dos sin foto, en «pendiente»)', async () => {
-  ok(team.length === 9, `${team.length} personas`);
+const seedPending = teamSeeds.filter(t => t.photo_state === 'pendiente').map(t => t.slug).sort();
+await step(`equipo · semilla: ${teamSeeds.length} personas con el orden, nombres, cargos y estado de foto de list-seeds.ts (${seedPending.length ? `sin foto, «pendiente»: ${seedPending.join(', ')}` : 'ninguna en «pendiente»'})`, async () => {
+  ok(team.length === teamSeeds.length, `${team.length} personas y ${teamSeeds.length} en list-seeds.ts`);
   const sorted = [...team].sort((a, b) => a.data.sort - b.data.sort).map(t => t.slug);
-  ok(sorted.join() === 'sergio-maya,antonio-de-los-reyes,david-berdugo,lucia-sanchez,curro,juan-gomez,jesus-ruiz,gonzalo-sanchez,fran-vergara', `orden ${sorted.join()}`);
+  const expected = [...teamSeeds].sort((a, b) => a.sort - b.sort).map(t => t.slug);
+  ok(sorted.join() === expected.join(), `orden ${sorted.join()} ≠ ${expected.join()}`);
   const pend = team.filter(t => t.data.photo_state === 'pendiente').map(t => t.slug).sort();
-  ok(pend.join() === 'david-berdugo,gonzalo-sanchez', `pendientes ${pend}`);
-  ok(bySlug('sergio-maya').data.name === 'Sergio Maya' && !bySlug('sergio-maya').data.name_home && !bySlug('sergio-maya').data.note && bySlug('curro').data.name === 'Curro de Dios' && bySlug('antonio-de-los-reyes').data.name === 'Antonio de los Reyes', 'nombres: primer apellido y compuestos');
+  ok(pend.join() === seedPending.join(), `pendientes «${pend}» ≠ «${seedPending}»`);
+  for (const seed of teamSeeds) { const d = bySlug(seed.slug)?.data; ok(d && d.name === seed.name && d.role === seed.role && d.photo_state === seed.photo_state, `${seed.slug}: ${d?.name}/${d?.role}/${d?.photo_state} ≠ ${seed.name}/${seed.role}/${seed.photo_state}`); }
+  ok(!bySlug('sergio-maya').data.name_home && !bySlug('sergio-maya').data.note, 'Sergio no debe llevar nombre alternativo en Inicio ni nota');
   ok(!JSON.stringify(team).match(/Panig|Paniag/), 'queda una grafía Panigua/Paniagua en las fichas');
   const aboutFigures = (baseline.about.match(/about-page-crew-photo/g) ?? []).length;
-  ok(aboutFigures === 7, `retratos en Quiénes somos: ${aboutFigures}`);
-  return 'orden, nombres, estados y 7 retratos coinciden con el código anterior';
+  const withPhoto = teamSeeds.filter(t => t.photo_state === 'con_foto').length;
+  ok(aboutFigures === withPhoto, `retratos en Quiénes somos: ${aboutFigures} ≠ ${withPhoto} personas con foto`);
+  return `orden, nombres, estados y ${withPhoto} retratos coinciden con la semilla`;
 });
 await step('equipo · publicar las 9 fichas no cambia ni Inicio ni Quiénes somos (misma fuente, mismo resultado)', async () => {
   for (const t of team) {
@@ -189,14 +209,20 @@ await step('equipo · retirada (administrador) = valor por defecto; ocultar = fi
   const back2 = await until('/quienes-somos/', h => h.includes('Lucía Sánchez')); ok(back2.includes('Lucía Sánchez'), `no volvió tras restaurar (publicar ${pub.status})`);
   return `editor retira ${e.status}; admin retira 200; autor/colaborador borran ${del2.status}/${del3.status}; editor→papelera ${del.status}; restaurar 200`;
 });
-await step('equipo · las dos personas sin foto conservan el estado «pendiente» y no exigen foto', async () => {
-  const david = bySlug('david-berdugo');
-  const r = await put('editor', 'team', david.id, { bio: '' }); ok(r.status === 200, `PUT ${r.status}`);
-  const p = await publish('editor', 'team', david.id); ok(p.status === 200, `publicar sin foto ${p.status} ${reason(p)}`);
-  const about = await page('/quienes-somos/');
-  const block = about.slice(about.indexOf('David Berdugo') - 400, about.indexOf('David Berdugo'));
-  ok(!/<img/.test(block.slice(block.lastIndexOf('<li'))), 'David muestra una imagen inventada');
-  return 'publicable sin foto; sin imagen ni placeholder nuevo';
+await step('equipo · una ficha sin foto («pendiente») es publicable y no muestra imagen inventada', async () => {
+  // Hoy la semilla no deja a nadie en «pendiente»: se pone a David en ese estado y se devuelve a la semilla al acabar.
+  const david = bySlug('david-berdugo'), seed = teamSeeds.find(t => t.slug === 'david-berdugo');
+  try {
+    const r = await put('editor', 'team', david.id, { photo_state: 'pendiente', photo_ref: null, photo: null, bio: '' }); ok(r.status === 200, `PUT ${r.status}`);
+    const p = await publish('editor', 'team', david.id); ok(p.status === 200, `publicar sin foto ${p.status} ${reason(p)}`);
+    const about = await until('/quienes-somos/', h => (h.match(/about-page-crew-photo/g) ?? []).length === teamSeeds.length - 1);
+    const block = about.slice(about.indexOf('David Berdugo') - 400, about.indexOf('David Berdugo'));
+    ok(!/<img/.test(block.slice(block.lastIndexOf('<li'))), 'David muestra una imagen inventada');
+    return 'publicable sin foto; sin imagen ni placeholder nuevo';
+  } finally {
+    await put('editor', 'team', david.id, { photo_state: seed.photo_state, photo_ref: seed.photo_ref, photo: null, bio: null });
+    await publish('editor', 'team', david.id);
+  }
 });
 await step('equipo · biografía opcional: vacía no se muestra; con texto aparece bajo el cargo', async () => {
   const antonio = bySlug('antonio-de-los-reyes');
@@ -245,7 +271,7 @@ const COLORS = [[20, 160, 60], [30, 60, 200], [220, 150, 0], [150, 30, 170], [0,
 let colorIdx = 0;
 // Clase B (cifras/años en el texto de la página): la publica el administrador registrado; el resto, el editor.
 const whoPublishes = { page_quienes: 'admin', page_produccion: 'admin' };
-const slotDefault = { page_home: 'servicios/streaming-realizacion', page_quienes: 'equipo/equipo-10-sin-botella', page_produccion: 'servicios/directos-7', page_comunicacion: 'servicios/directos-11', page_portfolio: 'coberturas/portfolio-reel-2026' };
+const slotDefault = Object.fromEntries(Object.entries(slotsByPage).map(([col, { slots }]) => [col, slotOf(col, slots[0]).ref])); // foto del sitio por defecto de la primera ranura: del contrato
 for (const [col, { route, slots }] of Object.entries(slotsByPage)) {
   await step(`fotos · ${col}: cada ranura (${slots.length}) cambia por foto subida y por foto del sitio, y vuelve al original`, async () => {
     const it = await entry(col); const who = whoPublishes[col] ?? 'editor';
@@ -276,7 +302,7 @@ for (const [col, { route, slots }] of Object.entries(slotsByPage)) {
   });
 }
 await step('fotos · portada de Quiénes somos: la precarga <link rel=preload> sigue la foto publicada', async () => {
-  const it = await entry('page_quienes');
+  return restoring('page_quienes', 'main', ['hero_foto', 'hero_foto_alt', 'media_rights_source'], async (it) => {
   const up = await upload('editor', 'hero-qs.png', 'image/png', png(1536, 1024, [10, 10, 10]));
   ok((await put('admin', 'page_quienes', it.id, { hero_foto: asFieldValue(up.json.data.item), hero_foto_alt: 'Portada de prueba', media_rights_source: RIGHTS })).status === 200, 'PUT');
   const pq = await publish('admin', 'page_quienes', it.id); ok(pq.status === 200, `publicar ${pq.status} ${reason(pq)}`);
@@ -286,23 +312,28 @@ await step('fotos · portada de Quiénes somos: la precarga <link rel=preload> s
   const back = await until('/quienes-somos/', h => h.includes('equipo-10-sin-botella.webp') && !h.includes(up.json.data.item.storageKey));
   ok(back.includes('as="image"') && back.includes('equipo-10-sin-botella.webp'), 'no volvió la precarga original');
   return 'precarga y <img> de la portada coinciden con la foto publicada';
+  });
 });
 
 // ── 4. Logotipos y pósters (listas) ────────────────────────────────────────────────────
 for (const [col, route, field] of [['clients', '/clientes/', 'logo'], ['band_logos', '/', 'logo'], ['projects', '/portfolio/', 'poster']]) {
   await step(`listas · ${col}: logotipo/póster por selector (foto subida), derechos, visibilidad y orden`, async () => {
     const items = await entries(col); ok(items.length >= 5, `${items.length} entradas`);
-    for (const t of items) { await put('editor', col, t.id, { rights_ok: true, rights_source: RIGHTS }); const p = await publish('editor', col, t.id); ok(p.status === 200, `publicar ${t.slug} ${p.status} ${reason(p)}`); }
-    const first = [...items].sort((a, b) => a.data.sort - b.data.sort)[0];
+    // Quien publica cada ficha sale de la política: el editor las de clase A y el aprobador las de claseB (p. ej. un proyecto con «líder»).
+    const who = (t) => publisherFor(col, { ...t.data, rights_ok: true, rights_source: RIGHTS });
+    for (const t of items) { await put('editor', col, t.id, { rights_ok: true, rights_source: RIGHTS }); const p = await publish(who(t), col, t.id); ok(p.status === 200, `publicar ${t.slug} (${who(t)}) ${p.status} ${reason(p)}`); }
+    const first = [...items].sort((a, b) => a.data.sort - b.data.sort)[0], by = who(first);
     const up = await upload('editor', `${col}.png`, 'image/png', png(300, 100, COLORS[(colorIdx++) % 5]));
     const data = { [field]: asFieldValue(up.json.data.item) };
-    ok((await put('editor', col, first.id, data)).status === 200, 'PUT');
-    ok((await publish('editor', col, first.id)).status === 200, 'publicar');
-    const html = await until(route, h => h.includes(up.json.data.item.storageKey)); ok(html.includes(up.json.data.item.storageKey), `no aparece en ${route}`);
-    await put('editor', col, first.id, { visible: false }); await publish('editor', col, first.id);
-    const hidden = await until(route, h => !h.includes(up.json.data.item.storageKey)); ok(!hidden.includes(up.json.data.item.storageKey), 'visible=false no la oculta');
-    await put('editor', col, first.id, { visible: true, [field]: null }); await publish('editor', col, first.id);
-    return `${items.length} entradas publicadas; foto subida visible, ocultable y restaurable`;
+    try {
+      ok((await put('editor', col, first.id, data)).status === 200, 'PUT');
+      ok((await publish(by, col, first.id)).status === 200, 'publicar');
+      const html = await until(route, h => h.includes(up.json.data.item.storageKey)); ok(html.includes(up.json.data.item.storageKey), `no aparece en ${route}`);
+      await put('editor', col, first.id, { visible: false }); await publish(by, col, first.id);
+      const hidden = await until(route, h => !h.includes(up.json.data.item.storageKey)); ok(!hidden.includes(up.json.data.item.storageKey), 'visible=false no la oculta');
+    } finally { await put('editor', col, first.id, { visible: true, [field]: null }); await publish(by, col, first.id); }
+    const claseB = items.filter(t => who(t) === 'admin').map(t => t.slug);
+    return `${items.length} entradas publicadas${claseB.length ? ` (clase B, el aprobador: ${claseB.join(', ')})` : ''}; foto subida visible, ocultable y restaurable`;
   });
 }
 await step('listas · proyecto: video_key solo admite piezas del sitio y el vídeo no entra por formulario multipart', async () => {
@@ -356,7 +387,8 @@ await step('vídeo · rechazos: sin faststart, HEVC, MOV, WebM, vídeo disfrazad
 await step('vídeo · el editor sube un MP4 válido, lo publica en Inicio y el Worker lo sirve con Range (206/416/304/HEAD)', async () => {
   const up = await videoUpload('editor', 'prueba-portada.mp4', mp4.good); ok(up.stage === 'ok', `subida ${up.stage} ${up.status} ${up.text ?? ''}`);
   const item = up.item, key = item.storageKey; ok(/\.mp4$/i.test(key), `clave ${key}`);
-  const home = await entry('page_home'); const before = { rights: home.data.media_rights_source ?? '' };
+  return restoring('page_home', 'main', ['hero_video', 'media_rights_source'], async (home) => {
+  const before = { rights: home.data.media_rights_source ?? '' };
   const fv = asFieldValue(item); delete fv.width; delete fv.height;
   const r = await put('editor', 'page_home', home.id, { hero_video: fv, media_rights_source: RIGHTS }); ok(r.status === 200, `PUT ${r.status} ${reason(r)}`);
   const pub = await publish('editor', 'page_home', home.id); ok(pub.status === 200, `publicar ${pub.status} ${reason(pub)}`);
@@ -376,6 +408,7 @@ await step('vídeo · el editor sube un MP4 válido, lo publica en Inicio y el W
   const after = await until('/', h => !h.includes(key)); ok(!after.includes(key) && /data-home-video-src="\/assets\/m4\/coberturas\/entrada-hd-desktop/.test(after), 'tras quitar el vídeo Inicio no vuelve al del sitio');
   const del = await api('admin', 'DELETE', `/_emdash/api/media/${item.id}`); ok(del.status < 300, `borrado ${del.status} ${reason(del)}`);
   return `${size} B; 206/416/304/HEAD correctos; en uso 409-like (${inUse.status}); al quitarlo vuelve al vídeo del sitio`;
+  });
 });
 await step('formularios · Inicio y Contacto llevan el formulario real y, con el proveedor simulado, el envío se acepta sin correo', async () => {
   for (const path of ['/', '/contacto/']) { const h = await page(path); ok(/<form\b[^>]*data-contact-form/.test(h) && /action="\/api\/contacto"/.test(h), `${path} sin formulario`); }
@@ -389,11 +422,12 @@ await step('formularios · Inicio y Contacto llevan el formulario real y, con el
 
 // ── 5. Negativas: alt, derechos, URL externa, hechos, privilegios ──────────────────────
 await step('negativas · alt ausente o sin actualizar, derechos ausentes, URL externa, ruta tecleada, proveedor ajeno y SVG', async () => {
-  const it = await entry('page_comunicacion'); const up = await upload('editor', 'neg.png', 'image/png', png(64, 64, [5, 5, 5])); const v = asFieldValue(up.json.data.item);
+  return restoring('page_comunicacion', 'main', ['hero_foto', 'hero_foto_ref', 'hero_foto_alt', 'media_rights_source'], async (it) => {
+  const up = await upload('editor', 'neg.png', 'image/png', png(64, 64, [5, 5, 5])); const v = asFieldValue(up.json.data.item);
   const t = async (data, re, label) => { await put('editor', 'page_comunicacion', it.id, data); const r = await publish('editor', 'page_comunicacion', it.id); ok(r.status >= 400 && re.test(reason(r)), `${label}: ${r.status} ${reason(r)}`); return `${label} → ${r.status}`; };
   const out = [];
   out.push(await t({ hero_foto: v, hero_foto_alt: '', media_rights_source: RIGHTS }, /alternativo/i, 'sin alt'));
-  out.push(await t({ hero_foto: v, hero_foto_alt: 'Un operador de cámara graba una declaración ante un edificio histórico, con varios micrófonos delante del interlocutor.', media_rights_source: RIGHTS }, /alternativo/i, 'alt sin actualizar'));
+  out.push(await t({ hero_foto: v, hero_foto_alt: slotOf('page_comunicacion', 'hero_foto').alt, media_rights_source: RIGHTS }, /alternativo/i, 'alt sin actualizar'));
   out.push(await t({ hero_foto: v, hero_foto_alt: 'Descripción nueva', media_rights_source: '' }, /derechos/i, 'sin derechos'));
   out.push(await t({ hero_foto: { id: 'x', src: 'https://evil.example/a.png' }, hero_foto_alt: 'Externa', media_rights_source: RIGHTS }, /no admitida|válid/i, 'URL externa'));
   out.push(await t({ hero_foto: { ...v, provider: 'unsplash' }, hero_foto_alt: 'Proveedor ajeno', media_rights_source: RIGHTS }, /no admitida|válid/i, 'proveedor ajeno'));
@@ -402,29 +436,33 @@ await step('negativas · alt ausente o sin actualizar, derechos ausentes, URL ex
   const ref = await put('editor', 'page_comunicacion', it.id, { hero_foto: null, hero_foto_ref: '/assets/m4/equipo/equipo-3.jpeg', hero_foto_alt: 'Ruta' });
   const refPub = ref.status >= 400 ? ref : await publish('editor', 'page_comunicacion', it.id); ok(refPub.status >= 400, `ruta tecleada aceptada (${refPub.status})`);
   out.push(`ruta tecleada → ${refPub.status}`);
-  await put('editor', 'page_comunicacion', it.id, { hero_foto: null, hero_foto_ref: null, hero_foto_alt: '', media_rights_source: '' });
   return out.join('; ');
+  });
 });
 await step('negativas · retrato: sin alt, estado incoherente, foto fuera de los retratos autorizados y sin derechos', async () => {
-  const gon = bySlug('gonzalo-sanchez'); const outs = [];
+  const gon = bySlug('gonzalo-sanchez'), seed = teamSeeds.find(x => x.slug === 'gonzalo-sanchez'); const outs = [];
   const t = async (data, re, label) => { const w = await put('editor', 'team', gon.id, data); const r = w.status >= 400 ? w : await publish('editor', 'team', gon.id); ok(r.status >= 400 && re.test(reason(r)), `${label}: ${r.status} ${reason(r)}`); outs.push(`${label} ${r.status}`); };
-  await t({ photo_state: 'con_foto' }, /foto|pendiente/i, 'con_foto sin foto');
-  await t({ photo_state: 'pendiente', photo_ref: 'equipo/perfiles/curro', photo_alt: 'x' }, /pendiente/i, 'pendiente con foto');
-  await t({ photo_state: 'con_foto', photo_ref: 'equipo/perfiles/curro', photo_alt: '' }, /alternativo/i, 'sin alt');
-  await t({ photo_state: 'con_foto', photo_ref: 'logos/remax', photo_alt: 'x' }, /biblioteca|valor|válid|option|opci/i, 'fuera de retratos');
-  await t({ photo_state: 'pendiente', photo_ref: null, photo_alt: '', rights_ok: false }, /derechos/i, 'sin derechos');
-  await put('editor', 'team', gon.id, { photo_state: 'pendiente', photo_ref: null, photo_alt: '', rights_ok: true, rights_source: RIGHTS });
-  ok((await publish('editor', 'team', gon.id)).status === 200, 'no se restauró');
+  try {
+    // Gonzalo ya tiene foto en la semilla: «con_foto sin foto» exige quitársela primero.
+    await t({ photo_state: 'con_foto', photo_ref: null, photo: null }, /foto|pendiente/i, 'con_foto sin foto');
+    await t({ photo_state: 'pendiente', photo_ref: 'equipo/perfiles/curro', photo_alt: 'x' }, /pendiente/i, 'pendiente con foto');
+    await t({ photo_state: 'con_foto', photo_ref: 'equipo/perfiles/curro', photo_alt: '' }, /alternativo/i, 'sin alt');
+    await t({ photo_state: 'con_foto', photo_ref: 'logos/remax', photo_alt: 'x' }, /biblioteca|valor|válid|option|opci/i, 'fuera de retratos');
+    await t({ photo_state: seed.photo_state, photo_ref: seed.photo_ref, photo_alt: seed.photo_alt, rights_ok: false }, /derechos/i, 'sin derechos');
+  } finally {
+    await put('editor', 'team', gon.id, { photo_state: seed.photo_state, photo_ref: seed.photo_ref, photo: null, photo_alt: seed.photo_alt, rights_ok: true, rights_source: RIGHTS });
+    ok((await publish('editor', 'team', gon.id)).status === 200, 'no se restauró la ficha de Gonzalo');
+  }
   return outs.join('; ');
 });
 await step('negativas · hechos: el editor no publica un dato de contacto tecleado; facts.yaml sigue intacto', async () => {
   const sha = () => createHash('sha256').update(readFileSync('content/facts.yaml')).digest('hex'); const before = sha();
-  const c = await entry('page_contacto');
-  await put('editor', 'page_contacto', c.id, { hero_entradilla: 'Llámanos al 679 729 727' });
-  const r = await publish('editor', 'page_contacto', c.id); ok(r.status >= 400, `se publicó (${r.status})`);
-  await put('editor', 'page_contacto', c.id, { hero_entradilla: c.data.hero_entradilla });
-  const w = await api('admin', 'PUT', '/_emdash/api/facts', { id: 'contact.public_phone', value: '000' });
-  ok(sha() === before, 'facts.yaml cambió'); return `publicar dato tecleado ${r.status}; PUT /facts ${w.status}; facts.yaml intacto`;
+  return restoring('page_contacto', 'main', ['hero_entradilla'], async (c) => {
+    await put('editor', 'page_contacto', c.id, { hero_entradilla: 'Llámanos al 679 729 727' });
+    const r = await publish('editor', 'page_contacto', c.id); ok(r.status >= 400, `se publicó (${r.status})`);
+    const w = await api('admin', 'PUT', '/_emdash/api/facts', { id: 'contact.public_phone', value: '000' });
+    ok(sha() === before, 'facts.yaml cambió'); return `publicar dato tecleado ${r.status}; PUT /facts ${w.status}; facts.yaml intacto`;
+  });
 });
 await step('negativas · privilegios: colaborador/autor no editan ni publican fotos; el editor no cambia esquema, usuarios ni facts', async () => {
   const it = await entry('page_home'); const t = (await entries('team'))[0];
@@ -445,24 +483,27 @@ await step('medios · un medio sin publicar no aparece en ninguna página públi
   return `no referenciada en ${pages.length} páginas; GET directo por clave aleatoria: ${direct.status} (limitación EmDash 1.1.0: el fichero es público por clave)`;
 });
 await step('medios · borrar un medio EN USO por una entrada publicada', async () => {
-  const it = await entry('page_comunicacion'); const up = await upload('editor', 'enuso.png', 'image/png', png(60, 60, [11, 120, 33]));
-  await put('editor', 'page_comunicacion', it.id, { eventos_foto: asFieldValue(up.json.data.item), eventos_foto_alt: 'En uso (prueba)', media_rights_source: RIGHTS });
-  ok((await publish('editor', 'page_comunicacion', it.id)).status === 200, 'publicar');
-  const usage = await api('editor', 'GET', `/_emdash/api/media/${up.json.data.item.id}/usage`);
-  const del = await api('editor', 'DELETE', `/_emdash/api/media/${up.json.data.item.id}`);
-  const used = usage.json?.data?.summary ?? usage.json?.data;
-  const html = await page('/comunicacion-marketing/');
-  const broken = html.includes(up.json.data.item.storageKey) && (await fetch(`${BASE}/_emdash/api/media/file/${up.json.data.item.storageKey}`)).status === 404;
-  await put('editor', 'page_comunicacion', it.id, { eventos_foto: null, media_rights_source: '' }); await publish('editor', 'page_comunicacion', it.id);
-  ok(del.status >= 400 && !broken, `el borrado de un medio en uso se permitió (${del.status}); imagen rota en la web: ${broken}. Uso: ${JSON.stringify(used).slice(0, 120)}`);
-  return `borrado denegado (${del.status}) mientras está en uso`;
+  return restoring('page_comunicacion', 'main', ['eventos_foto', 'eventos_foto_alt', 'media_rights_source'], async (it) => {
+    const up = await upload('editor', 'enuso.png', 'image/png', png(60, 60, [11, 120, 33]));
+    await put('editor', 'page_comunicacion', it.id, { eventos_foto: asFieldValue(up.json.data.item), eventos_foto_alt: 'En uso (prueba)', media_rights_source: RIGHTS });
+    ok((await publish('editor', 'page_comunicacion', it.id)).status === 200, 'publicar');
+    const usage = await api('editor', 'GET', `/_emdash/api/media/${up.json.data.item.id}/usage`);
+    const del = await api('editor', 'DELETE', `/_emdash/api/media/${up.json.data.item.id}`);
+    const used = usage.json?.data?.summary ?? usage.json?.data;
+    const html = await page('/comunicacion-marketing/');
+    const broken = html.includes(up.json.data.item.storageKey) && (await fetch(`${BASE}/_emdash/api/media/file/${up.json.data.item.storageKey}`)).status === 404;
+    ok(del.status >= 400 && !broken, `el borrado de un medio en uso se permitió (${del.status}); imagen rota en la web: ${broken}. Uso: ${JSON.stringify(used).slice(0, 120)}`);
+    return `borrado denegado (${del.status}) mientras está en uso`;
+  });
 });
 await step('caché · publicar/retirar/restaurar refleja foto, alt y foco en < 2 s', async () => {
-  const it = await entry('page_comunicacion'); const up = await upload('editor', 'cache.png', 'image/png', png(90, 60, [200, 200, 20]));
+  return restoring('page_comunicacion', 'main', ['eventos_foto', 'eventos_foto_alt', 'media_rights_source'], async (it) => {
+  const up = await upload('editor', 'cache.png', 'image/png', png(90, 60, [200, 200, 20]));
   await api('editor', 'PUT', `/_emdash/api/media/${up.json.data.item.id}`, { focalX: 0.9, focalY: 0.1 });
   const item = (await api('editor', 'GET', `/_emdash/api/media/${up.json.data.item.id}`)).json.data.item; const key = item.storageKey;
   await put('editor', 'page_comunicacion', it.id, { eventos_foto: asFieldValue(item), eventos_foto_alt: 'Alt de caché', media_rights_source: RIGHTS });
-  const t0 = Date.now(); await publish('editor', 'page_comunicacion', it.id);
+  const pubRes = await publish('editor', 'page_comunicacion', it.id); ok(pubRes.status === 200, `publicar ${pubRes.status} ${reason(pubRes)}`);
+  const t0 = Date.now(); // el plazo cuenta desde que publicar responde: la latencia del propio POST (variable con la carga) no es la caché
   const html = await until('/comunicacion-marketing/', h => h.includes(key)); const ms = Date.now() - t0;
   const tag = imgs(html).find(i => i.includes(key)); ok(tag && attr(tag, 'alt') === 'Alt de caché' && /object-position:90% 10%/.test(tag), `etiqueta ${tag}`);
   ok(ms < 2000, `${ms} ms`);
@@ -473,6 +514,7 @@ await step('caché · publicar/retirar/restaurar refleja foto, alt y foco en < 2
   await put('editor', 'page_comunicacion', it.id, { eventos_foto: null, media_rights_source: '', eventos_foto_alt: '' }); await publish('editor', 'page_comunicacion', it.id);
   const after = await until('/comunicacion-marketing/', h => !h.includes(key)); ok(!after.includes(key), 'tras quitar la foto la web sigue sirviéndola');
   return `reflejo en ${ms} ms; alt nuevo visible; retirar la página denegado (${un.status}); al quitar la foto y publicar desaparece`;
+  });
 });
 
 // ── Resumen ───────────────────────────────────────────────────────────────────────────

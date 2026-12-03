@@ -1,7 +1,8 @@
 ---
-import { getBandLogos, pageImages, pageVideo } from "../../lib/site-content";
+import { getBandLogos, pageCopy, pageImages, pageVideo } from "../../lib/site-content";
 import { imgAttrs } from "../../lib/media";
 
+const copy = await pageCopy("ClientBand");
 const photo = await pageImages("site_blocks");
 // Vídeo de fondo editable (subido al panel o el del sitio) con su versión móvil opcional.
 const band = await pageVideo("site_blocks", "banda_video", "banda_video_movil");
@@ -34,9 +35,9 @@ const variantClass: Record<string, string[]> = {
   <div class="home-clients-content">
     <header class="home-clients-heading">
       <div>
-        <p class="home-eyebrow"><span aria-hidden="true">05 / </span>Colaboraciones</p>
-        <h2 id="home-clients-title" data-home-reveal>Clientes</h2>
-        <p>Medios, instituciones y marcas.</p>
+        <p class="home-eyebrow"><span aria-hidden="true">05 / </span>{copy.banda_etiqueta}</p>
+        <h2 id="home-clients-title" data-home-reveal>{copy.banda_titulo}</h2>
+        <p>{copy.banda_texto}</p>
       </div>
       <button
         class="home-media-toggle home-clients-toggle"
