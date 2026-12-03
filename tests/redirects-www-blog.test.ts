@@ -59,3 +59,13 @@ test('PRESERVE: el apex sigue su camino (no redirige) y una escritura desde www 
   const post = await get('https://www.directoproducciones.com/blog/x/', 'POST');
   assert.notEqual(post.status, 301, 'solo GET/HEAD pueden recibir 301 (un POST redirigido con 301 cambiaría de método)');
 });
+test('sin barra final: GET /servicios → 301 a /servicios/ con la query; los archivos y /_astro, /assets, /api siguen su camino', async () => {
+  const res = await get(`${APEX}/servicios?utm_source=a`);
+  assert.deepEqual({ status: res.status, location: res.location, reached: res.reached }, { status: 301, location: `${APEX}/servicios/?utm_source=a`, reached: false });
+  const www = await get('https://www.directoproducciones.com/blog/x');
+  assert.deepEqual({ status: www.status, location: www.location }, { status: 301, location: `${APEX}/blog/x/` }, 'www y barra en un solo salto');
+  for (const path of ['/robots.txt', '/sitemap.xml', '/rss.xml', '/_astro/a.css', '/assets/m4/logo-original.jpg', '/api/contacto']) {
+    const other = await get(`${APEX}${path}`);
+    assert.notEqual(other.status, 301, path);
+  }
+});

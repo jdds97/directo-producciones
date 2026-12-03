@@ -17,18 +17,24 @@ const WWW_HOST = `www.${new URL(PRODUCTION_ORIGIN).hostname}`;
 export const buildApproved = (all: Partial<UrlMapRow>[]) => new Map(all.filter(r => r.aprobado_por && r.aprobado_el && (r.accion === 'redirigir' || r.accion === 'retirar')).map(r => [normalizePath(r.path!), r as UrlMapRow]));
 const approved = buildApproved([...urlMapRows, ...urlMapPatterns]);
 
+// Rutas de página sin barra final → con barra (la canónica que declara el HTML). Nunca archivos (con extensión) ni el panel, los estáticos del
+// build, los medios del sitio, las APIs ni /cdn-cgi (de Cloudflare). Mismo criterio de «archivo» que normalizePath.
+const NO_TRAILING_SLASH = /^\/(?:_emdash|_astro|assets|api|cdn-cgi)(?:\/|$)/;
+export const needsTrailingSlash = (pathname: string) => !pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(pathname) && !NO_TRAILING_SLASH.test(pathname);
+
 export type RedirectResult = { status: 301; location: string } | { status: 410 } | null;
-/** Solo en producción. www→apex y, si la ruta antigua tiene fila aprobada, redirección directa al destino final (un solo salto). */
+/** Solo en producción. Si la ruta antigua tiene fila aprobada, redirección directa al destino final; si no, www→apex y/o barra final, en un solo salto
+ *  y con la query intacta. Solo para GET/HEAD: el llamador no debe aplicarlo a otros métodos (un 301 los convertiría en GET). */
 export function resolveRedirect(url: URL, env: Env, rows = approved): RedirectResult {
   if (env !== 'production') return null;
   const path = normalizePath(url.pathname);
   const row = rows.get(path);
   if (row?.accion === 'retirar') return { status: 410 };
   if (row?.accion === 'redirigir' && row.destino) return { status: 301, location: `${PRODUCTION_ORIGIN}${row.destino}` };
-  if (url.hostname === WWW_HOST) return { status: 301, location: `${PRODUCTION_ORIGIN}${url.pathname}${url.search}` };
+  const slash = needsTrailingSlash(url.pathname);
+  if (url.hostname === WWW_HOST || slash) return { status: 301, location: `${PRODUCTION_ORIGIN}${url.pathname}${slash ? '/' : ''}${url.search}` };
   return null;
 }
-
 /** Respuesta 301 única del Worker (la usan local-gate.ts y middleware.ts). */
 export const permanentRedirect = (location: string) => new Response(null, { status: 301, headers: { Location: location, 'Cache-Control': 'public, max-age=3600' } });
 
