@@ -17,7 +17,10 @@
 //    Es de UNA vez: repetirlo vuelve a mandar a la papelera las que se hayan restaurado (para cargar más entradas, sin esta opción).
 //  - --actualizar-fotos (solo local o preview): en las entradas vivas que ya existen, si la foto destacada o su alt no son las del .md, sube la
 //    del .md y la cambia como el panel (handleContentUpdate). En producción la foto se cambia desde el panel.
-//  - Segunda pasada: 0 entradas, 0 medios, 0 fichas SEO, 0 fotos actualizadas y 0 a la papelera.
+//  - Revisión base: las entradas del origen que están en borrador sin ninguna revisión (las recién creadas y las de una carga anterior) reciben una
+//    revisión sin autor con su texto, apuntada como borrador (scripts/lib/base-revision.ts, como cms-seed-remote): la primera edición del panel no pierde
+//    el original. Nunca a una entrada tocada en el panel ni publicada.
+//  - Segunda pasada: 0 entradas, 0 medios, 0 fichas SEO, 0 fotos actualizadas, 0 revisiones base y 0 a la papelera.
 // --dry-run no se conecta a nada (qué existe ya solo se sabe al ejecutar de verdad). Solo lee IDs de wrangler.jsonc (no secretos); la
 // autenticación remota es la de wrangler, que este script nunca lee ni imprime. Nadie debe escribir en el panel mientras corre.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -33,6 +36,7 @@ import { MediaRepository, computeContentHash, generatePlaceholder, handleContent
 import { htmlToPortableText } from '@emdash-cms/gutenberg-to-portable-text';
 import { evaluatePublish, emptyRequiredFields, clientConfirmsReason, internalLinks, knownRoutes, MEDIA_LIMITS, POST_SLUG, ROLE } from '../src/lib/editorial-policy.ts';
 import { mediaRegistry } from '../src/lib/media-registry.ts';
+import { ensureBaseRevisions } from './lib/base-revision.ts';
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 1 ? process.argv[i + 1] : undefined; };
 const fail = (message: string): never => { console.error(message); process.exit(2); };
@@ -230,6 +234,9 @@ try {
     console.log(`hecho: ${JSON.stringify({ content: result.content, taxonomies: result.taxonomies })}`);
     if (publish) console.log(`publicación (${go} publicadas, ${pending.length - go} en borrador):\n${held.join('\n')}`);
   } else console.log(`medios: ${JSON.stringify(n)}`);
+
+  // Revisión base (sin autor) de los borradores del origen que no la tengan, después de crear (y de publicar lo que la política deja publicar).
+  console.log(`revisión base (sin autor) de las entradas en borrador: ${await ensureBaseRevisions(db, { posts: posts.map(p => ({ slug: p.slug })) })} creadas`);
 
   // --actualizar-fotos: entradas vivas cuya foto destacada (por hash) o alt no coinciden con el .md.
   if (updatePhotos) {

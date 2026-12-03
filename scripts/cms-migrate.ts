@@ -3,12 +3,16 @@
 // Crea solo entradas que no existen (onConflict: skip); nunca publica, nunca sobrescribe lo editado en el panel.
 // Esquema: las colecciones nuevas (team, band_logos…) se crean enteras y a las existentes se les AÑADEN los campos nuevos
 // (fotos, alt, estado…) con onConflict «update» solo sobre el modelo; ninguna entrada existente se toca.
+// Las entradas que quedan en borrador sin ninguna revisión (las recién creadas y las de una migración anterior que aún no la tienen) reciben su
+// revisión base sin autor con el texto de la semilla (scripts/lib/base-revision.ts, la misma lógica que cms-seed-remote): así la primera edición del
+// panel no pierde el original.
 import { readFileSync } from 'node:fs';
 import { Kysely, sql } from 'kysely';
 import { D1Dialect } from 'kysely-d1';
 import { getPlatformProxy } from 'wrangler';
 import { applySeed } from 'emdash/seed';
 import { mediaRegistry } from '../src/lib/media-registry.ts';
+import { ensureBaseRevisions } from './lib/base-revision.ts';
 
 const arg = (name: string) => process.argv[process.argv.indexOf(name) + 1];
 const persist = arg('--persist-to');
@@ -65,6 +69,7 @@ try {
   console.log(`schema: +${schema.fields?.created ?? 0} campos, ${schema.collections?.created ?? 0} colecciones nuevas`);
   const result = await applySeed(db, { version: '1', taxonomies: base.taxonomies, content: drafts.content }, { includeContent: true, onConflict: 'skip' });
   console.log(JSON.stringify(result.content ?? result, null, 1));
+  console.log(`revisión base (sin autor) de las entradas en borrador: ${await ensureBaseRevisions(db, drafts.content)} creadas`);
 } finally {
   await db.destroy();
   await proxy.dispose();
