@@ -100,7 +100,8 @@
     },
     "production": {
       "name": "directo-producciones",
-      // Sin `routes`: el dominio raíz se asocia como dominio personalizado en la fase cerrada previa al corte (todo en 503 salvo el panel)
+      // Ruta de zona del apex (registro A proxied en Cloudflare). En la fase cerrada todo responde 503 salvo el panel; en el corte se añade www.
+      "routes": [{ "pattern": "directoproducciones.com/*", "zone_name": "directoproducciones.com" }],
       // y www en el corte (RUNBOOK-LANZAMIENTO, OPERACION-EMDASH.md).
       "workers_dev": false,
       "preview_urls": false,
@@ -151,10 +152,10 @@
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "vars": {
         "APP_ENV": "production",
-        // Cloudflare Access del PANEL (/_emdash/*; identificadores NO secretos de la app de producción, aún sin crear). Vacíos = panel
+        // Cloudflare Access del PANEL (/_emdash/*; identificadores NO secretos de la app de producción «Directo Producciones producción (panel)»). Vacíos = panel
         // cerrado (503), también antes del corte. Con valores, el Worker exige su JWT en /_emdash/* salvo los medios públicos tras activar.
-        "ACCESS_TEAM_DOMAIN": "",
-        "ACCESS_AUD": "",
+        "ACCESS_TEAM_DOMAIN": "directo-producciones.cloudflareaccess.com",
+        "ACCESS_AUD": "5a3869a8f722e508cfae1380fa78c9cd626e796f8282b2302edd27031f5afb67",
         "CONTACT_FROM": "formulario@avisos.directoproducciones.com",
         "CONTACT_PERSISTENCE": "off",
         // Turnstile: mismo widget que la preview; TURNSTILE_SECRET se pone como secreto al crear el Worker (sin él, el formulario rechaza todo).
