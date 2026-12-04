@@ -47,8 +47,8 @@ for (const path of ['/', '/quienes-somos/', '/portfolio/', '/servicios/', '/comu
     check(!marker, `${path} sin avisos de revisión${marker ? ` («${marker}»)` : ''}`);
   }
 }
-const notFound = await get('/404');
-check(notFound.status === 404, `GET /404 → 404 (${notFound.status})`);
+const notFound = await get('/pagina-que-no-existe/'); // con barra final: sin ella, producción responde 301 a la ruta con barra
+check(notFound.status === 404, `GET /pagina-que-no-existe/ → 404 (${notFound.status})`);
 // Una entrada del blog si el sitemap la lista (sin entradas publicadas no hay nada que comprobar).
 const post = ((await (await get('/sitemap.xml')).text()).match(/<loc>([^<]*\/blog\/[^<\/]+\/?)<\/loc>/) ?? [])[1];
 if (post) {
