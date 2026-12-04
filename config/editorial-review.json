@@ -1,4 +1,6 @@
 {
-  "publishers": [],
+  "publishers": [
+    { "userId": "01M8ZWGMQ6XBFT70BSV957GA3C", "approver": "Jesús De Dios Sánchez" }
+  ],
   "reviews": []
 }
