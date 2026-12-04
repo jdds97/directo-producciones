@@ -9,7 +9,8 @@
   // la compuerta de src/cms/local-gate.ts cubra también HTML, medios y estáticos (en producción, tras el corte, salvo los estáticos del build).
   // Preview: sin ACCESS_TEAM_DOMAIN/ACCESS_AUD válidos queda cerrada.
   // Secretos de runtime (solo nombres; se fijan en Cloudflare, nunca aquí): los que defina el panel. El correo del formulario no usa clave:
-  // sale por el binding `send_email` CONTACT_EMAIL (Cloudflare Email Sending), restringido a un remitente y un destinatario.
+  // sale por el binding `send_email` CONTACT_EMAIL (Cloudflare Email Sending), restringido a un remitente y un destinatario; el del panel de EmDash,
+  // por PANEL_EMAIL (solo producción), restringido a su remitente y a los usuarios del panel.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "directo-producciones-m2-local",
   "main": "./src/worker.ts",
@@ -143,6 +144,21 @@
           "name": "CONTACT_EMAIL",
           "allowed_sender_addresses": ["formulario@avisos.directoproducciones.com"],
           "allowed_destination_addresses": ["info@directoproducciones.com"]
+        },
+        // Correo del PANEL de EmDash (enlace de inicio de sesión, invitaciones, recuperación): hook email:deliver de src/cms/editorial-plugin.ts,
+        // lógica en src/lib/panel-email.ts. Binding SEPARADO del formulario: otro remitente y solo los usuarios del panel. Añadir un usuario nuevo
+        // exige añadir su correo aquí Y en PANEL_RECIPIENTS (src/lib/panel-email.ts) por pull request; launch:readiness y guard-content comparan ambas listas.
+        // Preview y local no lo declaran ni envían (el hook solo registra tipo y destinatario enmascarado). Nunca `remote: true`.
+        {
+          "name": "PANEL_EMAIL",
+          "allowed_sender_addresses": ["panel@avisos.directoproducciones.com"],
+          "allowed_destination_addresses": [
+            "jesusdediossanchez@gmail.com",
+            "info@directoproducciones.com",
+            "smaya@directoproducciones.com",
+            "fvergara@directoproducciones.com",
+            "fdedios@directoproducciones.com"
+          ]
         }
       ],
       // Corte: Static Assets sirve /_astro, /assets y /page-transition.js sin invocar el Worker ni gastar CPU. launch:readiness solo acepta esta

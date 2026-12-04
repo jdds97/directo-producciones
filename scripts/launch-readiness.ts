@@ -41,8 +41,18 @@ const contactEmail = sendBindings.find((b) => b.name === 'CONTACT_EMAIL');
 const { approvedFact } = await import('../src/lib/facts');
 const recipient = approvedFact('contact.form_recipient_email')?.value;
 const destinations = contactEmail ? [contactEmail.destination_address, ...(contactEmail.allowed_destination_addresses ?? [])].filter(Boolean) : [];
-if (sendBindings.some((b) => b.name !== 'CONTACT_EMAIL' || b.remote)) block(`wrangler.jsonc env.${env}: el único binding send_email es CONTACT_EMAIL, sin remote.`);
+if (sendBindings.some((b) => (b.name !== 'CONTACT_EMAIL' && b.name !== 'PANEL_EMAIL') || b.remote)) block(`wrangler.jsonc env.${env}: los bindings send_email solo pueden ser CONTACT_EMAIL y PANEL_EMAIL, sin remote.`);
 if (env === 'production' && !contactEmail) block('wrangler.jsonc env.production: falta el binding send_email CONTACT_EMAIL (correo del formulario por Cloudflare Email Sending).');
+// Correo del panel de EmDash (hook email:deliver, src/lib/panel-email.ts): binding PANEL_EMAIL separado del formulario, con el remitente exacto y,
+// como destinatarios, exactamente los usuarios del panel. Producción lo exige (sin él, el enlace de inicio de sesión por correo no llega).
+const { PANEL_FROM, PANEL_RECIPIENTS } = await import('../src/lib/panel-email');
+const panelEmail = sendBindings.find((b) => b.name === 'PANEL_EMAIL');
+if (env === 'production' && !panelEmail) block('wrangler.jsonc env.production: falta el binding send_email PANEL_EMAIL (correo del panel de EmDash: enlace de inicio de sesión, invitaciones).');
+if (panelEmail) {
+  const same = (a: string[] | undefined, b: readonly string[]) => !!a && a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n');
+  if (!same(panelEmail.allowed_sender_addresses, [PANEL_FROM.email])) block(`wrangler.jsonc env.${env}: PANEL_EMAIL.allowed_sender_addresses debe ser exactamente [${PANEL_FROM.email}] (remitente del panel).`);
+  if (panelEmail.destination_address || !same(panelEmail.allowed_destination_addresses, PANEL_RECIPIENTS)) block(`wrangler.jsonc env.${env}: PANEL_EMAIL.allowed_destination_addresses debe tener como destinatarios exactamente los usuarios del panel (PANEL_RECIPIENTS de src/lib/panel-email.ts), sin destination_address.`);
+}
 if (contactEmail && JSON.stringify(contactEmail.allowed_sender_addresses) !== JSON.stringify([String(cfg.vars?.CONTACT_FROM ?? '')])) block(`wrangler.jsonc env.${env}: CONTACT_EMAIL.allowed_sender_addresses debe ser exactamente [CONTACT_FROM].`);
 if (contactEmail && (destinations.length !== 1 || destinations[0] !== recipient)) block(`wrangler.jsonc env.${env}: CONTACT_EMAIL debe enviar solo al destinatario aprobado (contact.form_recipient_email).`);
 if (!/^[^\s@]+@avisos\.directoproducciones\.com$/.test(String(cfg.vars?.CONTACT_FROM ?? ''))) block(`wrangler.jsonc env.${env}: CONTACT_FROM debe ser una dirección del subdominio avisos.`);
