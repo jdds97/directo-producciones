@@ -39,7 +39,7 @@ Petición del propietario (L49): «Nueva Información Local en realidad si busca
 | 6 | **Texto corto del formulario** | Resuelto | `ContactForm.astro` pinta, antes del aviso existente: «Responsable: Nueva Información Local S.L. Finalidad: atender tu consulta. Derechos y más información en la política de privacidad.» El responsable sale del hecho aprobado `entity.legal_name`. |
 | 7 | **Personas del equipo y logos de clientes** | Resuelto | Derechos autorizados por el propietario el 2026-12-04 (L41). |
 
-Los textos nuevos están en la semilla (`seed/content-drafts.json`, `seed/seed.json`) y en `src/content/m4-draft.json`. En producción las colecciones «Legal · Aviso legal» y «Legal · Privacidad» siguen en borrador sin publicar: hay que llevarles el texto nuevo (script preparado, no ejecutado con `--apply`) y publicarlas desde el panel.
+Los textos nuevos están en la semilla (`seed/content-drafts.json`, `seed/seed.json`) y en `src/content/m4-draft.json`. En producción, el 04-12-2026, los legales con los datos registrales se fusionaron y desplegaron (PR #33) y los borradores nuevos de «Legal · Aviso legal» y «Legal · Privacidad» se crearon sobre lo publicado; quedan por publicar desde el panel por un aprobador (no consta que ya estén publicados).
 
 ## Dependencias y riesgos
 
@@ -48,4 +48,4 @@ Los textos nuevos están en la semilla (`seed/content-drafts.json`, `seed/seed.j
 - **El inventario de cookies de Cloudflare** (`__cf_bm`, `cf_clearance`) no está detallado en cuanto a duración: no lo he verificado. Hay que comprobarlo en el navegador (herramientas de desarrollo) con la web desplegada y, si hace falta, añadirlo a la tabla.
 - **Panel de edición:** los datos de quienes editan (correo, nombre) los trata Cloudflare Access; es otro tratamiento, interno, que no figura en la política pública.
 - El nombre de Zoho en la política da por hecho que el cambio de correo está hecho al publicar. Si se publica antes, mantener «SiteGround» o la fórmula genérica.
-- Nada de esto se ha desplegado ni verificado en producción.
+- La web está abierta en producción desde el 04-12-2026; lo que no se ha verificado en producción (cookies de Cloudflare, publicación de los dos borradores nuevos) se indica arriba.
