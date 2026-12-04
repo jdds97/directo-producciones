@@ -100,9 +100,11 @@
     },
     "production": {
       "name": "directo-producciones",
-      // Ruta de zona del apex (registro A proxied en Cloudflare). En la fase cerrada todo responde 503 salvo el panel; en el corte se añade www.
-      "routes": [{ "pattern": "directoproducciones.com/*", "zone_name": "directoproducciones.com" }],
-      // y www en el corte (RUNBOOK-LANZAMIENTO, OPERACION-EMDASH.md).
+      // Rutas de zona del apex y de www (ambas deben ir proxied en Cloudflare). www se asocia en el corte: el Worker lo redirige al apex (src/lib/redirects.ts).
+      "routes": [
+        { "pattern": "directoproducciones.com/*", "zone_name": "directoproducciones.com" },
+        { "pattern": "www.directoproducciones.com/*", "zone_name": "directoproducciones.com" }
+      ],
       "workers_dev": false,
       "preview_urls": false,
       "observability": {
@@ -143,11 +145,10 @@
           "allowed_destination_addresses": ["info@directoproducciones.com"]
         }
       ],
-      // Hasta el corte, todo por la compuerta: 503 (config/launch.json) y /_astro y /assets solo con el JWT de Access (env-policy.ts).
-      // public/assets lleva medios sin versionar ni aprobar para publicación. PASO DEL CORTE (tras activar config/launch.json): cambiar a
-      // ["/*", "!/_astro/*", "!/assets/*", "!/page-transition.js"] para que Static Assets sirva esos estáticos sin invocar el Worker ni gastar
-      // CPU; launch:readiness solo acepta esa lista con el lanzamiento activado. Preview y local, siempre todo por el Worker.
-      "assets": { "run_worker_first": true },
+      // Corte: Static Assets sirve /_astro, /assets y /page-transition.js sin invocar el Worker ni gastar CPU. launch:readiness solo acepta esta
+      // lista con el lanzamiento activado y la checklist de config/launch.json completa (antes del corte, run_worker_first: true para que la
+      // compuerta vea medios y estáticos). Preview y local, siempre todo por el Worker.
+      "assets": { "run_worker_first": ["/*", "!/_astro/*", "!/assets/*", "!/page-transition.js"] },
       // Versión del Worker para la clave de la caché de HTML (src/lib/html-cache.ts): tras desplegar no se sirve HTML con /_astro antiguos.
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "vars": {
