@@ -7,6 +7,7 @@ import { parse } from 'yaml';
 import { m4PortfolioProjects } from '../src/lib/m4-portfolio-projects';
 import { collections as contractCollections, lists as contractLists, PORTFOLIO_MAX } from '../src/cms/contract';
 import { mediaRegistry, videoRegistry } from '../src/lib/media-registry';
+import { PANEL_FROM, PANEL_RECIPIENTS } from '../src/lib/panel-email';
 import type { WorkerConfig } from '../src/config/env-policy';
 if (existsSync('.env')) process.loadEnvFile('.env');
 // Dynamic imports required so process.loadEnvFile('.env') executes before flags module reads process.env.
@@ -72,9 +73,18 @@ const { rawConfig } = experimental_readRawConfig({ config: 'wrangler.jsonc' });
 const recipient = approvedFact('contact.form_recipient_email')?.value;
 const sendBindings = [rawConfig, ...Object.values(rawConfig.env ?? {})].flatMap((c) => (c as { send_email?: Record<string, unknown>[] }).send_email ?? []);
 const one = (v: unknown) => (Array.isArray(v) && v.length === 1 ? v[0] : undefined);
-if (sendBindings.some((b) => b.name !== 'CONTACT_EMAIL' || !/^[^"@\s]+@avisos\.directoproducciones\.com$/.test(String(one(b.allowed_sender_addresses))) ||
+const contactBindings = sendBindings.filter((b) => b.name === 'CONTACT_EMAIL');
+if (contactBindings.some((b) => !/^[^"@\s]+@avisos\.directoproducciones\.com$/.test(String(one(b.allowed_sender_addresses))) ||
   (one(b.allowed_destination_addresses) ?? b.destination_address) !== recipient || (b.allowed_destination_addresses && b.destination_address))) {
-  errors.push('wrangler.jsonc: cada binding send_email debe llamarse CONTACT_EMAIL, enviar solo desde una dirección de avisos.directoproducciones.com y solo al destinatario aprobado (contact.form_recipient_email).');
+  errors.push('wrangler.jsonc: el binding send_email CONTACT_EMAIL debe enviar solo desde una dirección de avisos.directoproducciones.com y solo al destinatario aprobado (contact.form_recipient_email).');
+}
+// Correo del panel de EmDash (PANEL_EMAIL, src/lib/panel-email.ts): remitente exacto y, como destinatarios, exactamente los usuarios del panel.
+const sameSet = (a: unknown, b: readonly string[]) => Array.isArray(a) && a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n');
+if (sendBindings.some((b) => b.name === 'PANEL_EMAIL' && (!sameSet(b.allowed_sender_addresses, [PANEL_FROM.email]) || !sameSet(b.allowed_destination_addresses, PANEL_RECIPIENTS) || b.destination_address))) {
+  errors.push(`wrangler.jsonc: el binding send_email PANEL_EMAIL debe enviar solo desde ${PANEL_FROM.email} y solo a los usuarios del panel (PANEL_RECIPIENTS de src/lib/panel-email.ts).`);
+}
+if (sendBindings.some((b) => b.name !== 'CONTACT_EMAIL' && b.name !== 'PANEL_EMAIL')) {
+  errors.push('wrangler.jsonc: los bindings send_email solo pueden ser CONTACT_EMAIL (formulario) y PANEL_EMAIL (panel de EmDash).');
 }
 if (!/"ratelimits"/.test(wrangler)) errors.push('wrangler.jsonc: falta el binding de límite de frecuencia del formulario (ratelimits).');
 // TURNSTILE_SITEKEY es pública (va en el HTML); TURNSTILE_SECRET nunca en vars.

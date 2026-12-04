@@ -5,6 +5,7 @@ import { evaluatePublish, mediaDenied, managedCollections, singletonCollections,
 import { invalidateSiteContent } from '../lib/site-content.ts';
 import { SINGLETON_SLUG, collections, lists } from './contract.ts';
 import { facts, isApproved } from '../lib/facts.ts';
+import { panelEmailHook, resolvePanelEmail, type PanelEmailEnv } from '../lib/panel-email.ts';
 import { env } from 'cloudflare:workers';
 import { APP_ENV } from '../config/flags.ts';
 import registryData from '../../.emdash/content-registry.json' with { type: 'json' };
@@ -102,9 +103,9 @@ export function createPlugin() {
   };
   const refresh = async (event: { collection: string }) => { invalidateSiteContent(event.collection); };
   return definePlugin({
-    id: 'dp-editorial-policy', version: '0.3.0',
+    id: 'dp-editorial-policy', version: '0.4.0',
     // content:read/write y media:write son los requisitos de EmDash para registrar estos hooks; el plugin no usa ctx.content ni ctx.media.
-    capabilities: ['hooks.content-policy:register', 'hooks.email-events:register', 'content:read', 'content:write', 'media:write'],
+    capabilities: ['hooks.content-policy:register', 'hooks.email-events:register', 'hooks.email-transport:register', 'content:read', 'content:write', 'media:write'],
     admin: { pages: [{ path: '/inicio', label: 'Inicio del equipo', icon: 'house' }], widgets: [{ id: 'estado', title: 'Estado del contenido', size: 'full' }] },
     routes: { admin: { permission: 'content:read_drafts', handler: async (rc) => panelBlocks(rc, (rc.input as { page?: string } | undefined)?.page ?? 'widget') } },
     hooks: {
@@ -139,7 +140,10 @@ export function createPlugin() {
         const denied = mediaDenied(event.file);
         if (denied) throw new Error(denied);
       } },
+      // Correos de plugins cancelados (no hay ninguno aprobado). Los del panel (enlace de inicio de sesión, invitaciones, recuperación) salen con
+      // source «system»: EmDash se salta beforeSend y los entrega por el único proveedor, email:deliver de abajo (binding PANEL_EMAIL en producción).
       'email:beforeSend': { errorPolicy: 'abort', handler: async () => false },
+      'email:deliver': panelEmailHook(() => resolvePanelEmail(env as unknown as PanelEmailEnv, APP_ENV)),
     },
   });
 }
