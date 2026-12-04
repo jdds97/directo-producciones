@@ -23,16 +23,22 @@ Esta guía es para el equipo que va a poner entradas en el blog y cambiar textos
 
 ## 1. Cómo se entra al panel
 
-La dirección del panel es `https://directoproducciones.com/_emdash/admin/` **(por confirmar: dirección definitiva tras el lanzamiento)**. Hay dos puertas, una detrás de otra:
+La dirección del panel es `https://directoproducciones.com/_emdash/admin/`, **sin `www`**: con `www` el panel no abre (en la prueba del 04-12-2026 daba un 404 porque `www` aún apuntaba a la web vieja). Guárdala en favoritos. Hay dos puertas, una detrás de otra:
 
 1. **Cloudflare Access (la puerta de la empresa).** Es una pantalla de Cloudflare que te pide tu correo. Solo pasan los correos que el administrador haya añadido a la lista. Si no estás en la lista, la pantalla te rechaza y hay que pedirle al administrador que te añada (`OPERACION-EMDASH.md`, «Producción: arranque del panel»). Cómo te llega el código o el enlace de comprobación de Access **(por confirmar)**.
-2. **Tu passkey (tu llave personal).** Es el inicio de sesión del propio panel. No hay contraseña: te identificas con el desbloqueo del dispositivo (huella, cara o PIN del ordenador o del móvil).
+2. **Tu passkey (tu llave personal).** Es el inicio de sesión del propio panel. No hay contraseña: te identificas con el desbloqueo del dispositivo (huella, cara o PIN). **La llave se guarda en el móvil**: es lo más cómodo y lo que se ha comprobado que funciona; un ordenador sin autenticador (por ejemplo, Linux con Chrome o Brave) no puede registrarla por sí solo, y entonces se usa el móvil.
 
-**La primera vez.** El administrador te invita desde «Usuarios» y te entrega un enlace por un canal seguro (el panel no envía correos). Abres el enlace, ya dentro de Access, y registras tu passkey.
+**La primera vez.** El administrador te invita desde «Usuarios» y te entrega un enlace por un canal seguro (el panel no envía correos). Abres el enlace, ya dentro de Access, y registras tu passkey (en el móvil) y, en cuanto puedas, la segunda.
+
+**Cómo invitar a una persona (lo hace un administrador):**
+1. **Access:** pedir al responsable técnico que añada su correo de empresa a la política de Access del panel. Sin esto, la pantalla de Cloudflare la rechaza aunque tenga cuenta.
+2. **Panel:** «Usuarios» → invitar, con su correo y el rol que le toca (quien vaya a aprobar tiene que ser **Administrador**). Copiar el enlace de invitación y entregárselo en privado.
+3. **La persona** abre el enlace desde su móvil, pasa Access y registra su passkey; después registra la segunda.
+4. **Si debe aprobar (publicar clase B):** hay que **registrarla como aprobador por pull request**. El responsable técnico lee su identificador de usuario y añade `{ "userId": "…", "approver": "Nombre y apellidos" }` a `config/editorial-review.json`; tras el redespliegue, la persona puede aprobar. Ser administrador no basta (ver el apartado 2 y `OPERACION-EMDASH.md`, «Aprobadores: qué falta para registrarlos»).
 
 **Reglas de la passkey:**
 - Una passkey solo vale para la dirección donde se registró. Las de la versión de pruebas no sirven en la web real.
-- Registra **dos**, en dos dispositivos distintos (por ejemplo, el portátil y el móvil). Si pierdes uno, entras con el otro.
+- **Registra una segunda llave, es muy recomendable**: en otro dispositivo o en un gestor de contraseñas compatible con passkeys (por ejemplo, Bitwarden). Si pierdes el móvil, entras con la segunda; con una sola llave y sin móvil, la recuperación no está ensayada (ver más abajo).
 - Es personal. No se comparte ni se presta (ver el apartado 11).
 - Si pierdes todos tus dispositivos, avisa al administrador. La recuperación de emergencia existe en el papel pero **no está ensayada** (`OPERACION-EMDASH.md`, «Recuperación de acceso al panel»).
 
@@ -48,7 +54,7 @@ El administrador asigna un rol a cada persona. Hay cinco papeles; cuatro son rol
 | **Administrador** | Todo lo del editor. Crear categorías. Invitar usuarios. Borrar para siempre desde la papelera (**no lo hagas**, apartado 11). | Cambiar la estructura de la web: eso se hace en el código (apartado 9). |
 | **Aprobador** | Es un administrador que figura en la lista oficial de aprobadores. **Es el único que puede publicar** entradas reales del blog, textos legales y textos con afirmaciones (cifras, años, superlativos). Queda registrado quién aprobó qué. | Aprobar sin estar en la lista: ser administrador no basta. |
 
-**Importante.** En el estado actual del repositorio la lista de aprobadores está **vacía** (`config/editorial-review.json`, `"publishers": []`). Mientras siga así, nadie puede publicar entradas reales del blog en producción, ni siquiera un administrador. Quienes publican y aprueban, según el cliente: **info@directoproducciones.com** y cada persona con su correo de empresa (**smaya@**, **fvergara@** y **fdedios@directoproducciones.com**). Todavía **no están dados de alta**: el registro necesita el identificador de usuario que EmDash asigna al crear cada cuenta, y esa cuenta solo existe tras invitar a la persona desde «Usuarios». Cómo se completa: `OPERACION-EMDASH.md`, «Aprobadores: qué falta para registrarlos».
+**Importante.** Solo puede publicar clase B quien figura en la lista de aprobadores (`config/editorial-review.json`). A 04-12-2026 figura **una** persona, el primer administrador (Jesús De Dios Sánchez); ningún otro administrador, ni el resto del equipo, puede publicar entradas reales del blog en producción hasta que se registre. Quienes publican y aprueban, según el cliente: **info@directoproducciones.com** y cada persona con su correo de empresa (**smaya@**, **fvergara@** y **fdedios@directoproducciones.com**). Todavía **no están dados de alta**: el registro necesita el identificador de usuario que EmDash asigna al crear cada cuenta, y esa cuenta solo existe tras invitar a la persona desde «Usuarios» (ver el apartado 1, «Cómo invitar a una persona»). Cómo se completa: `OPERACION-EMDASH.md`, «Aprobadores: qué falta para registrarlos».
 
 Las funciones exactas de colaborador y autor las decide el panel (EmDash), no nuestro código. Lo que sí hace nuestro código es exigir, para publicar una entrada, el rol de autor o superior (`src/lib/editorial-policy.ts:145`) y la aprobación de un aprobador (apartado 3).
 
@@ -194,7 +200,7 @@ Las cifras y datos de la empresa **que ya tienen aprobación** (contacto, denomi
 ### Nivel 2: bloqueos duros (no los salta nadie)
 
 - **Marcadores y frases prohibidas:** `lorem`, `example.com`, `TODO` o `PENDING` en mayúsculas, teléfonos de relleno, «sin cortes», «100 %», «líderes», «mejor precio» y «garantizamos». Mensaje: «Texto prohibido o marcador provisional: «…». Reescribe esa parte.» Y «Marcador entre corchetes sin sustituir.» (si queda algo como `[nombre]`).
-- **Textos legales con aviso de revisión.** Los cuatro textos legales (cookies, privacidad, aviso legal y condiciones) hoy son **borradores**. Mientras conserven un aviso de revisión o «por redactar», no se publican nunca, ni con aprobación: «Texto legal con un aviso de revisión o por redactar (…): sustitúyelo por el texto definitivo.» Cuando el texto definitivo esté revisado por una persona con competencia jurídica, se sustituye y lo publica un aprobador.
+- **Textos legales con aviso de revisión.** Los cuatro textos legales (cookies, privacidad, aviso legal y condiciones) están publicados desde el 04-12-2026; los cambios nuevos de aviso legal y privacidad nacen como **borradores** y solo los publica un aprobador. Mientras un texto conserve un aviso de revisión o «por redactar», no se publican nunca, ni con aprobación: «Texto legal con un aviso de revisión o por redactar (…): sustitúyelo por el texto definitivo.» Cuando el texto definitivo esté revisado por una persona con competencia jurídica, se sustituye y lo publica un aprobador.
 - **Derechos (`rights_ok`).** Cada ficha de cliente, logotipo, proyecto y persona del equipo tiene la casilla **«Derechos de uso confirmados»** (en el sistema, `rights_ok`) y un campo de **evidencia**. Sin los dos: «Falta la confirmación de derechos y su evidencia.» Para fotos o vídeos subidos en una página: «Fotos o vídeos subidos sin evidencia de derechos (quién autoriza y cuándo).» **Qué hacer:** averigua quién autorizó el uso, escríbelo con la fecha y marca la casilla. No marques la casilla por salir del paso: quedas como responsable.
 - **Fotos o vídeos externos.** «foto no admitida (proveedor externo, tipo de archivo o referencia no válidos)» o «vídeo no admitido … solo MP4»: sube el archivo desde tu ordenador.
 - **Rol insuficiente.** «Rol insuficiente: … lo publica un editor o superior.» Pide a alguien con rol superior que lo publique.
@@ -289,7 +295,7 @@ Referencias de esta guía al código (rama `main` en 56a027a). Si cambia el cód
 | Claves del borrador que no se editan en el panel | `src/cms/contract.ts:324-346` |
 | Caché de unos 5 min (300 s) para visitas anónimas | `src/lib/html-cache.ts:9-14`, `49` |
 | Caché interna de 30 s | `src/lib/site-content.ts:22` |
-| Lista de aprobadores (hoy vacía) | `config/editorial-review.json` |
+| Lista de aprobadores (hoy una persona; el resto, por PR) | `config/editorial-review.json` |
 | Restaurar de la papelera deja la entrada en borrador | `scripts/cms-e2e.mjs:319-329` |
 | Restaurar una revisión | `scripts/cms-e2e.mjs:225-226`; `OPERACION-EMDASH.md` («Guía editorial breve», puntos 3 y 7) |
 | Acceso al panel (Access y passkeys) | `OPERACION-EMDASH.md` («Producción: arranque del panel…») |
@@ -298,9 +304,9 @@ Referencias de esta guía al código (rama `main` en 56a027a). Si cambia el cód
 **Puntos marcados «(por confirmar)» en esta guía:**
 1. Funciones exactas de colaborador y autor (las define EmDash, no el repositorio): `OPERACION-EMDASH.md`, «Quién puede qué».
 2. Cómo entrega Access el código de comprobación.
-3. Dirección definitiva del panel en producción.
+3. (Resuelto) Dirección del panel en producción: `https://directoproducciones.com/_emdash/admin/`, sin www.
 4. Nombres exactos de los botones del panel (algunos en inglés).
-5. Quiénes serán aprobadores (la lista está vacía) y por qué canal se les avisa.
+5. Alta de los demás aprobadores (hoy solo hay uno) y por qué canal se les avisa.
 6. Quién mantiene la web, a quién se piden los cambios de la tabla del apartado 9 y por qué canal.
 7. Longitud máxima de la entradilla en el panel.
 8. Revisión base de entradas antiguas (apartado 7).
