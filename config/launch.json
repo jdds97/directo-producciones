@@ -10,11 +10,11 @@
   },
   "checklist": {
     "cloudflareResources": true,
-    "emailSendingDomainVerified": false,
+    "emailSendingDomainVerified": true,
     "dnsZoneReady": true,
-    "legalApproved": false,
-    "privacyContractApproved": false,
-    "firstDeliveryTestPassed": false,
-    "mediaApproved": false
+    "legalApproved": true,
+    "privacyContractApproved": true,
+    "firstDeliveryTestPassed": true,
+    "mediaApproved": true
   }
 }
