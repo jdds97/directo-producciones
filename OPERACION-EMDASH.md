@@ -265,9 +265,17 @@ El resto de la web no debe importarse como si fueran entradas del blog. Inicio, 
 - Si ya no existe ninguna fila de `users`, esta vía no sirve; reabrir el asistente de alta (`emdash:setup_complete` en `options`) es más delicado y no se documenta hasta ensayarlo.
 - El rpId de las passkeys es el dominio: las de la preview no valen en producción.
 
-## Copia programada y restauración (preparada, sin activar)
+## Copia programada y restauración (puesta en marcha el 4-12-2026; programada sin activar)
 
-**Estado:** preparada en `.github/workflows/backup.yml` y probada con herramientas simuladas (`tests/backup-workflow.test.ts`). Que se haya ejecutado en remoto no está verificado aquí: sin el bucket, la clave y la variable `BACKUP_RECIPIENT` el job falla sin subir nada. Lo crea el propietario con los pasos de abajo.
+**Estado real (4-12-2026, observado):**
+- **Bucket** `directo-producciones-backups`, jurisdicción `eu`, creado con el token de despliegue. `dev-url` (r2.dev) deshabilitado y sin dominios personalizados. No está asociado a ningún binding de `wrangler.jsonc`.
+- **Retención:** regla de ciclo de vida `caduca-30d` (prefijo `d1/`, expira a los 30 días); además del paso de borrado del workflow (días 31 a 37).
+- **Clave pública:** variable `BACKUP_RECIPIENT` en el entorno `production` del repositorio `jdds97/directo-producciones` (no hay secreto con ese nombre). Los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` existen en ese entorno.
+- **Clave privada:** en manos del propietario; copia local en `.private/backups/age-key.txt` (modo 600, ignorada por git; no está en GitHub ni en Cloudflare). El propietario debe moverla a su gestor de contraseñas y a una copia offline (ver abajo): sin ella las copias no se pueden descifrar.
+- **Primera copia a mano:** run `47415508159` (`workflow_dispatch`, rama `main`, commit `c5e4ebb`), terminado en `success`. Dejó cuatro objetos `d1/2026-12-04/*.age` (`DB.sql` 1.201.891 B, `CONTACT_DB.sql` 1.636 B, `manifest.json` 778 B, `MEDIA-INVENTARIO.json` 1.176 B). Descargados y descifrados con la clave privada: los sha256 de `DB.sql`, `CONTACT_DB.sql` y `MEDIA-INVENTARIO.json` coinciden con `manifest.json`; `DB.sql` trae el esquema de `users`, `credentials` y 23 tablas `ec_*`, y `CONTACT_DB.sql` el de `contact_submissions` y `contact_daily`. Los temporales de `/tmp` se borraron.
+- **Sin hacer todavía:** la restauración completa en una D1 nueva (ver «Restauración»; hasta ensayarla, la copia no cuenta como probada) y la copia programada diaria (la variable `LAUNCH_ACTIVATED=true` ya está fijada desde la apertura) (el último run programado, 4-12-2026, salió `skipped`).
+
+Lo anterior se hizo siguiendo los pasos de «Puesta en marcha»; el workflow se había probado antes solo en local con herramientas simuladas (`tests/backup-workflow.test.ts`).
 
 **Qué hace.** Cada día a las 03:17 UTC (y a mano: Actions → Backup → Run workflow), en el entorno de GitHub `production`, y solo si `vars.LAUNCH_ACTIVATED == 'true'` o es manual:
 
@@ -325,7 +333,7 @@ El resto de la web no debe importarse como si fueran entradas del blog. Inicio, 
 
 **Límites y sin verificar.**
 - **Los objetos de medios de R2 no se copian aquí**: solo su inventario. R2 no tiene versionado: la copia de los objetos sigue siendo `cms:backup -- export` a mano (se descarga y comprueba cada objeto); hoy tampoco se ha ensayado restaurarlos en un bucket nuevo.
-- El workflow **no se ha ejecutado en GitHub**: sin verificar que `age` se instala con `apt` en `ubuntu-latest`, que `wrangler r2 object delete` de una clave inexistente no da error (si diera error, el paso solo avisa y la copia ya subida es válida) ni el consumo de la cuota de D1 durante la exportación. Tampoco que el token tenga los permisos suficientes sobre el bucket nuevo.
+- El workflow se ejecutó en GitHub una vez a mano (run `47415508159`, `success`, 1 min 43 s): `age` se instala con `apt`, el token tiene permisos sobre el bucket (crear, regla de ciclo de vida, escribir y leer objetos) y el paso de borrado terminó sin error. **Sin verificar:** el consumo de la cuota de D1 durante la exportación y la restauración completa.
 - Con `LAUNCH_ACTIVATED` sin activar, la copia programada no corre (solo la manual): antes del lanzamiento hay que lanzarla a mano tras sembrar y tras cada carga importante.
 - Solo age (no gpg): una sola clave pública. Rotarla = generar otra, cambiar `BACKUP_RECIPIENT` y conservar la anterior para descifrar las copias antiguas.
 
@@ -339,13 +347,13 @@ La página de cookies indica que la web solo usa cookies técnicas necesarias (s
 
 ## Pendientes antes de llamar al blog «listo»
 
-- Hecho el 04-12-2026: Access de producción (panel y Bypass de imágenes del blog), despliegue cerrado y apertura, carga del blog en producción, primer administrador y aprobador, publicación de las 80 entradas, 55 redirecciones aprobadas. La ruta pública de medios por clave es la que sirve las imágenes del blog (app de Access con Bypass).
-- Las 26 entradas del WXR del 4-10-2026 se importaron como borradores solo en una persistencia local aislada; en producción se retiran con `--retirar-antiguas` y se redirigen según `config/url-map.json`. Los ficheros de `wp-content/uploads` no se pueden descargar del sitio público (se necesitaría una copia de las subidas).
-- Pendiente: invitar a `smaya@`, `fvergara@` y `fdedios@` con rol Administrador (cada uno en la política de Access y con su passkey) y registrarlos como aprobadores por PR (ver «Aprobadores»); `info@` es un buzón compartido y su alta depende de la decisión de abajo. Cada persona debe tener además una segunda passkey.
-- Publicar los dos borradores nuevos de Aviso legal y Privacidad (RM, DPO, plazo de conservación y transferencias, 04-12-2026): los publica un aprobador desde el panel; no consta que ya se hayan publicado.
-- Vídeos de `/assets`: en producción responden 200 sin 206 a `Range` (04-12-2026): probar en Safari/iPhone y, si falla, servirlos con Range.
-- La siembra (`cms-seed-remote`), la carga del blog (`cms-blog-remote`) y la copia (`cms:backup -- export`) con restauración de las D1 en bases desechables ya se ensayaron contra la preview el 19-11-2026. Falta restaurar medios de R2 en un bucket nuevo y repetir la copia en producción (no verificado si ya se ejecutó).
-- Copia programada: crear la clave age, el bucket `directo-producciones-backups` y la variable `BACKUP_RECIPIENT`, lanzarla a mano y ensayar la restauración en una D1 nueva (ver «Copia programada y restauración»).
+- Ensayo local hecho: las 26 entradas publicadas del WXR del 4-10-2026 están importadas como borradores en una persistencia aislada (0 publicadas). Faltan los medios (los ficheros de `wp-content/uploads` no se pueden descargar del sitio público: se necesita una copia de las subidas), la revisión editorial/de derechos y aplicar las redirecciones con ruta fechada (`src/cms/wp-contract.ts`).
+- Decidir si la ruta pública de medios por clave es aceptable en producción (el panel ya se probó en local con un navegador).
+- Confirmar quiénes serán administradores, aprobadores y editores; crear sus cuentas con la secuencia de «Producción: arranque del panel».
+- Crear las aplicaciones de Access de producción y, con su AUD en `wrangler.jsonc`, activar `closedDeploy` para el despliegue cerrado previo a la activación.
+- Cargar en producción las entradas de `content/blog` con `scripts/cms-blog-remote.ts` (ver «Migración, caché, copia y WordPress»): ya ensayado en preview el 19-11-2026; falta ejecutarlo en producción con autorización, y publicarlas desde el panel con aprobador.
+- La siembra (`cms-seed-remote`), la carga del blog (`cms-blog-remote`) y la copia (`cms:backup -- export`) con restauración de las D1 en bases desechables ya se ensayaron contra la preview el 19-11-2026. Falta restaurar medios de R2 en un bucket nuevo y repetir la copia en producción.
+- Copia programada: bucket, clave, variable y primera copia a mano hechos el 4-12-2026; falta ensayar la restauración en una D1 nueva, que el propietario guarde la clave privada y activar `LAUNCH_ACTIVATED` para que corra a diario (ver «Copia programada y restauración»).
 - Revisar en el panel roles, passkeys, recuperación de acceso, migraciones y carga/lectura de medios en R2.
 - Probar listado, portada, taxonomías, imágenes, búsquedas/enlaces y publicación con contenido aprobado.
 
