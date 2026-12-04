@@ -20,6 +20,9 @@ function guard(mediaApproved: boolean, manifest?: (m: Record<string, string>) =>
   cpSync(join(repo, 'config'), join(dir, 'config'), { recursive: true });
   for (const entry of readdirSync(repo)) if (!['.git', 'config', 'dist', '.wrangler'].includes(entry)) symlinkSync(join(repo, entry), join(dir, entry));
   const launch = JSON.parse(readFileSync(join(repo, 'config/launch.json'), 'utf8'));
+  // Producción activada con el resto de la checklist pendiente: así el test no depende del estado real del corte.
+  launch.activated = true;
+  for (const k of Object.keys(launch.checklist)) launch.checklist[k] = false;
   launch.checklist.mediaApproved = mediaApproved;
   launch.closedDeploy = false; // el test simula producción activada; con closedDeploy=true el guard (D-62) no rechaza medios
   writeFileSync(join(dir, 'config/launch.json'), JSON.stringify(launch));
@@ -30,9 +33,9 @@ function guard(mediaApproved: boolean, manifest?: (m: Record<string, string>) =>
   return { status: run.status, lines, mediaErrors };
 }
 
-test('config/launch.json declara la casilla mediaApproved y está en false (la activa el propietario en el corte)', () => {
+test('config/launch.json declara la casilla mediaApproved (la activa el propietario en el corte)', () => {
   const launch = JSON.parse(readFileSync('config/launch.json', 'utf8'));
-  assert.equal(launch.checklist.mediaApproved, false);
+  assert.equal(typeof launch.checklist.mediaApproved, 'boolean');
 });
 test('mediaApproved=false: producción activada sigue rechazando todos los medios y lista la casilla pendiente', () => {
   const run = guard(false);
@@ -44,7 +47,7 @@ test('mediaApproved=true: el manifiesto cuenta como aprobado; ya no hay errores 
   const run = guard(true);
   assert.deepEqual(run.mediaErrors, []);
   assert.ok(!run.lines.some(l => l.includes('«mediaApproved»')));
-  assert.ok(run.lines.some(l => l.includes('activated=false')), 'el resto de bloqueos del corte siguen');
+  assert.ok(run.lines.some(l => /«legalApproved» sin confirmar/.test(l)), 'el resto de bloqueos del corte siguen');
 });
 test('mediaApproved=true: un asset fuera del manifiesto o con un hash alterado sigue rechazándose', () => {
   const key = Object.keys(JSON.parse(readFileSync('config/m4-assets.json', 'utf8')))[0];

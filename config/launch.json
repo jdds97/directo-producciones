@@ -3,18 +3,18 @@
   "_nota": "Hito de primer lanzamiento. Solo el propietario lo cambia, en un PR revisado. Mientras activated sea false, deploy.yml no despliega (salvo el despliegue cerrado de closedDeploy). Tras activarlo, cada integración en main se despliega sola.",
   "_notaMedios": "checklist.mediaApproved: aprobación del propietario para PUBLICAR los medios del manifiesto config/m4-assets.json. Solo el propietario la pone a true, en el PR del corte; con ella true, guard-content acepta en producción activada los assets del manifiesto (con su hash, sin excepciones). Como el resto de la checklist, también bloquea el corte mientras sea false.",
   "_notaCerrado": "D-62 · closedDeploy: solo el propietario lo pone a true, en un PR revisado. Con activated=false, deploy.yml despliega producción cerrada (público en 503, panel tras Access) con launch:readiness --closed y el smoke --closed. Con activated=true no tiene efecto.",
-  "activated": false,
+  "activated": true,
   "closedDeploy": true,
   "previewChecklist": {
     "storageReady": false
   },
   "checklist": {
-    "cloudflareResources": false,
-    "emailSendingDomainVerified": false,
-    "dnsZoneReady": false,
-    "legalApproved": false,
-    "privacyContractApproved": false,
-    "firstDeliveryTestPassed": false,
-    "mediaApproved": false
+    "cloudflareResources": true,
+    "emailSendingDomainVerified": true,
+    "dnsZoneReady": true,
+    "legalApproved": true,
+    "privacyContractApproved": true,
+    "firstDeliveryTestPassed": true,
+    "mediaApproved": true
   }
 }
