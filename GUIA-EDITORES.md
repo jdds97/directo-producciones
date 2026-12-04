@@ -1,5 +1,7 @@
 # Guía para editores de la web de Directo Producciones
 
+> Guía para usuarios no técnicos: [docs-cliente/guia-usuarios-panel.md](docs-cliente/guia-usuarios-panel.md)
+
 Esta guía es para el equipo que va a poner entradas en el blog y cambiar textos y fotos de la web desde el panel. No hace falta saber programar.
 
 **Estado a la fecha de esta guía.** El panel está probado en un entorno de ensayo con usuarios de prueba. El panel de producción todavía no tiene usuarios reales ni contenido publicado (`OPERACION-EMDASH.md`, «Producción: arranque del panel»). Cuando algo de esta guía dependa de ese lanzamiento, lo señalo. Lo que no he podido comprobar en el código va marcado **(por confirmar)**. Los nombres exactos de algunos botones los pone el propio panel (EmDash 1.1.0) y alguno sale en inglés: **(por confirmar con capturas en producción)**.
