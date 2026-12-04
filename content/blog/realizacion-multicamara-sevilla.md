@@ -56,7 +56,7 @@ Para actos sencillos o contenidos muy breves, una cámara puede ser suficiente. 
 5. **Postproducción**: edición, gráficos y versiones finales.
 6. **Distribución**: emisión en televisión, web, redes o plataforma propia.
 
-Muchos proyectos continúan con una temporada de programas o con una televisión online para una entidad. Es una línea que combina bien con la [retransmisión de eventos](/blog/streaming-eventos-sevilla/).
+Muchos proyectos continúan con una temporada de programas o con una televisión online para una entidad. Es una línea que combina bien con la [retransmisión de eventos](/streaming/).
 
 ## Qué preparar antes de hablar con una productora
 
