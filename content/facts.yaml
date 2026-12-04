@@ -24,6 +24,14 @@
   approved_by: "Jesús De Dios Sánchez"
   approved_at: "2026-11-01"
   required_for_launch: true
+- id: entity.mercantile_registry
+  value: "Inscrita en el Registro Mercantil de Sevilla, tomo 6279, folio 144, hoja SE-111584, inscripción 1ª"
+  status: approved
+  source: "BORME núm. 223, 23-11-2016, anuncio 474677: https://www.boe.es/borme/dias/2016/11/23/pdfs/BORME-A-2016-223-41.pdf"
+  evidence: "Datos registrales de Nueva Información Local S.L. (constitución, NIF B90293168, domicilio C/ Malva 2 F, 41089 Dos Hermanas) según el BORME núm. 223 del 23-11-2016, anuncio 474677, https://www.boe.es/borme/dias/2016/11/23/pdfs/BORME-A-2016-223-41.pdf; petición del propietario (L49): «Nueva Información Local en realidad si busca toda la info que necesites para completar los datos legales porfavor». Dato de 2016: la inscripción vigente puede tener asientos posteriores."
+  approved_by: "Jesús De Dios Sánchez"
+  approved_at: "2026-12-04"
+  required_for_launch: true
 - id: entity.headquarters
   value: "Sevilla (Los Bermejales)"
   status: approved

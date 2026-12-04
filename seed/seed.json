@@ -6918,7 +6918,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 640
+            "maxLength": 780
           }
         },
         {
@@ -6954,7 +6954,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 1540
+            "maxLength": 1760
           }
         },
         {
@@ -7109,7 +7109,7 @@
           "type": "text",
           "required": false,
           "validation": {
-            "maxLength": 590
+            "maxLength": 640
           }
         },
         {

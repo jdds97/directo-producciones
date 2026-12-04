@@ -13,6 +13,7 @@ const copy = await pageCopy("Contacto");
 // Etiquetas de las opciones: editables. El valor que se envía es siempre el de SERVICES (contact-mail.ts).
 const serviceLabels = [copy.form_servicio_op_1, copy.form_servicio_op_2, copy.form_servicio_op_3];
 const recipient = approvedFact("contact.form_recipient_email");
+const controller = approvedFact("entity.legal_name");
 const code = Astro.url.searchParams.get("consulta") ?? "";
 // Producción nunca simula el envío: un ?consulta=simulada escrito a mano no pinta el aviso de revisión.
 const result = APP_ENV === "production" && code.startsWith("simulada") ? "" : RESULT_MESSAGES[code] ?? "";
@@ -28,7 +29,7 @@ const sitekey = ((env as TurnstileEnv).TURNSTILE_SITEKEY ?? "").trim();
   action="/api/contacto"
   data-contact-form
   data-fact-id={recipient?.id}
-  aria-describedby="contact-form-privacy contact-form-status"
+  aria-describedby="contact-form-controller contact-form-privacy contact-form-status"
 >
   <h2>{variant === "home" ? copy.form_titulo_home : copy.form_titulo}</h2>
 
@@ -59,6 +60,11 @@ const sitekey = ((env as TurnstileEnv).TURNSTILE_SITEKEY ?? "").trim();
     <label>No rellenar<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
   </div>
 
+  {controller && (
+    <p id="contact-form-controller" class="contact-form-privacy">
+      <strong>Responsable:</strong> {controller.value} <strong>Finalidad:</strong> atender tu consulta. Derechos y más información en la <a href="/privacidad/">{copy.form_privacidad_enlace}</a>.
+    </p>
+  )}
   <p id="contact-form-privacy" class="contact-form-privacy">
     {copy.form_privacidad_a} <strong>{recipient?.value}</strong>{copy.form_privacidad_b}{sitekey && ` ${copy.form_privacidad_turnstile}`} {copy.form_privacidad_c} {copy.form_privacidad_d} <a href="/privacidad/">{copy.form_privacidad_enlace}</a>.
   </p>

@@ -20,21 +20,26 @@ Autor: agente de Gentle AI, por encargo del cliente («los textos legales revisa
    - Cita el RGPD (Reglamento (UE) 2016/679) y la LOPDGDD (Ley Orgánica 3/2018).
    - Añade que no hay decisiones automatizadas con efectos jurídicos ni perfiles (RGPD art. 13.2.f, verificar).
    - Nombra a Zoho como proveedor del correo en lugar de «el proveedor del buzón de correo» (art. 13.1.e, destinatarios; verificar).
-3. **Cookies y Condiciones:** sin cambios. El texto de cookies es coherente con el código; las Condiciones no tratan datos ni mencionan servicios retirados.
+3. **Actualización del 2026-12-04:** véase «Estado de los puntos pendientes» más abajo (RM, DPO, plazo, transferencias y formulario).
+4. **Cookies y Condiciones:** sin cambios. El texto de cookies es coherente con el código; las Condiciones no tratan datos ni mencionan servicios retirados.
 
 Los textos se editan en el panel (colecciones «Legal · …»). Si el cliente prefiere otra redacción, se cambia ahí sin tocar código.
 
-## Lo que falta y necesito del cliente
+## Estado de los puntos pendientes (actualizado el 2026-12-04)
 
-| # | Punto | Por qué | Texto exacto que necesito |
+Petición del propietario (L49): «Nueva Información Local en realidad si busca toda la info que necesites para completar los datos legales porfavor». Los puntos 1 a 7 quedan resueltos con las fuentes de la columna «Cómo se resolvió». Siguen siendo texto técnico, no asesoramiento jurídico.
+
+| # | Punto | Estado | Cómo se resolvió |
 |---|---|---|---|
-| 1 | **Registro Mercantil** | La LSSI-CE art. 10 (verificar) exige los datos de inscripción de una sociedad. Hoy el aviso no los lleva. | «Inscrita en el Registro Mercantil de [provincia], tomo [N], folio [N], hoja [SE-N], inscripción [N]» (de la nota simple o de las escrituras). |
-| 2 | **Delegado de Protección de Datos (DPO)** | RGPD art. 13.1.b y art. 37 (verificar): solo si es obligatorio. Para una productora pequeña lo probable es que no. | Una de estas dos frases: «No hemos designado DPO porque no estamos obligados» o «Nuestro DPO es [nombre], [correo]». |
-| 3 | **Plazo de conservación** | RGPD art. 13.2.a (verificar): hoy dice «el tiempo necesario… y después durante los plazos legales», sin cifra. | «Conservamos las consultas [N] meses desde la última comunicación». Propuesta técnica ya preparada: 90 días si se activa guardarlas en la web (ver `OPERACION-INFRA.md`). |
-| 4 | **Teléfono en el aviso legal** | LSSI-CE art. 10 (verificar) pide un medio de contacto directo; el correo ya lo cumple. El hecho `contact.public_phone` está en estado `decided`, no aprobado, así que no puedo insertarlo. | «Apruebo el teléfono 679 729 727 como dato de contacto público del aviso legal». |
-| 5 | **Transferencias fuera del EEE** | RGPD art. 13.1.f (verificar): hoy el texto dice «con las garantías adecuadas» sin concretarlas. | Qué garantía aplican Zoho y Cloudflare (cláusulas contractuales tipo, Marco de Privacidad de Datos UE-EEUU…) según sus contratos de encargo. No la escribo sin ese dato. |
-| 6 | **Texto corto del formulario** | LOPDGDD art. 11 (verificar) pide en la primera capa: responsable, finalidad y vía de ejercicio de derechos. El aviso bajo el botón (`ContactForm.astro`, fuera de lo que me autorizaron) no nombra al responsable ni la finalidad. | Visto bueno para esta frase: «Responsable: Nueva Información Local S.L. Finalidad: atender tu consulta. Derechos y más información en la política de privacidad.» |
-| 7 | **Personas del equipo y logos de clientes** | Las fotos, nombres y logos de `team`, `clients` y `band_logos` están sin derechos confirmados (`rights_ok: false`). | «Confirmo que tenemos autorización de estas personas y empresas para publicar su imagen y logo: [lista]». |
+| 1 | **Registro Mercantil** | Resuelto | Nuevo hecho aprobado `entity.mercantile_registry`: Registro Mercantil de Sevilla, tomo 6279, folio 144, hoja SE-111584, inscripción 1ª. Fuente: BORME núm. 223, 23-11-2016, anuncio 474677 (https://www.boe.es/borme/dias/2016/11/23/pdfs/BORME-A-2016-223-41.pdf). El aviso legal lo cita con `{{fact:entity.mercantile_registry}}` tras el domicilio. Es un dato de 2016: si hubo asientos posteriores, lo vigente está en el Registro. |
+| 2 | **Delegado de Protección de Datos (DPO)** | Resuelto | La política de privacidad dice: «No hemos designado un delegado de protección de datos porque no estamos obligados a ello». |
+| 3 | **Plazo de conservación** | Resuelto | «El tiempo necesario para responder y, como máximo, 12 meses desde la última comunicación, salvo obligación legal de conservarlas más tiempo». |
+| 4 | **Teléfono en el aviso legal** | Resuelto | `contact.public_phone` aprobado el 2026-12-04 (decisión 3A del propietario). |
+| 5 | **Transferencias fuera del EEE** | Resuelto | «Algunos proveedores (Cloudflare, Zoho) pueden tratar datos fuera del Espacio Económico Europeo; en ese caso lo hacen con las garantías del RGPD, como las cláusulas contractuales tipo de la Comisión Europea o el Marco de Privacidad de Datos UE-EE. UU.». No afirma qué garantía concreta aplica cada proveedor: eso no está comprobado contra sus contratos de encargo. |
+| 6 | **Texto corto del formulario** | Resuelto | `ContactForm.astro` pinta, antes del aviso existente: «Responsable: Nueva Información Local S.L. Finalidad: atender tu consulta. Derechos y más información en la política de privacidad.» El responsable sale del hecho aprobado `entity.legal_name`. |
+| 7 | **Personas del equipo y logos de clientes** | Resuelto | Derechos autorizados por el propietario el 2026-12-04 (L41). |
+
+Los textos nuevos están en la semilla (`seed/content-drafts.json`, `seed/seed.json`) y en `src/content/m4-draft.json`. En producción las colecciones «Legal · Aviso legal» y «Legal · Privacidad» siguen en borrador sin publicar: hay que llevarles el texto nuevo (script preparado, no ejecutado con `--apply`) y publicarlas desde el panel.
 
 ## Dependencias y riesgos
 
