@@ -25,23 +25,21 @@ Esta guía es para el equipo que va a poner entradas en el blog y cambiar textos
 
 ## 1. Cómo se entra al panel
 
-La dirección del panel es `https://directoproducciones.com/_emdash/admin/`, **sin `www`**: con `www` el panel no abre (en la prueba del 04-12-2026 daba un 404 porque `www` aún apuntaba a la web vieja). Guárdala en favoritos. Hay dos puertas, una detrás de otra:
+La dirección del panel es `https://directoproducciones.com/_emdash/admin/`, **sin `www`**: con `www` el panel no abre (en la prueba del 04-12-2026 daba un 404 porque `www` aún apuntaba a la web vieja). Guárdala en favoritos. Desde el 05-12-2026 **ya no hay pantalla de Cloudflare ni código de comprobación**: se entra directamente a la pantalla de inicio de sesión del panel, con tu passkey.
 
-1. **Cloudflare Access (la puerta de la empresa).** Es una pantalla de Cloudflare que te pide tu correo. Solo pasan los correos que el administrador haya añadido a la lista. Si no estás en la lista, la pantalla te rechaza y hay que pedirle al administrador que te añada (`OPERACION-EMDASH.md`, «Producción: arranque del panel»). Cómo te llega el código o el enlace de comprobación de Access **(por confirmar)**.
-2. **Tu passkey (tu llave personal).** Es el inicio de sesión del propio panel. No hay contraseña: te identificas con el desbloqueo del dispositivo (huella, cara o PIN). **La llave se guarda en el móvil**: es lo más cómodo y lo que se ha comprobado que funciona; un ordenador sin autenticador (por ejemplo, Linux con Chrome o Brave) no puede registrarla por sí solo, y entonces se usa el móvil.
+**Tu passkey (tu llave personal).** Es el inicio de sesión del propio panel. No hay contraseña: te identificas con el desbloqueo del dispositivo (huella, cara o PIN). **La llave se guarda en el móvil**: es lo más cómodo y lo que se ha comprobado que funciona; un ordenador sin autenticador (por ejemplo, Linux con Chrome o Brave) no puede registrarla por sí solo, y entonces se usa el móvil.
 
-**La primera vez.** El administrador te invita desde «Usuarios» y el panel te envía la invitación por correo (remitente `panel@avisos.directoproducciones.com`, «Directo Producciones · Panel»). Abres el enlace, ya dentro de Access, y registras tu passkey (en el móvil) y, en cuanto puedas, la segunda.
+**La primera vez.** El administrador te invita desde «Usuarios» y el panel te envía la invitación por correo (remitente `panel@avisos.directoproducciones.com`, «Directo Producciones · Panel»). Abres el enlace y registras tu passkey (en el móvil) y, en cuanto puedas, la segunda.
 
-**Si pierdes tu passkey o no puedes usarla:** en la pantalla de inicio de sesión elige **«Iniciar sesión con enlace de correo electrónico»**; te llega un enlace al correo (caduca a los 15 minutos y vale una vez). Tiene que ser el correo con el que se creó tu cuenta y haber pasado antes la pantalla de Cloudflare Access. Si el correo no llega, mira en spam y, si sigue sin llegar, avisa al responsable técnico. *(Pendiente de la primera prueba real tras el despliegue.)*
+**Si pierdes tu passkey o no puedes usarla:** en la pantalla de inicio de sesión elige **«Iniciar sesión con enlace de correo electrónico»**; te llega un enlace al correo (caduca a los 15 minutos y vale una vez). Tiene que ser el correo con el que se creó tu cuenta. Si el correo no llega, mira en spam y, si sigue sin llegar, avisa al responsable técnico. *(Pendiente de la primera prueba real tras el despliegue.)*
 
 **Quién puede recibir estos correos.** Solo los usuarios del panel: `jesusdediossanchez@gmail.com`, `info@`, `smaya@`, `fvergara@` y `fdedios@directoproducciones.com`. Para una persona nueva, el responsable técnico tiene que añadir su correo a esa lista con un pull request; mientras no esté, la invitación o el enlace a esa persona fallan.
 
 **Cómo invitar a una persona (lo hace un administrador):**
-1. **Access:** pedir al responsable técnico que añada su correo de empresa a la política de Access del panel. Sin esto, la pantalla de Cloudflare la rechaza aunque tenga cuenta.
-2. **Correo del panel:** si su correo no es uno de los cinco de arriba, pedir al responsable técnico que lo añada a la lista de destinatarios del correo del panel (pull request). Sin esto, la invitación no se puede enviar.
+1. **Correo del panel:** si su correo no es uno de los cinco de arriba, pedir al responsable técnico que lo añada a la lista de destinatarios del correo del panel (pull request). Sin esto, la invitación no se puede enviar.
    **Panel:** «Usuarios» → invitar, con su correo y el rol que le toca (quien vaya a aprobar tiene que ser **Administrador**). La invitación le llega por correo; si falla el envío, el panel muestra el error.
-3. **La persona** abre el enlace del correo desde su móvil, pasa Access y registra su passkey; después registra la segunda.
-4. **Si debe aprobar (publicar clase B):** hay que **registrarla como aprobador por pull request**. El responsable técnico lee su identificador de usuario y añade `{ "userId": "…", "approver": "Nombre y apellidos" }` a `config/editorial-review.json`; tras el redespliegue, la persona puede aprobar. Ser administrador no basta (ver el apartado 2 y `OPERACION-EMDASH.md`, «Aprobadores: qué falta para registrarlos»).
+2. **La persona** abre el enlace del correo desde su móvil y registra su passkey; después registra la segunda.
+3. **Si debe aprobar (publicar clase B):** hay que **registrarla como aprobador por pull request**. El responsable técnico lee su identificador de usuario y añade `{ "userId": "…", "approver": "Nombre y apellidos" }` a `config/editorial-review.json`; tras el redespliegue, la persona puede aprobar. Ser administrador no basta (ver el apartado 2 y `OPERACION-EMDASH.md`, «Aprobadores: qué falta para registrarlos»).
 
 **Reglas de la passkey:**
 - Una passkey solo vale para la dirección donde se registró. Las de la versión de pruebas no sirven en la web real.
@@ -240,7 +238,7 @@ Aunque seas administrador, esto **no se puede cambiar desde el panel**. Se cambi
 | Testimonios (retirados por decisión del propietario) | No existen |
 | Cambiar la URL de una entrada **ya publicada** | No se puede: despublica y crea otra (y avisa si hay que redirigir) |
 
-Tampoco se editan: la configuración de Cloudflare, el correo que recibe el formulario de contacto, los usuarios de Access ni la lista de aprobadores (se cambian con el responsable técnico).
+Tampoco se editan: la configuración de Cloudflare, el correo que recibe el formulario de contacto, la lista de usuarios de Cloudflare ni la lista de aprobadores (se cambian con el responsable técnico).
 
 ## 10. Cuánto tarda en verse un cambio
 
@@ -305,12 +303,12 @@ Referencias de esta guía al código (rama `main` en 56a027a). Si cambia el cód
 | Lista de aprobadores (hoy una persona; el resto, por PR) | `config/editorial-review.json` |
 | Restaurar de la papelera deja la entrada en borrador | `scripts/cms-e2e.mjs:319-329` |
 | Restaurar una revisión | `scripts/cms-e2e.mjs:225-226`; `OPERACION-EMDASH.md` («Guía editorial breve», puntos 3 y 7) |
-| Acceso al panel (Access y passkeys) | `OPERACION-EMDASH.md` («Producción: arranque del panel…») |
+| Acceso al panel (passkeys; sin Access desde el 05-12-2026) | `OPERACION-EMDASH.md` («Producción: arranque del panel…», «Panel sin Access») |
 | Qué NO se edita | `OPERACION-EMDASH.md` («Qué se edita y qué no»); auditoría T10 de `odd/tasks/cierre-lanzamiento.md` |
 
 **Puntos marcados «(por confirmar)» en esta guía:**
 1. Funciones exactas de colaborador y autor (las define EmDash, no el repositorio): `OPERACION-EMDASH.md`, «Quién puede qué».
-2. Cómo entrega Access el código de comprobación.
+2. (Resuelto) Ya no hay código de Cloudflare Access: el panel se abre directamente con la passkey.
 3. (Resuelto) Dirección del panel en producción: `https://directoproducciones.com/_emdash/admin/`, sin www.
 4. Nombres exactos de los botones del panel (algunos en inglés).
 5. Alta de los demás aprobadores (hoy solo hay uno) y por qué canal se les avisa.

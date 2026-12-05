@@ -38,16 +38,15 @@ Estado a 04-12-2026. Los nombres de botones y menús están sacados del propio p
 Antes de empezar, tienen que haber hecho dos cosas por ti:
 
 - Un **administrador** te invita desde el panel (sección 8).
-- El **técnico** ha autorizado tu correo. Si no, ni la invitación ni los códigos te llegarán.
+- El **técnico** ha autorizado tu correo para recibir los correos del panel. Si no, ni la invitación ni los enlaces de entrada te llegarán.
 
 ### Pasos (hazlos desde el móvil)
 
 1. Te llega un correo de **«Directo Producciones · Panel»**. Ábrelo **en el móvil**, no en el ordenador: la llave de acceso se guarda en el móvil.
-2. Pulsa el enlace de la invitación. Primero aparece una pantalla de **Cloudflare**: escribe el correo al que llegó la invitación.
-3. Cloudflare te manda un **código** a ese correo. Cópialo y pégalo en la pantalla de Cloudflare. *(La redacción exacta de esa pantalla la pone Cloudflare: comprobar en el panel.)*
-4. Verás **«¡Te han invitado!»** y el papel con el que entras (rol). Puedes escribir tu nombre en **«Tu nombre (opcional)»**.
-5. Pulsa el botón para crear la **llave de acceso**. Puede llamarse «Registrar Passkey» o «Create passkey» **(comprobar en el panel)**. El móvil te pide **huella, cara o PIN**. Confírmalo.
-6. Cuando salga **«¡La Passkey se registró correctamente!»**, pulsa el botón final (**Open the dashboard**, «abrir el escritorio»).
+2. Pulsa el enlace de la invitación. Ya no hay pantalla de Cloudflare ni código que copiar: se abre directamente el panel.
+3. Verás **«¡Te han invitado!»** y el papel con el que entras (rol). Puedes escribir tu nombre en **«Tu nombre (opcional)»**.
+4. Pulsa el botón para crear la **llave de acceso**. Puede llamarse «Registrar Passkey» o «Create passkey» **(comprobar en el panel)**. El móvil te pide **huella, cara o PIN**. Confírmalo.
+5. Cuando salga **«¡La Passkey se registró correctamente!»**, pulsa el botón final (**Open the dashboard**, «abrir el escritorio»).
 
 La invitación **caduca a los 7 días** y **solo sirve una vez**. Si pone «La invitación ha caducado», pide otra al administrador.
 
@@ -56,8 +55,7 @@ La invitación **caduca a los 7 días** y **solo sirve una vez**. Si pone «La i
 ### Cómo entras cada día
 
 1. Abre `directoproducciones.com/_emdash/admin/` (guárdala en favoritos, **sin www**).
-2. Pasa la pantalla de Cloudflare (código en tu correo; a veces ya te recuerda) **(comprobar en el panel: cada cuánto la pide)**.
-3. Pulsa **«Iniciar sesión con Passkey»** y confirma con huella o cara.
+2. Pulsa **«Iniciar sesión con Passkey»** y confirma con huella o cara.
 
 ### Crea una segunda llave (muy recomendable)
 
@@ -79,7 +77,7 @@ El ordenador **no siempre puede crear la llave** (por ejemplo, Linux con Chrome 
 
 | Camino | Qué haces |
 |---|---|
-| **A. Enlace por correo** (el más fácil) | 1. Abre el panel y pasa Cloudflare. 2. En la pantalla de entrada, pulsa **«Iniciar sesión con enlace de correo electrónico»**. 3. Escribe tu correo y pulsa **«Enviar enlace mágico»**. 4. Sale **«Revisa tu correo electrónico»**: abre el correo y pulsa el enlace. 5. Pulsa **«Continuar»**. El enlace **caduca a los 15 minutos** y **solo vale una vez**. |
+| **A. Enlace por correo** (el más fácil) | 1. Abre el panel. 2. En la pantalla de entrada, pulsa **«Iniciar sesión con enlace de correo electrónico»**. 3. Escribe tu correo y pulsa **«Enviar enlace mágico»**. 4. Sale **«Revisa tu correo electrónico»**: abre el correo y pulsa el enlace. 5. Pulsa **«Continuar»**. El enlace **caduca a los 15 minutos** y **solo vale una vez**. |
 | **B. Segunda llave en Bitwarden** | Con la extensión de Bitwarden en el navegador, crea una llave desde **«Configuración de seguridad»** y elige guardarla en Bitwarden **(comprobar en el panel)**. En un ordenador con Windows Hello o Touch ID también puedes guardarla en el propio ordenador. |
 
 ---
@@ -453,9 +451,7 @@ El administrador te asigna un rol al invitarte. Los nombres que verás en el pan
 
 Solo lo hace un **administrador**.
 
-1. **Antes, avisa al técnico** y dale el **correo de la persona**. Tiene que hacer **dos cambios técnicos**:
-   - autorizar el correo en la **puerta de Cloudflare** (si no, la persona no pasa de esa pantalla);
-   - autorizar el correo para **recibir los correos del panel** (invitaciones y enlaces de entrada). **Los correos del panel solo llegan a las direcciones autorizadas:** si la dirección no está, la invitación falla.
+1. **Antes, avisa al técnico** y dale el **correo de la persona**. Tiene que hacer **un cambio técnico**: autorizar el correo para **recibir los correos del panel** (invitaciones y enlaces de entrada). **Los correos del panel solo llegan a las direcciones autorizadas:** si la dirección no está, la invitación falla.
 2. Cuando el técnico confirme, en el panel: menú **Usuarios** → **«Invitar usuario»**.
 3. Escribe el correo en **«Dirección de correo electrónico»**, elige el rol en **«Role»** (si va a aprobar, **Admin**) y pulsa **«Enviar invitación»**.
 4. La persona sigue los pasos de la sección 1 (la invitación caduca a los 7 días).
@@ -483,7 +479,7 @@ Ni siquiera un administrador puede cambiar esto desde el panel. Se pide al técn
 | **Cambiar la dirección de una entrada ya publicada** | Rompería los enlaces que ya existen. Despublica y crea otra. |
 | Textos que cambian solos (**Reproducir**, **Pausar**…), textos para lectores de pantalla y los textos **dentro de las ilustraciones** | Están en el código. |
 | Páginas de error **410** y **500** | Están en el código. |
-| Los **usuarios de Cloudflare**, el **correo que recibe el formulario de contacto** y la **lista de aprobadores** | Los gestiona el técnico. |
+| La **lista de correos autorizados del panel**, el **correo que recibe el formulario de contacto** y la **lista de aprobadores** | Los gestiona el técnico. |
 
 **Cómo pedirlo:** escribe al técnico (sección 11) qué quieres cambiar y en qué página. Un cambio del código tarda más que uno del panel, pero evita que un clic estropee la web.
 
@@ -494,8 +490,7 @@ Ni siquiera un administrador puede cambiar esto desde el panel. Se pide al técn
 | Problema | Solución |
 |---|---|
 | **La página sale con `www` y da error 404** | Escribe la dirección **sin `www`**: `directoproducciones.com/_emdash/admin/`. Guárdala en favoritos. |
-| **He perdido el móvil** | 1. Si tienes **segunda llave** (otro móvil o Bitwarden), úsala. 2. Si no, abre el panel desde un ordenador, pasa Cloudflare y usa **«Iniciar sesión con enlace de correo electrónico»**: te llega un enlace al correo. 3. Dentro, crea una llave nueva en **«Configuración de seguridad»** y **quita la perdida** («Quitar Passkey»). 4. Si no puedes entrar por ningún camino, avisa al técnico. |
-| **No me llega el código de Cloudflare** | Mira en **correo no deseado**. Comprueba que usas **el mismo correo con el que te invitaron**. Si sigue sin llegar, **el técnico tiene que comprobar que tu correo está autorizado**. |
+| **He perdido el móvil** | 1. Si tienes **segunda llave** (otro móvil o Bitwarden), úsala. 2. Si no, abre el panel desde un ordenador y usa **«Iniciar sesión con enlace de correo electrónico»**: te llega un enlace al correo. 3. Dentro, crea una llave nueva en **«Configuración de seguridad»** y **quita la perdida** («Quitar Passkey»). 4. Si no puedes entrar por ningún camino, avisa al técnico. |
 | **No me llega el enlace por correo del panel** | El panel muestra **siempre** «Revisa tu correo electrónico», llegue o no el correo (no revela qué cuentas existen). Mira en correo no deseado y pide otro (el enlace caduca a los 15 minutos). Si no llega: tu correo no está autorizado; avisa al técnico. |
 | **«La invitación ha caducado»** | Dura 7 días. Pide otra al administrador. |
 | **No veo mis cambios en la web** | La web guarda una copia durante **unos 5 minutos** para ir rápida. Espera **entre 5 y 6 minutos**. Recarga forzando la caché: **Ctrl + F5** (ordenador) o abre la página en una **ventana privada**. Tú, con la sesión abierta en el panel, lo ves al momento. Si pasados 6 minutos sigue igual, avisa al técnico. |
