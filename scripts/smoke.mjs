@@ -100,7 +100,8 @@ if (local) {
 }
 const admin = await get('/_emdash/admin/');
 const adminTo = admin.headers.get('location') ?? '';
-check(admin.status !== 200 || (admin.headers.get('content-type') ?? '').includes('html') && !!(await admin.text()).match(/login|iniciar|sign/i), `/_emdash/admin/ no es público sin sesión (${admin.status})`);
+const adminBody = admin.status === 200 ? await admin.text() : '';
+check(admin.status !== 200 || (admin.headers.get('content-type') ?? '').includes('html') && /login|iniciar|sign/i.test(adminBody), `/_emdash/admin/ no es público sin sesión (${admin.status})`);
 // Una redirección al asistente significa CMS sin configurar con el alta al alcance de quien llegue primero. En local (persistencia
 // nueva sin asistente completado) es normal: solo se avisa. En remoto la compuerta o Access responden antes que EmDash (siguiente check).
 const toSetup = /\/_emdash\/admin\/setup/.test(adminTo);
@@ -115,10 +116,10 @@ const panelOpen = !local && launchCfg.activated === true && launchCfg.panelAcces
 if (panelOpen) {
   const loginUrl = adminTo ? new URL(adminTo, base) : null;
   const emdashLogin = admin.status === 200
-    ? /login|iniciar|sign/i.test(await admin.clone().text())
+    ? /login|iniciar|sign/i.test(adminBody)
     : [301, 302, 303, 307, 308].includes(admin.status) && !!loginUrl && loginUrl.origin === new URL(base).origin && loginUrl.pathname.startsWith('/_emdash/admin/login');
   check(emdashLogin && !accessLogin.test(adminTo), `panel sin Access: /_emdash/admin/ muestra el inicio de sesión de EmDash (${admin.status} ${adminTo || 'sin redirección'})`);
-  for (const path of ['/_emdash/admin/setup', '/_emdash/api/setup/status', '/_emdash/admin/signup']) {
+  for (const path of ['/_emdash/admin/setup', '/_emdash/api/setup/status', '/_emdash/admin/signup', '/_emdash/api/oauth/register', '/_emdash/api/auth/signup/request', '/_emdash/api/mcp']) {
     const r = await get(path);
     check(r.status === 403, `panel sin Access: ${path} cerrado (${r.status})`);
     await r.arrayBuffer();
