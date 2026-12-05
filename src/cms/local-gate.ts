@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { isCmsPath, isPanelPath } from './scope.ts';
+import { isCmsPath, isPanelPath, panelFeatureBlocked } from './scope.ts';
 import { MEDIA_ROUTE } from '../lib/media';
 import { siteLinks } from '../lib/site-navigation';
 import { panelWriteDenied } from '../lib/editorial-policy';
@@ -50,8 +50,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!cms && !allowedRoot.has(url.pathname) && !url.pathname.startsWith('/_astro/') && !url.pathname.startsWith('/@') && !url.pathname.startsWith('/src/') && !url.pathname.startsWith('/node_modules/') && /^\/(?:api|sitemap|feed|rss|search|wp-|llms|_image)/.test(url.pathname)) {
     return new Response('No encontrado', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
   }
-  const ownPluginRoute = url.pathname === '/_emdash/api/plugins/dp-editorial-policy/admin';
-  if (url.pathname.startsWith('/_emdash/') && !ownPluginRoute && /\/(signup|comments|plugins|registry|marketplace|mcp|import|export|transfer|ai|oauth|cron|dev-bypass|dev-reset)(\/|$)/i.test(url.pathname)) {
+  if (panelFeatureBlocked(url.pathname)) {
     return new Response('Función fuera del alcance local aprobado.', { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
   // Estructura fuera del panel para TODOS los roles (también administración): esquema, ajustes, menús, widgets, secciones,

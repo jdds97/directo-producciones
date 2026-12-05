@@ -2,6 +2,7 @@
 // despliegue en CI (misma URL base como argumento). Sale con 1 al primer fallo para disparar el rollback.
 //   node scripts/smoke.mjs http://localhost:4450 [--local]    (--local: acepta noindex/no-store de los gates locales)
 //   node scripts/smoke.mjs <urlProducción> --closed          (D-62, despliegue cerrado: público en 503 y panel tras el login de Access)
+//   Producción activada con panelAccessGate=false (config/launch.json): el panel muestra el login de EmDash en vez del de Access.
 import { readFileSync } from 'node:fs';
 const base = (process.argv[2] ?? '').replace(/\/$/, '');
 const local = process.argv.includes('--local');
@@ -105,8 +106,24 @@ check(admin.status !== 200 || (admin.headers.get('content-type') ?? '').includes
 const toSetup = /\/_emdash\/admin\/setup/.test(adminTo);
 if (local && toSetup) console.log(`--   /_emdash/admin/ redirige al alta inicial (${adminTo}): completa el asistente local`);
 else check(!toSetup, `/_emdash/admin/ no redirige al alta inicial (${adminTo || 'sin redirección'})`);
-// Producción: el panel solo detrás de Cloudflare Access (redirección a su login en el borde, o 403/503 de la compuerta del Worker).
-if (!local) check([403, 503].includes(admin.status) || accessLogin.test(adminTo), `/_emdash/admin/ cerrado sin Cloudflare Access (${admin.status} ${adminTo})`);
+// Producción con Access delante del panel (panelAccessGate ausente o true): redirección a su login en el borde, o 403/503 de la compuerta del Worker.
+// Con panelAccessGate=false y el sitio lanzado (el propietario retiró Access, src/config/env-policy.ts panelAccessRequired) el panel lo protege
+// EmDash: /_emdash/admin/ responde con su página de inicio de sesión (200 con el formulario) o con su redirección a /_emdash/admin/login, nunca
+// con el login de cloudflareaccess.com ni con el asistente; y el asistente y el alta siguen cerrados (403 de la compuerta y de local-gate).
+const launchCfg = JSON.parse(readFileSync(new URL('../config/launch.json', import.meta.url), 'utf8'));
+const panelOpen = !local && launchCfg.activated === true && launchCfg.panelAccessGate === false && Object.values(launchCfg.checklist ?? {}).every((done) => done === true);
+if (panelOpen) {
+  const loginUrl = adminTo ? new URL(adminTo, base) : null;
+  const emdashLogin = admin.status === 200
+    ? /login|iniciar|sign/i.test(await admin.clone().text())
+    : [301, 302, 303, 307, 308].includes(admin.status) && !!loginUrl && loginUrl.origin === new URL(base).origin && loginUrl.pathname.startsWith('/_emdash/admin/login');
+  check(emdashLogin && !accessLogin.test(adminTo), `panel sin Access: /_emdash/admin/ muestra el inicio de sesión de EmDash (${admin.status} ${adminTo || 'sin redirección'})`);
+  for (const path of ['/_emdash/admin/setup', '/_emdash/api/setup/status', '/_emdash/admin/signup']) {
+    const r = await get(path);
+    check(r.status === 403, `panel sin Access: ${path} cerrado (${r.status})`);
+    await r.arrayBuffer();
+  }
+} else if (!local) check([403, 503].includes(admin.status) || accessLogin.test(adminTo), `/_emdash/admin/ cerrado sin Cloudflare Access (${admin.status} ${adminTo})`);
 const api = await get('/_emdash/api/content/page_home');
 check([301, 302, 303, 307, 401, 403, 503].includes(api.status), `API de contenido exige sesión (${api.status})`);
 const robotsHeader = home.headers.get('x-robots-tag') ?? '';

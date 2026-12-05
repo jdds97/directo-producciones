@@ -3,7 +3,8 @@
 //  - local:      solo loopback (comportamiento histórico).
 //  - preview:    origen https exacto + Cloudflare Access verificado en el Worker (JWT firmado, iss y aud). Sin config = cerrado.
 //  - production: hosts del dominio + hito de lanzamiento de config/launch.json completo. Sin hito = cerrado (503). El panel (/_emdash/*)
-//                exige SIEMPRE el JWT de la app de Access de producción, antes y después del corte (salvo los medios públicos tras activar).
+//                exige el JWT de la app de Access de producción, antes y después del corte (salvo los medios públicos tras activar), a menos
+//                que el propietario lo retire con `panelAccessGate: false` en config/launch.json Y el sitio esté lanzado (panelAccessRequired).
 //                D-62: con closedDeploy=true y activated=false se compila y despliega igualmente cerrado (closedDeployBlockers).
 // Referencia oficial: developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
 export type Env = 'local' | 'preview' | 'production';
@@ -13,7 +14,7 @@ export const PRODUCTION_HOSTS = ['directoproducciones.com', 'www.directoproducci
 export const TEAM_DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com$/;
 export const AUD_RE = /^[0-9a-f]{64}$/;
 
-export interface LaunchState { activated: boolean; closedDeploy?: boolean; checklist: Record<string, boolean>; previewChecklist?: Record<string, boolean> }
+export interface LaunchState { activated: boolean; closedDeploy?: boolean; checklist: Record<string, boolean>; previewChecklist?: Record<string, boolean>; panelAccessGate?: boolean }
 
 /** Bloqueos del corte público. Los usa el Worker (cierra en 503), el guard y launch:readiness. */
 export function launchBlockers(launch: LaunchState): string[] {
@@ -21,6 +22,14 @@ export function launchBlockers(launch: LaunchState): string[] {
   if (launch.activated !== true) out.push('config/launch.json: activated=false (el propietario lo activa al aprobar el corte).');
   return out;
 }
+/** ¿Exige el Worker de producción el JWT de Cloudflare Access en /_emdash/*? Sí, salvo que el propietario lo retire con `panelAccessGate: false`
+ *  (casilla explícita: ausente, true o cualquier otro valor = exige) Y el sitio esté lanzado (launchBlockers vacío). Antes del lanzamiento Access
+ *  es obligatorio sin excepción: con el asistente sin completar, quien llegara primero crearía el administrador. Preview no usa esta función:
+ *  su autenticación es Access. */
+export const panelAccessRequired = (launch: LaunchState): boolean => !(launch.panelAccessGate === false && launchBlockers(launch).length === 0);
+/** Asistente de instalación de EmDash (página y API). Más amplio que el router, como PANEL_RE: mayúsculas, %2f y cualquier sufijo. */
+export const PANEL_SETUP_RE = /^\/_emdash(?:\/|%2f)(?:admin|api)(?:\/|%2f)setup/i;
+
 /** Bloqueos de la preview protegida: no exige el corte público, sí almacenamiento de medios resuelto. */
 export function previewBlockers(launch: LaunchState): string[] {
   return Object.entries(launch.previewChecklist ?? { storageReady: false }).filter(([, done]) => done !== true).map(([item]) => `config/launch.json previewChecklist: «${item}» sin confirmar.`);
@@ -150,6 +159,9 @@ export async function decideRequest(i: GateInput): Promise<Decision> {
   // alta del primer administrador con passkey, carga de contenido) con el resto en 503. Sin config válida, cerrado: el asistente nunca
   // queda abierto. Los medios del blog (MEDIA_ROUTE de src/lib/media.ts) son públicos solo con el sitio activado.
   if (PANEL_RE.test(path) && !(launched && path.startsWith('/_emdash/api/media/file/'))) {
+    // Panel sin Access (panelAccessGate=false con el sitio lanzado, decisión del propietario): lo protegen las passkeys y el enlace por correo de
+    // EmDash, el alta cerrada (local-gate) y, aquí, el asistente: con el administrador ya creado, /setup y /api/setup* no tienen uso y se deniegan.
+    if (!panelAccessRequired(i.launch)) return PANEL_SETUP_RE.test(path) ? deny(403, 'Asistente de instalación cerrado.', 'asistente-cerrado') : { ok: true, access: false };
     const cfg = accessConfig(i.vars);
     if (!cfg) return deny(503, 'Panel no disponible: protección de acceso sin configurar.', 'access-sin-configurar');
     return (await verifyAccessJwt(token, cfg, i.fetchJwks, i.now)) ? { ok: true, access: true } : deny(403, 'Acceso no autorizado.', 'access-jwt-invalido');
@@ -178,10 +190,12 @@ export function previewProtectionBlockers(cfg: { vars?: Record<string, unknown>;
   return out;
 }
 
-/** Access del panel de producción: app propia con equipo y AUD válidos, distinta de la de la preview (con su AUD, cualquiera de la política
+/** Access del panel de producción (cuando se exige: panelAccessRequired): app propia con equipo y AUD válidos, distinta de la de la preview (con su AUD, cualquiera de la política
  *  de preview entraría en el panel de producción). La usan launch:readiness y el modo cerrado. Lista vacía = configurada. */
-export function productionAccessBlockers(prodVars?: Record<string, unknown>, previewVars?: Record<string, unknown>): string[] {
+export function productionAccessBlockers(prodVars?: Record<string, unknown>, previewVars?: Record<string, unknown>, launch?: LaunchState): string[] {
   const out: string[] = [];
+  // Con la puerta retirada (panelAccessRequired=false) no se exigen ACCESS_TEAM_DOMAIN/ACCESS_AUD; si están, se aceptan tal cual.
+  if (launch && !panelAccessRequired(launch)) return out;
   if (!accessConfig({ ACCESS_TEAM_DOMAIN: String(prodVars?.ACCESS_TEAM_DOMAIN ?? ''), ACCESS_AUD: String(prodVars?.ACCESS_AUD ?? '') })) out.push('wrangler.jsonc env.production: ACCESS_TEAM_DOMAIN/ACCESS_AUD de la app de Access del panel (/_emdash/*) sin rellenar o no válidos.');
   const audOf = (vars?: Record<string, unknown>) => String(vars?.ACCESS_AUD ?? '').trim().toLowerCase();
   if (audOf(prodVars) && audOf(prodVars) === audOf(previewVars)) out.push('wrangler.jsonc env.production: ACCESS_AUD es la de la app de la preview; usa la AUD de la app de Access del panel de producción.');
@@ -196,7 +210,7 @@ export type WorkerConfig = { vars?: Record<string, unknown>; assets?: { run_work
  *  panel tras su app de Access, todo por la compuerta, leads y analítica apagados y el público en 503 por decideRequest. */
 export async function closedDeployBlockers(launch: LaunchState, prod: WorkerConfig, preview: WorkerConfig, flags: { LEADS_ENABLED: boolean; ANALYTICS_ENABLED: boolean }): Promise<string[]> {
   if (!isClosedDeploy(launch)) return ['config/launch.json: el modo cerrado exige closedDeploy=true y activated=false.'];
-  const out = productionAccessBlockers(prod.vars, preview.vars);
+  const out = productionAccessBlockers(prod.vars, preview.vars, launch);
   if (prod.vars?.APP_ENV !== 'production') out.push('wrangler.jsonc env.production: vars.APP_ENV debe ser «production».');
   if (prod.assets?.run_worker_first !== true) out.push('wrangler.jsonc env.production: assets.run_worker_first=true en la fase cerrada (la compuerta debe ver HTML, medios y estáticos).');
   if (flags.LEADS_ENABLED || flags.ANALYTICS_ENABLED) out.push('src/config/flags.ts: LEADS_ENABLED y ANALYTICS_ENABLED deben seguir apagados en la fase cerrada.');

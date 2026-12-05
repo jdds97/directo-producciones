@@ -16,3 +16,9 @@ export function isContentPath(path: string): boolean {
   if (path.startsWith('/interno/')) return true; // páginas de revisión local: mismo Base, misma lectura
   return contentRoutes.has(path === '/' ? path : path.replace(/\/$/, ''));
 }
+// Funciones de EmDash fuera del alcance aprobado (registro, comentarios, plugins, registro público, MCP, importar/exportar, IA, OAuth, cron, atajos de
+// desarrollo). Las bloquea local-gate.ts en todos los entornos, con o sin Cloudflare Access delante. La ruta del propio plugin editorial se exceptúa.
+export function panelFeatureBlocked(path: string): boolean {
+  return path.startsWith('/_emdash/') && path !== '/_emdash/api/plugins/dp-editorial-policy/admin' &&
+    /\/(signup|comments|plugins|registry|marketplace|mcp|import|export|transfer|ai|oauth|cron|dev-bypass|dev-reset)(\/|$)/i.test(path);
+}
