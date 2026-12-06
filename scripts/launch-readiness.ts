@@ -63,7 +63,7 @@ if (!(cfg.d1_databases ?? []).every((d: { migrations_dir?: string }) => d.migrat
 if (!readFileSync('src/lib/m4-draft.ts', 'utf8').includes("APP_ENV !== 'local'")) block('src/lib/m4-draft.ts: el copy en revisión debe seguir siendo exclusivo de local (no es fallback de preview ni producción).');
 if (cfg.vars?.APP_ENV !== env) block(`wrangler.jsonc env.${env}: vars.APP_ENV debe ser «${env}».`);
 const { closedDeployBlockers, launchBlockers, previewBlockers, previewProtectionBlockers, productionAccessBlockers } = await import('../src/config/env-policy');
-const launch = JSON.parse(readFileSync('config/launch.json', 'utf8')) as { activated: boolean; closedDeploy?: boolean; checklist: Record<string, boolean>; previewChecklist?: Record<string, boolean> };
+const launch = JSON.parse(readFileSync('config/launch.json', 'utf8')) as { activated: boolean; closedDeploy?: boolean; checklist: Record<string, boolean>; previewChecklist?: Record<string, boolean>; panelAccessGate?: boolean };
 // Producción admite además, SOLO con el lanzamiento activado, la lista exacta que deja los estáticos del build a Static Assets (sin Worker).
 // Antes del corte, `true`: la compuerta ata /_astro y /assets al JWT de Access y public/assets lleva medios sin aprobar.
 const staticBypass = JSON.stringify(['/*', '!/_astro/*', '!/assets/*', '!/page-transition.js']);
@@ -77,9 +77,10 @@ if (env === 'preview') {
   if (cfg.vars?.CONTACT_TRANSPORT) block('wrangler.jsonc env.preview: CONTACT_TRANSPORT solo es para pruebas locales.');
 } else if (exposed.workers_dev || exposed.preview_urls) block('wrangler.jsonc env.production: workers_dev/preview_urls deben seguir apagados (el tráfico llega por el dominio tras el corte).');
 // Panel de producción: sin la app de Access (equipo + AUD) el Worker cierra /_emdash/* con 503 y nadie puede entrar al CMS; con la AUD de
-// la preview, cualquiera de su política entraría en el panel de producción.
+// la preview, cualquiera de su política entraría en el panel de producción. Con panelAccessGate=false y el sitio lanzado (el propietario retiró
+// Access) no se exigen; si están, se aceptan. Antes del lanzamiento se exigen siempre.
 const previewVars = unstable_readConfig({ config: 'wrangler.jsonc', env: 'preview' }, { hideWarnings: true }).vars;
-if (env === 'production') for (const b of productionAccessBlockers(cfg.vars, previewVars)) block(b);
+if (env === 'production') for (const b of productionAccessBlockers(cfg.vars, previewVars, launch)) block(b);
 if (env === 'preview' && (exposed.workers_dev || exposed.preview_urls) && previewProtectionBlockers(cfg as never).length) block('wrangler.jsonc env.preview: workers_dev/preview_urls activos sin protección Access válida.');
 
 // 3 · Hechos necesarios para el lanzamiento (política de facts, mismos criterios que el guard)

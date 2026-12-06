@@ -3,6 +3,8 @@
   "_nota": "Hito de primer lanzamiento. Solo el propietario lo cambia, en un PR revisado. Mientras activated sea false, deploy.yml no despliega (salvo el despliegue cerrado de closedDeploy). Tras activarlo, cada integración en main se despliega sola.",
   "_notaMedios": "checklist.mediaApproved: aprobación del propietario para PUBLICAR los medios del manifiesto config/m4-assets.json. Solo el propietario la pone a true, en el PR del corte; con ella true, guard-content acepta en producción activada los assets del manifiesto (con su hash, sin excepciones). Como el resto de la checklist, también bloquea el corte mientras sea false.",
   "_notaCerrado": "D-62 · closedDeploy: solo el propietario lo pone a true, en un PR revisado. Con activated=false, deploy.yml despliega producción cerrada (público en 503, panel tras Access) con launch:readiness --closed y el smoke --closed. Con activated=true no tiene efecto.",
+  "_notaPanelAccess": "panelAccessGate: solo el propietario lo cambia, en un PR revisado. false (decisión del propietario, 05-12-2026) = con el sitio lanzado, el Worker de producción NO exige el JWT de Cloudflare Access en /_emdash/*: el panel de EmDash se protege con sus passkeys, el enlace por correo limitado a PANEL_EMAIL (5 buzones), el alta cerrada (signup bloqueado), el asistente /setup denegado, el rate limit y las cabeceras y el noindex del panel. true o ausente = Access obligatorio, como antes. Antes del lanzamiento (activated=false o checklist incompleta) y en la preview, Access se exige siempre, sea cual sea este valor. Con false, ACCESS_TEAM_DOMAIN y ACCESS_AUD de env.production dejan de ser obligatorios.",
+  "panelAccessGate": false,
   "activated": true,
   "closedDeploy": true,
   "previewChecklist": {

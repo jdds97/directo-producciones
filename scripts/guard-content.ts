@@ -30,6 +30,9 @@ const workerCfg = (env: 'preview' | 'production') => unstable_readConfig({ confi
 const closedErrors = closedDeploy ? await closedDeployBlockers(launchState, workerCfg('production'), workerCfg('preview'), { LEADS_ENABLED, ANALYTICS_ENABLED }) : [];
 if (APP_ENV === 'production') errors.push(...(closedDeploy ? closedErrors : launchBlockers(launchState)));
 if (APP_ENV === 'preview') errors.push(...previewBlockers(launchState));
+// Casilla del propietario que retira Cloudflare Access del panel (src/config/env-policy.ts, panelAccessRequired): si existe, debe ser booleana
+// (cualquier otro valor se interpretaría como «Access obligatorio» en el Worker, pero la intención del PR sería otra).
+if ('panelAccessGate' in launchState && typeof launchState.panelAccessGate !== 'boolean') errors.push('config/launch.json: panelAccessGate debe ser true o false.');
 // Revisión privada: local, preview con protección real en wrangler (Access + compuerta delante de TODO) o producción en modo cerrado seguro
 // (público en 503; /_astro y /assets solo con el JWT de Access). Aplica los mismos controles de medios D-36/M2 (manifiesto, hash, procedencia,
 // alt) que local; NO es una aprobación de derechos ni de publicación pública (en producción cerrada, confirmado por el propietario el
